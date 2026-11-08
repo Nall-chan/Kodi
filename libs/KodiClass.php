@@ -629,3 +629,78 @@ abstract class KodiBase extends IPSModuleStrict
         IPS_DeleteScript($sid, true);
     }
 }
+
+/**
+ * Idents der Statusvariablen aller Kodi-Module.
+ */
+class KodiVariables
+{
+    public const AddonList = 'Addonlist';
+    public const CurrentPlaylist = 'CurrentPlaylist';
+    public const FavList = 'Favlist';
+    public const LowBatteryEvent = 'LowBatteryEvent';
+    public const Playlist = 'Playlist';
+    public const Power = 'Power';
+    public const RadioChannelList = 'RadioChannellist';
+    public const RecordingList = 'Recordinglist';
+    public const Remote = 'Remote';
+    public const Status = 'Status';
+    public const TVChannelList = 'TVChannellist';
+    public const CurrentWindowId = '_currentwindowid';
+    public const SkinId = '_skinid';
+    public const Album = 'album';
+    public const Artist = 'artist';
+    public const AudioDelay = 'audiodelay';
+    public const AudioStream = 'audiostream';
+    public const Available = 'available';
+    public const Channel = 'channel';
+    public const Clean = 'clean';
+    public const CtrlRemote = 'ctrlremote';
+    public const CurrentControl = 'currentcontrol';
+    public const CurrentWindow = 'currentwindow';
+    public const Disc = 'disc';
+    public const DoClean = 'doclean';
+    public const Dpms = 'dpms';
+    public const DoScan = 'doscan';
+    public const Duration = 'duration';
+    public const EjectOpticalDrive = 'ejectOpticalDrive';
+    public const Episode = 'episode';
+    public const Fullscreen = 'fullscreen';
+    public const Genre = 'genre';
+    public const Hibernate = 'hibernate';
+    public const InputRequested = 'inputrequested';
+    public const InputText = 'inputtext';
+    public const Label = 'label';
+    public const Lyrics = 'lyrics';
+    public const Mute = 'mute';
+    public const Name = 'name';
+    public const NavRemote = 'navremote';
+    public const PartyMode = 'partymode';
+    public const Percentage = 'percentage';
+    public const Plot = 'plot';
+    public const Position = 'position';
+    public const Quit = 'quit';
+    public const Reboot = 'reboot';
+    public const Record = 'record';
+    public const Recording = 'recording';
+    public const Repeat = 'repeat';
+    public const Scan = 'scan';
+    public const Scanning = 'scanning';
+    public const Screensaver = 'screensaver';
+    public const Season = 'season';
+    public const ShowTitle = 'showtitle';
+    public const Shuffled = 'shuffled';
+    public const Shutdown = 'shutdown';
+    public const Skin = 'skin';
+    public const Speed = 'speed';
+    public const Subtitle = 'subtitle';
+    public const Suspend = 'suspend';
+    public const Tempo = 'tempo';
+    public const Time = 'time';
+    public const Track = 'track';
+    public const Version = 'version';
+    public const VideoStream = 'videostream';
+    public const ViewMode = 'viewmode';
+    public const Volume = 'volume';
+    public const Year = 'year';
+}

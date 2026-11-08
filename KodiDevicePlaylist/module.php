@@ -244,17 +244,17 @@ class KodiDevicePlaylist extends KodiBase
         $this->UnregisterScript('WebHookPlaylist');
         $this->PlaylistId = $this->ReadPropertyInteger(self::PropertyPlaylistID);
         if ($this->ReadPropertyBoolean(self::PropertyShowPlaylist)) {
-            $this->RegisterVariableString('Playlist', 'Playlist', '~HTMLBox', 2);
+            $this->RegisterVariableString(KodiVariables::Playlist, $this->Translate('Playlist'), '~HTMLBox', 2);
             $this->RegisterHook(self::Hook . $this->InstanceID);
         } else {
-            $this->UnregisterVariable('Playlist');
+            $this->UnregisterVariable(KodiVariables::Playlist);
             $this->UnregisterHook(self::Hook . $this->InstanceID);
         }
         $this->RegisterProfileInteger('Tracklist.' . $this->InstanceID . '.Kodi', '', '', '', 1, 1, 1);
-        $this->RegisterVariableInteger('position', $this->Translate('Playlist position'), 'Tracklist.' . $this->InstanceID . '.Kodi', 1);
-        $this->EnableAction('position');
-        $this->RegisterVariableString('CurrentPlaylist', $this->Translate('Playlist'), '~Playlist', 3);
-        $this->EnableAction('CurrentPlaylist');
+        $this->RegisterVariableInteger(KodiVariables::Position, $this->Translate('Playlist position'), 'Tracklist.' . $this->InstanceID . '.Kodi', 1);
+        $this->EnableAction(KodiVariables::Position);
+        $this->RegisterVariableString(KodiVariables::CurrentPlaylist, $this->Translate('Playlist'), '~Playlist', 3);
+        $this->EnableAction(KodiVariables::CurrentPlaylist);
         $this->Multi_Playlist = [];
         $this->LastAddonItem = 0;
 
@@ -843,7 +843,7 @@ class KodiDevicePlaylist extends KodiBase
                 }
                 break;
             case 'OnStop':
-                $this->SetValueInteger('position', 0);
+                $this->SetValueInteger(KodiVariables::Position, 0);
                 // Auch bei OnStop muss die Position neu erfragt und ein RefreshPlaylist erfolgen.
                 // No break. Add additional comment above this line if intentional
             case 'OnPlay':
@@ -926,7 +926,7 @@ class KodiDevicePlaylist extends KodiBase
                 break;
             case 'OnClear':
                 $this->SendDebug('ClearPlayList', $KodiPayload, 0);
-                $this->SetValueInteger('position', 0);
+                $this->SetValueInteger(KodiVariables::Position, 0);
                 $this->Multi_Playlist = [];
                 $this->LastAddonItem = 0;
                 $this->RefreshPlaylist(true);
@@ -980,9 +980,9 @@ class KodiDevicePlaylist extends KodiBase
                 IPS_SetVariableProfileValues($Name, (count($Data) == 0 ? 0 : 1), count($Data), 1);
             }
         }
-        $CurrentIndex = $this->GetValue('position');
+        $CurrentIndex = $this->GetValue(KodiVariables::Position);
         if (count($Data) == 0) {
-            $this->SetValue('CurrentPlaylist', '');
+            $this->SetValue(KodiVariables::CurrentPlaylist, '');
         } else {
             $playlistEntries = [];
             if ($this->PlaylistId == self::Audio) {
@@ -1023,7 +1023,7 @@ class KodiDevicePlaylist extends KodiBase
                     ];
                 }
             }
-            $this->SetValue('CurrentPlaylist', json_encode([
+            $this->SetValue(KodiVariables::CurrentPlaylist, json_encode([
                 'current' => $CurrentIndex - 1,
                 'entries' => $playlistEntries
             ]));
@@ -1039,7 +1039,7 @@ class KodiDevicePlaylist extends KodiBase
 
         $HTMLData = $this->GetTableHeader($Config);
         $pos = 0;
-        $CurrentTrack = $this->GetValue('position');
+        $CurrentTrack = $this->GetValue(KodiVariables::Position);
         if (count($Data) > 0) {
             foreach ($Data as $Position => $line) {
                 $Line = [];
@@ -1074,7 +1074,7 @@ class KodiDevicePlaylist extends KodiBase
             }
         }
         $HTMLData .= $this->GetTableFooter();
-        $this->SetValueString('Playlist', $HTMLData);
+        $this->SetValueString(KodiVariables::Playlist, $HTMLData);
     }
 
     /**

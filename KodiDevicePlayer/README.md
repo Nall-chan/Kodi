@@ -67,6 +67,9 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 | Bildformat (nur Video)        | showViewMode    | boolean |     true     | Legt die Variable `viewmode` an                                                                                                                                                                                                                     |
 | Tempo (Audio und Video)       | showTempo       | boolean |     true     | Legt die Variable `tempo` an                                                                                                                                                                                                                        |
 
+> [!NOTE]  
+> Bei der Wiedergabe von Bildern legt Kodi keine Playlist an. Eine [Playlist-Instanz](../KodiDevicePlaylist/README.md) vom Typ `Bilder` bleibt dabei leer.
+
 > [!WARNING]
 > Ein Wechsel des Player-Typs löscht die Statusvariablen, die der neue Typ nicht benötigt.
 
@@ -143,9 +146,9 @@ Maximiert und in der Darstellung `Liste` zeigt die Kachel alle Variablen der Ins
 
 ### WebFront Visualisierung
 
-![Audio Player WebFront](imgs/webfront.png)  
-![Picture Player WebFront](imgs/webfront_picture.png)  
-![Video Player WebFront](imgs/webfront_video.png)
+![WebFront Audio-Player](imgs/webfront.png)  
+![WebFront Bilder-Player](imgs/webfront_picture.png)  
+![WebFront Video-Player](imgs/webfront_video.png)
 
 ## 7. PHP-Befehlsreferenz
 

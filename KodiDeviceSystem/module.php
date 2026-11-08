@@ -93,19 +93,19 @@ class KodiDeviceSystem extends KodiBase
         $this->RegisterProfileIntegerEx('Action.Kodi', '', '', '', [
             [0, $this->Translate('Execute'), '', -1]
         ]);
-        $this->RegisterVariableBoolean('Power', $this->Translate('Power'), '~Switch', 0);
-        $this->EnableAction('Power');
-        $this->RegisterVariableInteger('suspend', 'Standby', 'Action.Kodi', 1);
-        $this->EnableAction('suspend');
-        $this->RegisterVariableInteger('hibernate', $this->Translate('Hibernate'), 'Action.Kodi', 2);
-        $this->EnableAction('hibernate');
-        $this->RegisterVariableInteger('reboot', $this->Translate('Reboot'), 'Action.Kodi', 3);
-        $this->EnableAction('reboot');
-        $this->RegisterVariableInteger('shutdown', $this->Translate('Shutdown'), 'Action.Kodi', 4);
-        $this->EnableAction('shutdown');
-        $this->RegisterVariableInteger('ejectOpticalDrive', $this->Translate('Eject optical drive'), 'Action.Kodi', 5);
-        $this->EnableAction('ejectOpticalDrive');
-        $this->RegisterVariableBoolean('LowBatteryEvent', $this->Translate('Low battery event'), '', 6);
+        $this->RegisterVariableBoolean(KodiVariables::Power, $this->Translate('Power'), '~Switch', 0);
+        $this->EnableAction(KodiVariables::Power);
+        $this->RegisterVariableInteger(KodiVariables::Suspend, $this->Translate('Standby'), 'Action.Kodi', 1);
+        $this->EnableAction(KodiVariables::Suspend);
+        $this->RegisterVariableInteger(KodiVariables::Hibernate, $this->Translate('Hibernate'), 'Action.Kodi', 2);
+        $this->EnableAction(KodiVariables::Hibernate);
+        $this->RegisterVariableInteger(KodiVariables::Reboot, $this->Translate('Reboot'), 'Action.Kodi', 3);
+        $this->EnableAction(KodiVariables::Reboot);
+        $this->RegisterVariableInteger(KodiVariables::Shutdown, $this->Translate('Shutdown'), 'Action.Kodi', 4);
+        $this->EnableAction(KodiVariables::Shutdown);
+        $this->RegisterVariableInteger(KodiVariables::EjectOpticalDrive, $this->Translate('Eject optical drive'), 'Action.Kodi', 5);
+        $this->EnableAction(KodiVariables::EjectOpticalDrive);
+        $this->RegisterVariableBoolean(KodiVariables::LowBatteryEvent, $this->Translate('Low battery event'), '', 6);
         parent::ApplyChanges();
     }
     public function GetConfigurationForm(): string
@@ -191,7 +191,7 @@ class KodiDeviceSystem extends KodiBase
             return false;
         }
         if ($ret === 'OK') {
-            $this->SetValueBoolean('Power', false);
+            $this->SetValueBoolean(KodiVariables::Power, false);
             return true;
         }
         trigger_error($this->Translate('Error on send shutdown'), E_USER_NOTICE);
@@ -213,7 +213,7 @@ class KodiDeviceSystem extends KodiBase
             return false;
         }
         if ($ret === 'OK') {
-            $this->SetValueBoolean('Power', false);
+            $this->SetValueBoolean(KodiVariables::Power, false);
             return true;
         }
         trigger_error($this->Translate('Error on send hibernate'), E_USER_NOTICE);
@@ -235,7 +235,7 @@ class KodiDeviceSystem extends KodiBase
             return false;
         }
         if ($ret === 'OK') {
-            $this->SetValueBoolean('Power', false);
+            $this->SetValueBoolean(KodiVariables::Power, false);
             return true;
         }
         trigger_error($this->Translate('Error on send suspend'), E_USER_NOTICE);
@@ -257,7 +257,7 @@ class KodiDeviceSystem extends KodiBase
             return false;
         }
         if ($ret === 'OK') {
-            $this->SetValueBoolean('Power', false);
+            $this->SetValueBoolean(KodiVariables::Power, false);
             return true;
         }
         trigger_error($this->Translate('Error on send reboot'), E_USER_NOTICE);
@@ -336,7 +336,7 @@ class KodiDeviceSystem extends KodiBase
     protected function IOChangeState(int $State): void
     {
         if ($State == IS_ACTIVE) {
-            $this->SetValueBoolean('LowBatteryEvent', false);
+            $this->SetValueBoolean(KodiVariables::LowBatteryEvent, false);
         }
         parent::IOChangeState($State);
     }
@@ -365,19 +365,19 @@ class KodiDeviceSystem extends KodiBase
                 }
                 break;
             case 'Power':
-                $this->SetValueBoolean('Power', $KodiPayload);
+                $this->SetValueBoolean(KodiVariables::Power, $KodiPayload);
                 break;
             case 'OnLowBattery':
-                $this->SetValueBoolean('LowBatteryEvent', true);
+                $this->SetValueBoolean(KodiVariables::LowBatteryEvent, true);
                 break;
             case 'OnQuit':
             case 'OnRestart':
             case 'OnSleep':
-                $this->SetValueBoolean('Power', false);
+                $this->SetValueBoolean(KodiVariables::Power, false);
                 break;
             case 'OnWake':
-                $this->SetValueBoolean('Power', true);
-                $this->SetValueBoolean('LowBatteryEvent', false);
+                $this->SetValueBoolean(KodiVariables::Power, true);
+                $this->SetValueBoolean(KodiVariables::LowBatteryEvent, false);
                 break;
         }
     }

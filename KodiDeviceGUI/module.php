@@ -27,6 +27,7 @@ class KodiDeviceGUI extends KodiBase
     public const PropertyShowSkin = 'showSkin';
     public const PropertyShowFullscreen = 'showFullscreen';
     public const PropertyShowScreensaver = 'showScreensaver';
+    public const PropertyShowDpms = 'showDpms';
 
     protected static $Namespace = 'GUI';
     protected static $Properties = [
@@ -50,6 +51,7 @@ class KodiDeviceGUI extends KodiBase
         $this->RegisterPropertyBoolean(self::PropertyShowSkin, true);
         $this->RegisterPropertyBoolean(self::PropertyShowFullscreen, true);
         $this->RegisterPropertyBoolean(self::PropertyShowScreensaver, true);
+        $this->RegisterPropertyBoolean(self::PropertyShowDpms, false);
     }
 
     /**
@@ -60,39 +62,45 @@ class KodiDeviceGUI extends KodiBase
     public function ApplyChanges(): void
     {
         if ($this->ReadPropertyBoolean(self::PropertyShowCurrentWindow)) {
-            $this->RegisterVariableString('currentwindow', $this->Translate('Current window'), '', 0);
-            $this->RegisterVariableInteger('_currentwindowid', $this->Translate('Current window (id)'), '', 0);
+            $this->RegisterVariableString(KodiVariables::CurrentWindow, $this->Translate('Current window'), '', 0);
+            $this->RegisterVariableInteger(KodiVariables::CurrentWindowId, $this->Translate('Current window (id)'), '', 0);
         } else {
-            $this->UnregisterVariable('currentwindow');
-            $this->UnregisterVariable('_currentwindowid');
+            $this->UnregisterVariable(KodiVariables::CurrentWindow);
+            $this->UnregisterVariable(KodiVariables::CurrentWindowId);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowCurrentControl)) {
-            $this->RegisterVariableString('currentcontrol', $this->Translate('Current control'), '', 1);
+            $this->RegisterVariableString(KodiVariables::CurrentControl, $this->Translate('Current control'), '', 1);
         } else {
-            $this->UnregisterVariable('currentcontrol');
+            $this->UnregisterVariable(KodiVariables::CurrentControl);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowSkin)) {
-            $this->RegisterVariableString('skin', $this->Translate('Current skin'), '', 2);
-            $this->RegisterVariableString('_skinid', $this->Translate('Current skin (id)'), '', 2);
+            $this->RegisterVariableString(KodiVariables::Skin, $this->Translate('Current skin'), '', 2);
+            $this->RegisterVariableString(KodiVariables::SkinId, $this->Translate('Current skin (id)'), '', 2);
         } else {
-            $this->UnregisterVariable('skin');
-            $this->UnregisterVariable('_skinid');
+            $this->UnregisterVariable(KodiVariables::Skin);
+            $this->UnregisterVariable(KodiVariables::SkinId);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowFullscreen)) {
-            $this->RegisterVariableBoolean('fullscreen', $this->Translate('Full screen'), '~Switch', 3);
-            $this->EnableAction('fullscreen');
+            $this->RegisterVariableBoolean(KodiVariables::Fullscreen, $this->Translate('Full screen'), '~Switch', 3);
+            $this->EnableAction(KodiVariables::Fullscreen);
         } else {
-            $this->UnregisterVariable('fullscreen');
+            $this->UnregisterVariable(KodiVariables::Fullscreen);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowScreensaver)) {
-            $this->RegisterVariableBoolean('screensaver', $this->Translate('Screensaver'), '~Switch', 4);
-            $this->EnableAction('screensaver');
+            $this->RegisterVariableBoolean(KodiVariables::Screensaver, $this->Translate('Screensaver'), '~Switch', 4);
+            $this->EnableAction(KodiVariables::Screensaver);
         } else {
-            $this->UnregisterVariable('screensaver');
+            $this->UnregisterVariable(KodiVariables::Screensaver);
+        }
+
+        if ($this->ReadPropertyBoolean(self::PropertyShowDpms)) {
+            $this->RegisterVariableBoolean(KodiVariables::Dpms, $this->Translate('Display off (DPMS)'), '~Switch', 5);
+        } else {
+            $this->UnregisterVariable(KodiVariables::Dpms);
         }
 
         parent::ApplyChanges();
@@ -151,7 +159,7 @@ class KodiDeviceGUI extends KodiBase
         if (is_null($ret)) {
             return false;
         }
-        $this->SetValueBoolean('fullscreen', $ret);
+        $this->SetValueBoolean(KodiVariables::Fullscreen, $ret);
         if ($ret === $Value) {
             return true;
         }
@@ -312,27 +320,33 @@ class KodiDeviceGUI extends KodiBase
                 foreach ($KodiPayload as $param => $value) {
                     switch ($param) {
                         case 'currentcontrol':
-                            $this->SetValueString('currentcontrol', $value->label);
+                            $this->SetValueString(KodiVariables::CurrentControl, $value->label);
                             break;
                         case 'currentwindow':
-                            $this->SetValueString('currentwindow', $value->label);
-                            $this->SetValueInteger('_currentwindowid', $value->id);
+                            $this->SetValueString(KodiVariables::CurrentWindow, $value->label);
+                            $this->SetValueInteger(KodiVariables::CurrentWindowId, $value->id);
                             break;
                         case 'fullscreen':
-                            $this->SetValueBoolean('fullscreen', $value);
+                            $this->SetValueBoolean(KodiVariables::Fullscreen, $value);
                             break;
                         case 'skin':
-                            $this->SetValueString('skin', $value->name);
-                            $this->SetValueString('_skinid', $value->id);
+                            $this->SetValueString(KodiVariables::Skin, $value->name);
+                            $this->SetValueString(KodiVariables::SkinId, $value->id);
                             break;
                     }
                 }
                 break;
             case 'OnScreensaverDeactivated':
-                $this->SetValueBoolean('screensaver', false);
+                $this->SetValueBoolean(KodiVariables::Screensaver, false);
                 break;
             case 'OnScreensaverActivated':
-                $this->SetValueBoolean('screensaver', true);
+                $this->SetValueBoolean(KodiVariables::Screensaver, true);
+                break;
+            case 'OnDPMSActivated':
+                $this->SetValueBoolean(KodiVariables::Dpms, true);
+                break;
+            case 'OnDPMSDeactivated':
+                $this->SetValueBoolean(KodiVariables::Dpms, false);
                 break;
         }
     }

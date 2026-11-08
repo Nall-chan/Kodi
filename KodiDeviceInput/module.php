@@ -17,8 +17,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @version       3.12
  * @example <b>Ohne</b>
  *
- * @todo RemoteId raus aus Property und in Aktions-Bereich
- *
  * @property string $Namespace RPC-Namespace
  * @property array $Properties Alle Properties des RPC-Namespace
  * @property array $ExecuteAction Alle Aktionen der RPC-Methode ExecuteAction
@@ -281,11 +279,11 @@ class KodiDeviceInput extends KodiBase
 
         if ($this->ReadPropertyBoolean(self::PropertyShowSVGRemote)) {
             $this->RegisterHook(self::Hook . $this->InstanceID);
-            $this->RegisterVariableString('Remote', $this->Translate('Remote'), '~HTMLBox', 1);
+            $this->RegisterVariableString(KodiVariables::Remote, $this->Translate('Remote'), '~HTMLBox', 1);
             include 'generateRemote' . ($this->ReadPropertyInteger('RemoteId')) . '.php';
-            $this->SetValue('Remote', $remote);
+            $this->SetValue(KodiVariables::Remote, $remote);
         } else {
-            $this->UnregisterVariable('Remote');
+            $this->UnregisterVariable(KodiVariables::Remote);
             $this->UnregisterHook(self::Hook . $this->InstanceID);
         }
 
@@ -299,10 +297,10 @@ class KodiDeviceInput extends KodiBase
                 [6, $this->Translate('Back'), '', -1],
                 [7, 'Home', '', -1]
             ]);
-            $this->RegisterVariableInteger('navremote', 'Navigation', 'Navigation.Kodi', 2);
-            $this->EnableAction('navremote');
+            $this->RegisterVariableInteger(KodiVariables::NavRemote, $this->Translate('Navigation'), 'Navigation.Kodi', 2);
+            $this->EnableAction(KodiVariables::NavRemote);
         } else {
-            $this->UnregisterVariable('navremote');
+            $this->UnregisterVariable(KodiVariables::NavRemote);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowControlButtons)) {
@@ -314,26 +312,26 @@ class KodiDeviceInput extends KodiBase
                 [5, 'Stop', '', -1],
                 [6, '>>', '', -1]
             ]);
-            $this->RegisterVariableInteger('ctrlremote', $this->Translate('Control'), 'Control.Kodi', 3);
-            $this->EnableAction('ctrlremote');
+            $this->RegisterVariableInteger(KodiVariables::CtrlRemote, $this->Translate('Control'), 'Control.Kodi', 3);
+            $this->EnableAction(KodiVariables::CtrlRemote);
         } else {
-            $this->UnregisterVariable('ctrlremote');
+            $this->UnregisterVariable(KodiVariables::CtrlRemote);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowInputRequested)) {
-            $this->RegisterVariableBoolean('inputrequested', $this->Translate('Input expected'), '', 4);
+            $this->RegisterVariableBoolean(KodiVariables::InputRequested, $this->Translate('Input expected'), '', 4);
             if (IPS_GetKernelRunlevel() == KR_INIT) {
-                $this->SetValueBoolean('inputrequested', false);
+                $this->SetValueBoolean(KodiVariables::InputRequested, false);
             }
         } else {
-            $this->UnregisterVariable('inputrequested');
+            $this->UnregisterVariable(KodiVariables::InputRequested);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowTextInput)) {
-            $this->RegisterVariableString('inputtext', $this->Translate('Send input'), '', 5);
-            $this->EnableAction('inputtext');
+            $this->RegisterVariableString(KodiVariables::InputText, $this->Translate('Send input'), '', 5);
+            $this->EnableAction(KodiVariables::InputText);
         } else {
-            $this->UnregisterVariable('inputtext');
+            $this->UnregisterVariable(KodiVariables::InputText);
         }
 
         parent::ApplyChanges();
@@ -730,10 +728,10 @@ class KodiDeviceInput extends KodiBase
     {
         switch ($Method) {
             case 'OnInputRequested':
-                $this->SetValueBoolean('inputrequested', true);
+                $this->SetValueBoolean(KodiVariables::InputRequested, true);
                 break;
             case 'OnInputFinished':
-                $this->SetValueBoolean('inputrequested', true);
+                $this->SetValueBoolean(KodiVariables::InputRequested, true);
                 break;
         }
     }

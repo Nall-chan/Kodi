@@ -53,15 +53,18 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 
 **Konfigurationsseite:**
 
-![Konfigurationsseite Audio Playlist](imgs/config.png)  
-![Konfigurationsseite Bilder Playlist](imgs/config_picture.png)  
-![Konfigurationsseite Video Playlist](imgs/config_video.png)  
+![Konfigurationsseite Audio-Playlist](imgs/config.png)  
+![Konfigurationsseite Bilder-Playlist](imgs/config_picture.png)  
+![Konfigurationsseite Video-Playlist](imgs/config_video.png)  
 
 | Eigenschaft           | Name                 |   Typ   | Standardwert | Beschreibung                           |
 | :-------------------- | :------------------- | :-----: | :----------: | :------------------------------------- |
 | Playlist Typ          | PlaylistID           | integer |      0       | 0 = Audio, 1 = Video, 2 = Bilder       |
 | Zeige Playlist        | showPlaylist         | boolean |     true     | HTML-Tabelle mit der Playlist erzeugen |
 | Aussehen der HTML-Box | Table, Columns, Rows | string  | siehe unten  | Design der HTML-Tabelle                |
+
+> [!NOTE]  
+> Bei der Wiedergabe von Bildern legt Kodi keine Playlist an, die Instanz mit dem Playlist-Typ `Bilder` bleibt dabei leer. Dieser Typ ist nur für Bilder-Playlists gedacht, die in Kodi selbst vorhanden sind. Was Kodi bei gemischten Playlists (z. B. Audio und Bilder) tut, wurde nicht geprüft.  
 
 **Aussehen der HTML-Box:**
 
@@ -94,17 +97,17 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 
 Maximierte Kachel in der Darstellung `Liste` (Audio-, Video- und Bilder-Playlist). Die Playlist als HTML-Box erscheint in der Liste nur als Symbol zum Öffnen, deshalb ist sie zusätzlich geöffnet abgebildet (Audio und Video). Die Bilder-Playlist war beim Screenshot leer.  
 
-![Kachel Liste Audio](imgs/tile_list.png)  
-![Kachel Liste Video](imgs/tile_list_video.png)  
-![Kachel Liste Bilder](imgs/tile_list_picture.png)  
-![Kachel HTML-Box Audio](imgs/tile_html.png)  
-![Kachel HTML-Box Video](imgs/tile_html_video.png)  
+![Kachel Liste Audio-Playlist](imgs/tile_list.png)  
+![Kachel Liste Video-Playlist](imgs/tile_list_video.png)  
+![Kachel Liste Bilder-Playlist](imgs/tile_list_picture.png)  
+![Kachel HTML-Box Audio-Playlist](imgs/tile_html.png)  
+![Kachel HTML-Box Video-Playlist](imgs/tile_html_video.png)  
 
 ### WebFront Visualisierung
 
-![Audio Playlist WebFront](imgs/webfront.png)  
-![Picture Playlist WebFront](imgs/webfront_picture.png)  
-![Video Playlist WebFront](imgs/webfront_video.png)
+![WebFront Audio-Playlist](imgs/webfront.png)  
+![WebFront Bilder-Playlist](imgs/webfront_picture.png)  
+![WebFront Video-Playlist](imgs/webfront_video.png)
 
 ## 7. PHP-Befehlsreferenz
 

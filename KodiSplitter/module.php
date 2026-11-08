@@ -310,15 +310,20 @@ class KodiSplitter extends IPSModuleStrict
 
     /**
      * IPS-Instanz-Funktion 'KODIRPC_KeepAlive'.
-     * Sendet einen RPC-Ping an Kodi und prüft die erreichbarkeit.
+     * Sendet einen RPC-Ping an Kodi und prüft die Erreichbarkeit.
+     * Kodi antwortet bei Last (z. B. langsame Netzwerkfreigaben) verzögert: Der Ping wartet bis zu 15 s
+     * und wird einmal wiederholt, bevor die Verbindung als verloren gilt.
      *
      * @access public
      * @return bool true wenn Kodi erreichbar, sonst false.
      */
     public function KeepAlive(): bool
     {
-        $KodiData = new Kodi_RPC_Data('JSONRPC', 'Ping');
-        $ret = @$this->Send($KodiData);
+        $ret = null;
+        for ($Try = 0; ($Try < 2) && ($ret !== 'pong'); $Try++) {
+            $KodiData = new Kodi_RPC_Data('JSONRPC', 'Ping');
+            $ret = @$this->Send($KodiData, 15000);
+        }
         if ($ret !== 'pong') {
             trigger_error($this->Translate('Connection to Kodi lost.'), E_USER_NOTICE);
             $this->SetStatus(IS_EBASE + 3);
@@ -391,31 +396,23 @@ class KodiSplitter extends IPSModuleStrict
         $head = $this->BufferIN;
         $Data = $head . hex2bin($data->Buffer);
 
-        // Stream in einzelne Pakete schneiden
-        $Count = 0;
-        $Data = str_replace('}{', '}' . chr(0x04) . '{', $Data, $Count);
-        $JSONLine = explode(chr(0x04), $Data);
-
-        if (is_null(json_decode($JSONLine[$Count]))) {
-            // Rest vom Stream wieder in den EmpfangsBuffer schieben
-            $tail = array_pop($JSONLine);
-            if (strlen($tail) > 256 * 1024) { //Drop large Paket
-                $this->SendDebug('Skip data over 256 kB', '', 0);
-                $this->LogMessage('Kodi-RPC server sent data over 256 kB', KL_DEBUG);
-                $tail = '';
-            }
-            $this->BufferIN = $tail;
-        } else {
-            $this->BufferIN = '';
+        // Stream in einzelne JSON-Objekte schneiden (beachtet Strings, Rest bleibt im Empfangsbuffer)
+        [$JSONLine, $tail, $Skipped] = Kodi_JSON_StreamSplitter::Split($Data);
+        if ($Skipped > 0) {
+            $this->SendDebug('Skip invalid data', $Skipped . ' bytes', 0);
         }
+        if (strlen($tail) > 256 * 1024) { //Drop large Paket
+            $this->SendDebug('Skip data over 256 kB', '', 0);
+            $this->LogMessage('Kodi-RPC server sent data over 256 kB', KL_DEBUG);
+            $tail = '';
+        }
+        $this->BufferIN = $tail;
 
         // Pakete verarbeiten
-        foreach ($JSONLine as $i => $JSON) {
+        foreach ($JSONLine as $JSON) {
             $KodiData = new Kodi_RPC_Data();
             if (!$KodiData->CreateFromJSONString($JSON)) {
-                if (($JSON !== '') && (($i != 0) || !str_starts_with($JSON, '{'))) {
-                    $this->SendDebug('Skip error on receive', $JSON, 0);
-                }
+                $this->SendDebug('Skip error on receive', $JSON, 0);
                 continue;
             }
             if ($KodiData->Typ == Kodi_RPC_Data::$ResultTyp) { // Reply
@@ -518,9 +515,10 @@ class KodiSplitter extends IPSModuleStrict
      *
      * @access protected
      * @param Kodi_RPC_Data $KodiData Das Objekt welches versendet werden soll.
+     * @param int $TimeoutMs Wartezeit auf die Antwort in Millisekunden.
      * @return mixed Enthält die Antwort auf das Versendete Objekt oder NULL im Fehlerfall.
      */
-    protected function Send(Kodi_RPC_Data $KodiData): mixed
+    protected function Send(Kodi_RPC_Data $KodiData, int $TimeoutMs = 5000): mixed
     {
         try {
             if ($this->ReadPropertyBoolean(self::PropertyOpen) === false) {
@@ -534,7 +532,7 @@ class KodiSplitter extends IPSModuleStrict
             $this->SendQueuePush((int) $KodiData->Id);
             $JsonString = $KodiData->ToRPCJSONString('{79827379-F36E-4ADA-8A95-5F8D1DC92FA9}');
             $this->SendDataToParent($JsonString);
-            $ReplyKodiData = $this->WaitForResponse((int) $KodiData->Id);
+            $ReplyKodiData = $this->WaitForResponse((int) $KodiData->Id, $TimeoutMs);
 
             if (is_null($ReplyKodiData)) {
                 throw new Exception($this->Translate('No answer from Kodi.'), E_USER_NOTICE);
@@ -745,11 +743,13 @@ class KodiSplitter extends IPSModuleStrict
      *
      * @access private
      * @param int $Id Die RPC-ID auf die gewartet wird.
-     * @return mixed Enthält ein Kodi_RPC_Data-Objekt mit der Antwort, oder false bei einem Timeout.
+     * @param int $TimeoutMs Maximale Wartezeit in Millisekunden.
+     * @return mixed Enthält ein Kodi_RPC_Data-Objekt mit der Antwort, oder null bei einem Timeout.
      */
-    private function WaitForResponse(int $Id): ?Kodi_RPC_Data
+    private function WaitForResponse(int $Id, int $TimeoutMs = 5000): ?Kodi_RPC_Data
     {
-        for ($i = 0; $i < 1000; $i++) {
+        $Loops = (int) ceil($TimeoutMs / 5);
+        for ($i = 0; $i < $Loops; $i++) {
             $ret = $this->ReplyJSONData;
             if (!array_key_exists($Id, $ret)) {
                 return null;

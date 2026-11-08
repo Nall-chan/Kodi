@@ -250,35 +250,35 @@ class KodiDevicePVR extends KodiBase
             [0, $this->Translate('Execute'), '', -1]
         ]);
         if ($this->ReadPropertyBoolean(self::PropertyShowIsAvailable)) {
-            $this->RegisterVariableBoolean('available', $this->Translate('Available'), '', 1);
+            $this->RegisterVariableBoolean(KodiVariables::Available, $this->Translate('Available'), '', 1);
         } else {
-            $this->UnregisterVariable('available');
+            $this->UnregisterVariable(KodiVariables::Available);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowIsRecording)) {
-            $this->RegisterVariableBoolean('recording', $this->Translate('Recording is in progress'), '', 3);
+            $this->RegisterVariableBoolean(KodiVariables::Recording, $this->Translate('Recording is in progress'), '', 3);
         } else {
-            $this->UnregisterVariable('recording');
+            $this->UnregisterVariable(KodiVariables::Recording);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowDoRecording)) {
-            $this->RegisterVariableBoolean('record', $this->Translate('Recording current channel'), '~Switch', 4);
-            $this->EnableAction('record');
+            $this->RegisterVariableBoolean(KodiVariables::Record, $this->Translate('Recording current channel'), '~Switch', 4);
+            $this->EnableAction(KodiVariables::Record);
         } else {
-            $this->UnregisterVariable('record');
+            $this->UnregisterVariable(KodiVariables::Record);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowIsScanning)) {
-            $this->RegisterVariableBoolean('scanning', $this->Translate('Channel search active'), '', 5);
+            $this->RegisterVariableBoolean(KodiVariables::Scanning, $this->Translate('Channel search active'), '', 5);
         } else {
-            $this->UnregisterVariable('scanning');
+            $this->UnregisterVariable(KodiVariables::Scanning);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowDoScanning)) {
-            $this->RegisterVariableInteger('scan', $this->Translate('Start channel search'), 'Action.Kodi', 6);
-            $this->EnableAction('scan');
+            $this->RegisterVariableInteger(KodiVariables::Scan, $this->Translate('Start channel search'), 'Action.Kodi', 6);
+            $this->EnableAction(KodiVariables::Scan);
         } else {
-            $this->UnregisterVariable('scan');
+            $this->UnregisterVariable(KodiVariables::Scan);
         }
 
         $this->UnregisterScript('WebHookTVChannellist');
@@ -286,26 +286,26 @@ class KodiDevicePVR extends KodiBase
         $this->UnregisterScript('WebHookRecordinglist');
 
         if ($this->ReadPropertyBoolean(self::PropertyShowTVChannellist)) {
-            $this->RegisterVariableString('TVChannellist', $this->Translate('TV channels'), '~HTMLBox', 1);
+            $this->RegisterVariableString(KodiVariables::TVChannelList, $this->Translate('TV channels'), '~HTMLBox', 1);
             $this->RegisterHook(self::HookTV . $this->InstanceID);
         } else {
-            $this->UnregisterVariable('TVChannellist');
+            $this->UnregisterVariable(KodiVariables::TVChannelList);
             $this->UnregisterHook(self::HookTV . $this->InstanceID);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowRadioChannellist)) {
-            $this->RegisterVariableString('RadioChannellist', $this->Translate('Radio channels'), '~HTMLBox', 1);
+            $this->RegisterVariableString(KodiVariables::RadioChannelList, $this->Translate('Radio channels'), '~HTMLBox', 1);
             $this->RegisterHook(self::HookRadio . $this->InstanceID);
         } else {
-            $this->UnregisterVariable('RadioChannellist');
+            $this->UnregisterVariable(KodiVariables::RadioChannelList);
             $this->UnregisterHook(self::HookRadio . $this->InstanceID);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowRecordinglist)) {
-            $this->RegisterVariableString('Recordinglist', $this->Translate('Recordings'), '~HTMLBox', 1);
+            $this->RegisterVariableString(KodiVariables::RecordingList, $this->Translate('Recordings'), '~HTMLBox', 1);
             $this->RegisterHook(self::HookRecording . $this->InstanceID);
         } else {
-            $this->UnregisterVariable('Recordinglist');
+            $this->UnregisterVariable(KodiVariables::RecordingList);
             $this->UnregisterHook(self::HookRecording . $this->InstanceID);
         }
 
@@ -949,7 +949,7 @@ class KodiDevicePVR extends KodiBase
             }
         }
         $HTMLData .= $this->GetTableFooter();
-        $this->SetValueString('TVChannellist', $HTMLData);
+        $this->SetValueString(KodiVariables::TVChannelList, $HTMLData);
     }
 
     /**
@@ -1044,7 +1044,7 @@ class KodiDevicePVR extends KodiBase
             }
         }
         $HTMLData .= $this->GetTableFooter();
-        $this->SetValueString('RadioChannellist', $HTMLData);
+        $this->SetValueString(KodiVariables::RadioChannelList, $HTMLData);
     }
 
     /**
@@ -1108,7 +1108,7 @@ class KodiDevicePVR extends KodiBase
             }
         }
         $HTMLData .= $this->GetTableFooter();
-        $this->SetValueString('Recordinglist', $HTMLData);
+        $this->SetValueString(KodiVariables::RecordingList, $HTMLData);
     }
 
     /**

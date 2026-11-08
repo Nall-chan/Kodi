@@ -107,7 +107,7 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 
 ### Kachel Visualisierung
 
-*Keine Kachel-Visualisierung vorhanden.*
+![Kachel Liste](imgs/tile_list.png)  
 
 ### WebFront Visualisierung
 

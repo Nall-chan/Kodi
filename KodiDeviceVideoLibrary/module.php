@@ -18,8 +18,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @example <b>Ohne</b>
  *
  * @todo Suche über WF einbauen. String und Int-Var für Text suche in Titel/Genre etc... Ergebnis als HTML-Tabelle.
- * @todo VideoLibrary.GetAvailableArt ab v10
- * @todo VideoLibrary.GetAvailableArtTypes ab v10
  *
  * @property string $Namespace RPC-Namespace
  * @property array $Properties Alle Properties des RPC-Namespace
@@ -219,29 +217,29 @@ class KodiDeviceVideoLibrary extends KodiBase
         ]);
 
         if ($this->ReadPropertyBoolean(self::PropertyShowDoScan)) {
-            $this->RegisterVariableInteger('doscan', $this->Translate('Search for new / changed content'), 'Action.Kodi', 1);
-            $this->EnableAction('doscan');
+            $this->RegisterVariableInteger(KodiVariables::DoScan, $this->Translate('Search for new / changed content'), 'Action.Kodi', 1);
+            $this->EnableAction(KodiVariables::DoScan);
         } else {
-            $this->UnregisterVariable('doscan');
+            $this->UnregisterVariable(KodiVariables::DoScan);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowScan)) {
-            $this->RegisterVariableBoolean('scan', $this->Translate('Database search in progress'), '~Switch', 2);
+            $this->RegisterVariableBoolean(KodiVariables::Scan, $this->Translate('Database search in progress'), '~Switch', 2);
         } else {
-            $this->UnregisterVariable('scan');
+            $this->UnregisterVariable(KodiVariables::Scan);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowDoClean)) {
-            $this->RegisterVariableInteger('doclean', $this->Translate('Clean up the database'), 'Action.Kodi', 3);
-            $this->EnableAction('doclean');
+            $this->RegisterVariableInteger(KodiVariables::DoClean, $this->Translate('Clean up the database'), 'Action.Kodi', 3);
+            $this->EnableAction(KodiVariables::DoClean);
         } else {
-            $this->UnregisterVariable('doclean');
+            $this->UnregisterVariable(KodiVariables::DoClean);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowClean)) {
-            $this->RegisterVariableBoolean('clean', $this->Translate('Database cleanup in progress'), '~Switch', 4);
+            $this->RegisterVariableBoolean(KodiVariables::Clean, $this->Translate('Database cleanup in progress'), '~Switch', 4);
         } else {
-            $this->UnregisterVariable('clean');
+            $this->UnregisterVariable(KodiVariables::Clean);
         }
 
         parent::ApplyChanges();
@@ -759,16 +757,22 @@ class KodiDeviceVideoLibrary extends KodiBase
     {
         switch ($Method) {
             case 'OnScanStarted':
-                $this->SetValueBoolean('scan', true);
+                $this->SetValueBoolean(KodiVariables::Scan, true);
                 break;
             case 'OnScanFinished':
-                $this->SetValueBoolean('scan', false);
+                $this->SetValueBoolean(KodiVariables::Scan, false);
                 break;
             case 'OnCleanStarted':
-                $this->SetValueBoolean('clean', true);
+                $this->SetValueBoolean(KodiVariables::Clean, true);
+                break;
+            case 'OnUpdate':
+            case 'OnExport':
+            case 'OnRefresh':
+                // Wird bewusst nur protokolliert (bei einem Scan kommen viele Events)
+                $this->SendDebug($Method, $KodiPayload, 0);
                 break;
             case 'OnCleanFinished':
-                $this->SetValueBoolean('clean', false);
+                $this->SetValueBoolean(KodiVariables::Clean, false);
                 break;
         }
     }

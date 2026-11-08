@@ -98,7 +98,17 @@
             "Instance inactive.": "Instanz ist inaktiv.",
             "Kodi unreachable.": "Kodi ist nicht erreichbar.",
             "Error (%d) on %s: %s": "Fehler (%d) bei %s: %s",
-            "%s is deprecated and will be removed in version 3.20. Use %s instead.": "%s ist veraltet und wird in Version 3.20 entfernt. Bitte %s verwenden."
+            "%s is deprecated and will be removed in version 3.20. Use %s instead.": "%s ist veraltet und wird in Version 3.20 entfernt. Bitte %s verwenden.",
+            "Album": "Album",
+            "Track": "Track",
+            "Disc": "Disc",
+            "Artist": "Interpret",
+            "Lyrics": "Liedtext",
+            "Genre": "Genre",
+            "Episode": "Episode",
+            "Series": "Serie",
+            "Status": "Status",
+            "Position": "Position"
         }
     }
 }

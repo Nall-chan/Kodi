@@ -15,7 +15,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  * @version       3.12
- * @todo Settings.SetSkinSettingValue ab v10
  * @example <b>Ohne</b>
  *
  * @property string $Namespace RPC-Namespace

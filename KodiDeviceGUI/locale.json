@@ -13,6 +13,8 @@
             "Current skin (id)": "Aktuelles Skin (id)",
             "Full screen": "Vollbild",
             "Screensaver": "Bildschirmschoner",
+            "Show variable for display power management (DPMS)": "Variable für Bildschirm-Energiesparmodus (DPMS) anlegen",
+            "Display off (DPMS)": "Bildschirm aus (DPMS)",
             "Request all states": "Status lesen",
             "Error set full screen.": "Fehler beim setzen des Vollbildmodus.",
             "This module is free for non-commercial use,\r\nDonations in support of the author are accepted here:": "Dieses Modul ist für die nicht kommerzielle Nutzung kostenlos,\r\nSchenkungen als Unterstützung für den Autor werden hier akzeptiert:",

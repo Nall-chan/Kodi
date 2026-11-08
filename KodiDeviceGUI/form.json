@@ -24,6 +24,11 @@
             "name": "showScreensaver",
             "type": "CheckBox",
             "caption": "Show variable for screensaver"
+        },
+        {
+            "name": "showDpms",
+            "type": "CheckBox",
+            "caption": "Show variable for display power management (DPMS)"
         }
     ],
     "actions": [

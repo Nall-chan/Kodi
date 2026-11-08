@@ -33,6 +33,7 @@ Ermöglicht die Steuerung sowie die Darstellung der Benutzeroberfläche (GUI) vo
 - Umschalten von Vollbildmodus und Fensterwechsel.
 - Anzeige des aktuellen Skins.
 - Statusüberwachung des Bildschirmschoners.
+- Anzeige des Energiesparmodus des Bildschirms (DPMS).
 - Versenden von Benachrichtigungen an den Bildschirm.
 
 ## 2. Voraussetzungen
@@ -62,6 +63,7 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 | Zeige Skin               | showSkin           | boolean |     true     | Statusvariable für Skin verwenden               |
 | Zeige Vollbildmodus      | showFullscreen     | boolean |     true     | Statusvariable für Vollbildmodus verwenden      |
 | Zeige Bildschirmschoner  | showScreensaver    | boolean |     true     | Statusvariable für Bildschirmschoner verwenden  |
+| Zeige DPMS               | showDpms           | boolean |    false     | Statusvariable für den Energiesparmodus des Bildschirms (DPMS) verwenden |
 
 Beispiel:
 
@@ -83,6 +85,7 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 | Aktuelles Skin (id)    | _skinid          | string  | ID des aktiven Skins (ausgeblendet)         |
 | Vollbild               | fullscreen       | boolean | Vollbild ein / aus                          |
 | Bildschirmschoner      | screensaver      | boolean | Bildschirmschoner ein / aus                 |
+| Bildschirm aus (DPMS)  | dpms             | boolean | Bildschirm im Energiesparmodus (nur Anzeige, nicht live geprüft) |
 
 ## 6. Visualisierung
 

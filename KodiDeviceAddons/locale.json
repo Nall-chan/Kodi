@@ -66,7 +66,8 @@
             "Instance has no active parent.": "Instanz hat keinen aktiven Parent.",
             "Instance inactive.": "Instanz ist inaktiv.",
             "Kodi unreachable.": "Kodi ist nicht erreichbar.",
-            "Error (%d) on %s: %s": "Fehler (%d) bei %s: %s"
+            "Error (%d) on %s: %s": "Fehler (%d) bei %s: %s",
+            "Addons": "Addons"
         }
     }
 }

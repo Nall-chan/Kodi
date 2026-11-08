@@ -71,6 +71,7 @@ class KodiDevicePlayer extends KodiBase
         'zoom110width'
     ];
     public const TimerName = 'PlayerStatus';
+    public const ActionGetItem = 'GetItem';
     public const GUIDApplication = '{3AF936C4-9B31-48EC-84D8-A30F0BEF104C}';
     public const GUIDPlaylist = '{7D73D0FF-0CC7-43D0-A196-0D6143E52756}';
 
@@ -144,6 +145,7 @@ class KodiDevicePlayer extends KodiBase
         'speed',
         'time',
         'percentage',
+        'cachepercentage',
         'totaltime',
         'playlistid',
         'position',
@@ -369,12 +371,12 @@ class KodiDevicePlayer extends KodiBase
 
         switch ($this->PlayerId) {
             case self::Audio:
-                $this->UnregisterVariable('showtitle');
-                $this->UnregisterVariable('season');
-                $this->UnregisterVariable('episode');
-                $this->UnregisterVariable('plot');
-                $this->UnregisterVariable('audiostream');
-                $this->UnregisterVariable('subtitle');
+                $this->UnregisterVariable(KodiVariables::ShowTitle);
+                $this->UnregisterVariable(KodiVariables::Season);
+                $this->UnregisterVariable(KodiVariables::Episode);
+                $this->UnregisterVariable(KodiVariables::Plot);
+                $this->UnregisterVariable(KodiVariables::AudioStream);
+                $this->UnregisterVariable(KodiVariables::Subtitle);
                 $this->UnregisterProfile('AudioStream.' . $this->InstanceID . '.Kodi');
                 $this->UnregisterProfile('Subtitels.' . $this->InstanceID . '.Kodi');
                 $this->UnregisterVideoVariables();
@@ -395,26 +397,26 @@ class KodiDevicePlayer extends KodiBase
                     [32, '32 >>', '', -1]
                 ]);
 
-                $this->RegisterVariableString('album', 'Album', '', 15);
-                $this->RegisterVariableInteger('track', 'Track', '', 16);
-                $this->RegisterVariableInteger('disc', 'Disc', '', 17);
-                $this->RegisterVariableString('artist', 'Artist', '~Artist', 20);
-                $this->RegisterVariableString('lyrics', 'Lyrics', '', 30);
-                $this->RegisterVariableBoolean('partymode', $this->Translate('Partymode'), '~Switch', 13);
-                $this->EnableAction('partymode');
-                $this->RegisterVariableInteger('repeat', $this->Translate('Repeat'), '~Repeat', 11);
-                $this->EnableAction('repeat');
-                $this->RegisterVariableInteger('year', $this->Translate('Year'), '', 19);
-                $this->RegisterVariableString('genre', 'Genre', '', 21);
-                $this->RegisterVariableString('duration', $this->Translate('Duration'), '', 24);
-                $this->RegisterVariableString('time', $this->Translate('Runtime'), '', 25);
+                $this->RegisterVariableString(KodiVariables::Album, $this->Translate('Album'), '', 15);
+                $this->RegisterVariableInteger(KodiVariables::Track, $this->Translate('Track'), '', 16);
+                $this->RegisterVariableInteger(KodiVariables::Disc, $this->Translate('Disc'), '', 17);
+                $this->RegisterVariableString(KodiVariables::Artist, $this->Translate('Artist'), '~Artist', 20);
+                $this->RegisterVariableString(KodiVariables::Lyrics, $this->Translate('Lyrics'), '', 30);
+                $this->RegisterVariableBoolean(KodiVariables::PartyMode, $this->Translate('Partymode'), '~Switch', 13);
+                $this->EnableAction(KodiVariables::PartyMode);
+                $this->RegisterVariableInteger(KodiVariables::Repeat, $this->Translate('Repeat'), '~Repeat', 11);
+                $this->EnableAction(KodiVariables::Repeat);
+                $this->RegisterVariableInteger(KodiVariables::Year, $this->Translate('Year'), '', 19);
+                $this->RegisterVariableString(KodiVariables::Genre, $this->Translate('Genre'), '', 21);
+                $this->RegisterVariableString(KodiVariables::Duration, $this->Translate('Duration'), '', 24);
+                $this->RegisterVariableString(KodiVariables::Time, $this->Translate('Runtime'), '', 25);
                 break;
             case self::Video:
-                $this->UnregisterVariable('album');
-                $this->UnregisterVariable('track');
-                $this->UnregisterVariable('disc');
-                $this->UnregisterVariable('artist');
-                $this->UnregisterVariable('lyrics');
+                $this->UnregisterVariable(KodiVariables::Album);
+                $this->UnregisterVariable(KodiVariables::Track);
+                $this->UnregisterVariable(KodiVariables::Disc);
+                $this->UnregisterVariable(KodiVariables::Artist);
+                $this->UnregisterVariable(KodiVariables::Lyrics);
 
                 $this->RegisterProfileIntegerEx('AudioStream.' . $this->InstanceID . '.Kodi', '', '', '', [
                     [0, '1', '', -1]
@@ -435,55 +437,55 @@ class KodiDevicePlayer extends KodiBase
                     [32, '32 >>', '', -1]
                 ]);
 
-                $this->RegisterVariableString('showtitle', 'Serie', '', 13);
-                $this->RegisterVariableString('channel', $this->Translate('Channel'), '', 13);
-                $this->RegisterVariableInteger('season', $this->Translate('Season'), '', 15);
-                $this->RegisterVariableInteger('episode', 'Episode', '', 16);
+                $this->RegisterVariableString(KodiVariables::ShowTitle, $this->Translate('Series'), '', 13);
+                $this->RegisterVariableString(KodiVariables::Channel, $this->Translate('Channel'), '', 13);
+                $this->RegisterVariableInteger(KodiVariables::Season, $this->Translate('Season'), '', 15);
+                $this->RegisterVariableInteger(KodiVariables::Episode, $this->Translate('Episode'), '', 16);
 
-                $this->RegisterVariableString('plot', $this->Translate('Plot'), '~TextBox', 19);
-                $this->RegisterVariableInteger('audiostream', $this->Translate('Audiostream'), 'AudioStream.' . $this->InstanceID . '.Kodi', 30);
+                $this->RegisterVariableString(KodiVariables::Plot, $this->Translate('Plot'), '~TextBox', 19);
+                $this->RegisterVariableInteger(KodiVariables::AudioStream, $this->Translate('Audiostream'), 'AudioStream.' . $this->InstanceID . '.Kodi', 30);
 
                 $this->RegisterProfileIntegerEx('Subtitels.' . $this->InstanceID . '.Kodi', '', '', '', [
                     [-1, $this->Translate('Off'), '', -1],
                     [0, 'Extern', '', -1]
                 ]);
-                $this->RegisterVariableInteger('subtitle', $this->Translate('Active subtitle'), 'Subtitels.' . $this->InstanceID . '.Kodi', 41);
+                $this->RegisterVariableInteger(KodiVariables::Subtitle, $this->Translate('Active subtitle'), 'Subtitels.' . $this->InstanceID . '.Kodi', 41);
                 $this->RegisterVideoVariables();
-                $this->RegisterVariableBoolean('partymode', $this->Translate('Partymode'), '~Switch', 13);
-                $this->EnableAction('partymode');
-                $this->RegisterVariableInteger('repeat', $this->Translate('Repeat'), '~Repeat', 11);
-                $this->EnableAction('repeat');
-                $this->RegisterVariableInteger('year', $this->Translate('Year'), '', 19);
-                $this->RegisterVariableString('genre', 'Genre', '', 21);
-                $this->RegisterVariableString('duration', 'Dauer', '', 24);
-                $this->RegisterVariableString('time', $this->Translate('Runtime'), '', 25);
+                $this->RegisterVariableBoolean(KodiVariables::PartyMode, $this->Translate('Partymode'), '~Switch', 13);
+                $this->EnableAction(KodiVariables::PartyMode);
+                $this->RegisterVariableInteger(KodiVariables::Repeat, $this->Translate('Repeat'), '~Repeat', 11);
+                $this->EnableAction(KodiVariables::Repeat);
+                $this->RegisterVariableInteger(KodiVariables::Year, $this->Translate('Year'), '', 19);
+                $this->RegisterVariableString(KodiVariables::Genre, $this->Translate('Genre'), '', 21);
+                $this->RegisterVariableString(KodiVariables::Duration, $this->Translate('Duration'), '', 24);
+                $this->RegisterVariableString(KodiVariables::Time, $this->Translate('Runtime'), '', 25);
                 break;
 
             case self::Picture:
 
-                $this->UnregisterVariable('showtitle');
-                $this->UnregisterVariable('season');
-                $this->UnregisterVariable('episode');
-                $this->UnregisterVariable('plot');
-                $this->UnregisterVariable('audiostream');
-                $this->UnregisterVariable('subtitle');
+                $this->UnregisterVariable(KodiVariables::ShowTitle);
+                $this->UnregisterVariable(KodiVariables::Season);
+                $this->UnregisterVariable(KodiVariables::Episode);
+                $this->UnregisterVariable(KodiVariables::Plot);
+                $this->UnregisterVariable(KodiVariables::AudioStream);
+                $this->UnregisterVariable(KodiVariables::Subtitle);
                 $this->UnregisterProfile('AudioStream.' . $this->InstanceID . '.Kodi');
                 $this->UnregisterProfile('Subtitels.' . $this->InstanceID . '.Kodi');
 
-                $this->UnregisterVariable('album');
-                $this->UnregisterVariable('track');
-                $this->UnregisterVariable('disc');
-                $this->UnregisterVariable('artist');
-                $this->UnregisterVariable('lyrics');
+                $this->UnregisterVariable(KodiVariables::Album);
+                $this->UnregisterVariable(KodiVariables::Track);
+                $this->UnregisterVariable(KodiVariables::Disc);
+                $this->UnregisterVariable(KodiVariables::Artist);
+                $this->UnregisterVariable(KodiVariables::Lyrics);
 
-                $this->UnregisterVariable('partymode');
-                $this->UnregisterVariable('repeat');
-                $this->UnregisterVariable('year');
-                $this->UnregisterVariable('genre');
-                $this->UnregisterVariable('duration');
-                $this->UnregisterVariable('time');
+                $this->UnregisterVariable(KodiVariables::PartyMode);
+                $this->UnregisterVariable(KodiVariables::Repeat);
+                $this->UnregisterVariable(KodiVariables::Year);
+                $this->UnregisterVariable(KodiVariables::Genre);
+                $this->UnregisterVariable(KodiVariables::Duration);
+                $this->UnregisterVariable(KodiVariables::Time);
                 $this->UnregisterVideoVariables();
-                $this->UnregisterVariable('tempo');
+                $this->UnregisterVariable(KodiVariables::Tempo);
 
                 $this->RegisterProfileIntegerEx('Speed.' . $this->InstanceID . '.Kodi', 'Intensity', '', '', [
                     [-1, $this->Translate('Back'), '', -1],
@@ -493,23 +495,23 @@ class KodiDevicePlayer extends KodiBase
 
                 break;
         }
-        $this->RegisterVariableBoolean('shuffled', $this->Translate('Shuffle'), '~Shuffle', 12);
-        $this->EnableAction('shuffled');
+        $this->RegisterVariableBoolean(KodiVariables::Shuffled, $this->Translate('Shuffle'), '~Shuffle', 12);
+        $this->EnableAction(KodiVariables::Shuffled);
 
-        $this->RegisterVariableString('label', 'Titel', '~Song', 14);
-        $this->RegisterVariableInteger('Status', 'Status', '~PlaybackPreviousNext', 3);
-        $this->EnableAction('Status');
-        $this->RegisterVariableInteger('speed', $this->Translate('Speed'), 'Speed.' . $this->InstanceID . '.Kodi', 10);
-        $this->RegisterVariableFloat('percentage', 'Position', '~Progress', 26);
-        $this->EnableAction('percentage');
+        $this->RegisterVariableString(KodiVariables::Label, $this->Translate('Title'), '~Song', 14);
+        $this->RegisterVariableInteger(KodiVariables::Status, $this->Translate('Status'), '~PlaybackPreviousNext', 3);
+        $this->EnableAction(KodiVariables::Status);
+        $this->RegisterVariableInteger(KodiVariables::Speed, $this->Translate('Speed'), 'Speed.' . $this->InstanceID . '.Kodi', 10);
+        $this->RegisterVariableFloat(KodiVariables::Percentage, $this->Translate('Position'), '~Progress', 26);
+        $this->EnableAction(KodiVariables::Percentage);
 
         if (($this->PlayerId != self::Picture) && $this->ReadPropertyBoolean(self::PropertyShowTempo)) {
             // Kodi bietet die Tempi 0,8 bis 1,5 an (Einstellung im Player-Menü)
             $this->RegisterProfileFloat(self::ProfileTempo, 'Speedo', '', ' x', 0.8, 1.5, 0.1, 1);
-            $this->RegisterVariableFloat('tempo', $this->Translate('Tempo'), self::ProfileTempo, 34);
-            $this->EnableAction('tempo');
+            $this->RegisterVariableFloat(KodiVariables::Tempo, $this->Translate('Tempo'), self::ProfileTempo, 34);
+            $this->EnableAction(KodiVariables::Tempo);
         } else {
-            $this->UnregisterVariable('tempo');
+            $this->UnregisterVariable(KodiVariables::Tempo);
         }
 
         $this->SetCover('');
@@ -522,361 +524,6 @@ class KodiDevicePlayer extends KodiBase
             $this->GetItemInternal();
         }
         $this->ReloadForm(); // Force refresh TestCenter
-    }
-
-    ################## PUBLIC
-    /**
-     * IPS-Instanz-Funktion 'KODIPLAYER_GetItemInternal'.
-     * Holt sich die Daten des aktuellen wiedergegebenen Items, und bildet die Eigenschaften in IPS-Variablen ab.
-     *
-     * @access public
-     */
-    public function GetItemInternal(): void
-    {
-        if (!$this->isActive) {
-            return;
-        }
-
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetItem(['playerid' => $this->PlayerId, 'properties' => self::$ItemList]);
-        $raw = $this->SendDirect($KodiData);
-
-        if (is_null($raw)) {
-            return;
-        }
-        $ret = $raw->item;
-        if (is_null($ret)) {
-            return;
-        }
-        switch ($this->PlayerId) {
-            case self::Audio:
-                $this->SetValueString('label', $ret->label);
-                if (property_exists($ret, 'displayartist')) {
-                    $this->SetValueString('artist', $ret->displayartist);
-                } else {
-                    if (property_exists($ret, 'artist')) {
-                        if (is_array($ret->artist)) {
-                            $this->SetValueString('artist', implode(', ', $ret->artist));
-                        } else {
-                            $this->SetValueString('artist', $ret->artist);
-                        }
-                    } else {
-                        if (property_exists($ret, 'albumartist')) {
-                            if (is_array($ret->albumartist)) {
-                                $this->SetValueString('artist', implode(', ', $ret->albumartist));
-                            } else {
-                                $this->SetValueString('artist', $ret->albumartist);
-                            }
-                        } else {
-                            $this->SetValueString('artist', '');
-                        }
-                    }
-
-                }
-                if (property_exists($ret, 'genre')) {
-                    if (is_array($ret->genre)) {
-                        $this->SetValueString('genre', implode(', ', $ret->genre));
-                    } else {
-                        $this->SetValueString('genre', $ret->genre);
-                    }
-                } else {
-                    $this->SetValueString('genre', '');
-                }
-
-                if (property_exists($ret, 'album')) {
-                    $this->SetValueString('album', $ret->album);
-                } else {
-                    $this->SetValueString('album', '');
-                }
-
-                if (property_exists($ret, 'year')) {
-                    $this->SetValueInteger('year', $ret->year);
-                } else {
-                    $this->SetValueInteger('year', 0);
-                }
-
-                if (property_exists($ret, 'track')) {
-                    $this->SetValueInteger('track', $ret->track);
-                } else {
-                    $this->SetValueInteger('track', 0);
-                }
-
-                if (property_exists($ret, 'disc')) {
-                    $this->SetValueInteger('disc', $ret->disc);
-                } else {
-                    $this->SetValueInteger('disc', 0);
-                }
-
-                if (property_exists($ret, 'duration')) {
-                    $this->SetValueString('duration', $this->ConvertTime($ret->duration));
-                } else {
-                    $this->SetValueString('duration', '');
-                }
-
-                if (property_exists($ret, 'lyrics')) {
-                    $this->SetValueString('lyrics', $ret->lyrics);
-                } else {
-                    $this->SetValueString('lyrics', '');
-                }
-
-                switch ($this->ReadPropertyString(self::PropertyCoverTyp)) {
-                    case 'album':
-                        if (property_exists($ret, 'art')) {
-                            if (property_exists($ret->art, 'album.thumb')) {
-                                if ($ret->art->{'album.thumb'} != '') {
-                                    $this->SetCover($ret->art->{'album.thumb'});
-                                    break;
-                                }
-                            }
-                        }
-                        // Keine Grafik bei artist gefunden, somit greift artist.
-                        // No break. Add additional comment above this line if intentional
-                    case 'artist':
-                        if (property_exists($ret, 'art')) {
-                            if (property_exists($ret->art, 'artist.fanart')) {
-                                if ($ret->art->{'artist.fanart'} != '') {
-                                    $this->SetCover($ret->art->{'artist.fanart'});
-                                    break;
-                                }
-                            }
-                        }
-                        if (property_exists($ret, 'fanart')) {
-                            if ($ret->fanart != '') {
-                                $this->SetCover($ret->fanart);
-                                break;
-                            }
-                        }
-                        // Keine Grafik bei artist gefunden, somit greift default.
-                        // No break. Add additional comment above this line if intentional
-                    default:
-                        if (property_exists($ret, 'art')) {
-                            if (property_exists($ret->art, 'thumb')) {
-                                if ($ret->art->thumb != '') {
-                                    $this->SetCover($ret->art->thumb);
-                                    break;
-                                }
-                            }
-                        }
-                        if (property_exists($ret, 'thumbnail')) {
-                            if ($ret->thumbnail != '') {
-                                $this->SetCover($ret->thumbnail);
-                                break;
-                            }
-                        }
-                        $this->SetCover('');
-                        break;
-                }
-
-                break;
-            case self::Video:
-
-                if (property_exists($ret, 'showtitle')) {
-                    $this->SetValueString('showtitle', $ret->showtitle);
-                } else {
-                    $this->SetValueString('showtitle', '');
-                }
-
-                if (property_exists($ret, 'title')) {
-                    $this->SetValueString('label', $ret->title);
-                } else {
-                    $this->SetValueString('label', $ret->label);
-                }
-
-                if (property_exists($ret, 'channel')) {
-                    $this->SetValueString('channel', $ret->channel);
-                } else {
-                    $this->SetValueString('channel', '');
-                }
-
-                if (property_exists($ret, 'season')) {
-                    $this->SetValueInteger('season', $ret->season);
-                } else {
-                    $this->SetValueInteger('season', -1);
-                }
-
-                if (property_exists($ret, 'episode')) {
-                    $this->SetValueInteger('episode', $ret->episode);
-                } else {
-                    $this->SetValueInteger('episode', -1);
-                }
-
-                if (property_exists($ret, 'genre')) {
-                    if (is_array($ret->genre)) {
-                        $this->SetValueString('genre', implode(', ', $ret->genre));
-                    } else {
-                        $this->SetValueString('genre', $ret->genre);
-                    }
-                } else {
-                    $this->SetValueString('genre', '');
-                }
-
-                if (property_exists($ret, 'runtime')) {
-                    $this->SetValueString('duration', $this->ConvertTime($ret->runtime));
-                } else {
-                    $this->SetValueString('duration', '');
-                }
-
-                if (property_exists($ret, 'year')) {
-                    $this->SetValueInteger('year', $ret->year);
-                } else {
-                    $this->SetValueInteger('year', 0);
-                }
-
-                if (property_exists($ret, 'plot')) {
-                    $this->SetValueString('plot', $ret->plot);
-                } else {
-                    $this->SetValueString('plot', '');
-                }
-
-                switch ($this->ReadPropertyString(self::PropertyCoverTyp)) {
-                    case 'fanart':
-                        if (property_exists($ret, 'fanart')) {
-                            if ($ret->fanart != '') {
-                                $this->SetCover($ret->fanart);
-                                break;
-                            }
-                        }
-                        //No break, wenn kein Fanart, dann weiter mit poster
-                        // No break. Add additional comment above this line if intentional
-                    case 'poster':
-                        if (property_exists($ret, 'art')) {
-                            if (property_exists($ret->art, 'tvshow.poster')) {
-                                if ($ret->art->{'tvshow.poster'} != '') {
-                                    $this->SetCover($ret->art->{'tvshow.poster'});
-                                    break;
-                                }
-                            }
-                            if (property_exists($ret->art, 'poster')) {
-                                if ($ret->art->{'poster'} != '') {
-                                    $this->SetCover($ret->art->{'poster'});
-                                    break;
-                                }
-                            }
-                        }
-                        if (property_exists($ret, 'poster')) {
-                            if ($ret->poster != '') {
-                                $this->SetCover($ret->poster);
-                                break;
-                            }
-                        }
-                        if (property_exists($ret, 'art')) {
-                            if (property_exists($ret->art, 'tvshow.banner')) {
-                                if ($ret->art->{'tvshow.banner'} != '') {
-                                    $this->SetCover($ret->art->{'tvshow.banner'});
-                                    break;
-                                }
-                            }
-                        }
-                        if (property_exists($ret, 'banner')) {
-                            if ($ret->banner != '') {
-                                $this->SetCover($ret->banner);
-                                break;
-                            }
-                        }
-                        if (property_exists($ret, 'art')) {
-                            if (property_exists($ret->art, 'thumb')) {
-                                if ($ret->art->thumb != '') {
-                                    $this->SetCover($ret->art->thumb);
-                                    break;
-                                }
-                            }
-                        }
-                        if (property_exists($ret, 'thumbnail')) {
-                            if ($ret->thumbnail != '') {
-                                $this->SetCover($ret->thumbnail);
-                                break;
-                            }
-                        }
-                        $this->SetCover('');
-
-                        break;
-                    case 'banner':
-                        if (property_exists($ret, 'art')) {
-                            if (property_exists($ret->art, 'tvshow.banner')) {
-                                if ($ret->art->{'tvshow.banner'} != '') {
-                                    $this->SetCover($ret->art->{'tvshow.banner'});
-                                    break;
-                                }
-                            }
-                        }
-                        if (property_exists($ret, 'banner')) {
-                            if ($ret->banner != '') {
-                                $this->SetCover($ret->banner);
-                                break;
-                            }
-                        }
-                        if (property_exists($ret, 'art')) {
-                            if (property_exists($ret->art, 'tvshow.poster')) {
-                                if ($ret->art->{'tvshow.poster'} != '') {
-                                    $this->SetCover($ret->art->{'tvshow.poster'});
-                                    break;
-                                }
-                            }
-                            if (property_exists($ret->art, 'poster')) {
-                                if ($ret->art->{'poster'} != '') {
-                                    $this->SetCover($ret->art->{'poster'});
-                                    break;
-                                }
-                            }
-                        }
-                        if (property_exists($ret, 'poster')) {
-                            if ($ret->poster != '') {
-                                $this->SetCover($ret->poster);
-                                break;
-                            }
-                        }
-                        // Keine Grafik bei Banner gefunden, somit greift default.
-                        // No break. Add additional comment above this line if intentional
-                    default:
-                        if (property_exists($ret, 'art')) {
-                            if (property_exists($ret->art, 'thumb')) {
-                                if ($ret->art->thumb != '') {
-                                    $this->SetCover($ret->art->thumb);
-                                    break;
-                                }
-                            }
-                        }
-                        if (property_exists($ret, 'thumbnail')) {
-                            if ($ret->thumbnail != '') {
-                                $this->SetCover($ret->thumbnail);
-                                break;
-                            }
-                        }
-                        $this->SetCover('');
-
-                        break;
-                }
-                break;
-            case self::Picture:
-                if (property_exists($ret, 'label')) {
-                    $label = (string) $ret->label;
-                } elseif (property_exists($ret, 'file')) {
-                    $parts = explode('/', (string) $ret->file);
-                    $label = array_pop($parts);
-                } else {
-                    $label = '';
-                }
-
-                $this->SetValueString('label', $label);
-                if (property_exists($ret, 'art')) {
-                    if (property_exists($ret->art, 'thumb')) {
-                        if ($ret->art->thumb != '') {
-                            $this->SetCover($ret->art->thumb);
-                        } else {
-                            $this->SetCover('');
-                        }
-                    }
-                } else {
-                    if (property_exists($ret, 'thumbnail')) {
-                        if ($ret->thumbnail != '') {
-                            $this->SetCover($ret->thumbnail);
-                        }
-                    } else {
-                        $this->SetCover('');
-                    }
-                }
-                break;
-        }
     }
 
     /**
@@ -919,7 +566,7 @@ class KodiDevicePlayer extends KodiBase
         }
         $ret = $this->Send($KodiData);
         if ($ret === 'OK') {
-            $this->SetValueInteger('subtitle', $Value);
+            $this->SetValueInteger(KodiVariables::Subtitle, $Value);
             return true;
         }
         trigger_error($this->Translate('Error on set subtitle.'), E_USER_NOTICE);
@@ -968,7 +615,7 @@ class KodiDevicePlayer extends KodiBase
         $KodiData->SetVideoStream(['playerid' => $this->PlayerId, 'stream' => $Value]);
         $ret = $this->Send($KodiData);
         if ($ret === 'OK') {
-            $this->SetValueInteger('videostream', $Value);
+            $this->SetValueInteger(KodiVariables::VideoStream, $Value);
             return true;
         }
         trigger_error($this->Translate('Error on set videostream.'), E_USER_NOTICE);
@@ -1015,7 +662,7 @@ class KodiDevicePlayer extends KodiBase
         $KodiData->SetAudioDelay(['playerid' => $this->PlayerId, 'offset' => round($Value / 0.025) * 0.025]);
         $ret = $this->Send($KodiData);
         if (is_object($ret) && property_exists($ret, 'offset')) {
-            $this->SetValueFloat('audiodelay', (float) $ret->offset);
+            $this->SetValueFloat(KodiVariables::AudioDelay, (float) $ret->offset);
             return true;
         }
         trigger_error($this->Translate('Error on set audio delay.'), E_USER_NOTICE);
@@ -1038,7 +685,7 @@ class KodiDevicePlayer extends KodiBase
         $KodiData->GetAudioDelay();
         $ret = $this->SendDirect($KodiData);
         if (is_object($ret) && property_exists($ret, 'offset')) {
-            $this->SetValueFloat('audiodelay', (float) $ret->offset);
+            $this->SetValueFloat(KodiVariables::AudioDelay, (float) $ret->offset);
             return (float) $ret->offset;
         }
         return false;
@@ -1066,7 +713,7 @@ class KodiDevicePlayer extends KodiBase
         $KodiData->SetViewMode(['viewmode' => $Value]);
         $ret = $this->Send($KodiData);
         if ($ret === 'OK') {
-            $this->SetValueInteger('viewmode', $Index);
+            $this->SetValueInteger(KodiVariables::ViewMode, $Index);
             return true;
         }
         trigger_error($this->Translate('Error on set view mode.'), E_USER_NOTICE);
@@ -1093,7 +740,7 @@ class KodiDevicePlayer extends KodiBase
         }
         $Index = array_search($ret->viewmode, self::ViewModes, true);
         if ($Index !== false) {
-            $this->SetValueInteger('viewmode', $Index);
+            $this->SetValueInteger(KodiVariables::ViewMode, $Index);
         }
         return $KodiData->ToArray($ret);
     }
@@ -1117,7 +764,7 @@ class KodiDevicePlayer extends KodiBase
         $ret = $this->Send($KodiData);
         if (is_object($ret) && property_exists($ret, 'tempo')) {
             // Kodi meldet das tatsächlich gesetzte Tempo zurück, abfragen lässt es sich nicht.
-            $this->SetValueFloat('tempo', (float) $ret->tempo);
+            $this->SetValueFloat(KodiVariables::Tempo, (float) $ret->tempo);
             return true;
         }
         trigger_error($this->Translate('Error on set tempo.'), E_USER_NOTICE);
@@ -1148,7 +795,7 @@ class KodiDevicePlayer extends KodiBase
             return false;
         }
         if ($ret->speed === 1) {
-            $this->SetValueInteger('Status', 2);
+            $this->SetValueInteger(KodiVariables::Status, 2);
             return true;
         }
         trigger_error($this->Translate('Error on send play.'), E_USER_NOTICE);
@@ -1175,7 +822,7 @@ class KodiDevicePlayer extends KodiBase
             return false;
         }
         if ($ret->speed === 0) {
-            $this->SetValueInteger('Status', 3);
+            $this->SetValueInteger(KodiVariables::Status, 3);
             return true;
         }
         trigger_error($this->Translate('Error on send pause.'), E_USER_NOTICE);
@@ -1202,7 +849,7 @@ class KodiDevicePlayer extends KodiBase
             return false;
         }
         if ($ret === 'OK') {
-            $this->SetValueInteger('Status', 1);
+            $this->SetValueInteger(KodiVariables::Status, 1);
             return true;
         }
         trigger_error($this->Translate('Error on send stop.'), E_USER_NOTICE);
@@ -1268,7 +915,7 @@ class KodiDevicePlayer extends KodiBase
             return false;
         }
         if ($ret === 'OK') {
-            $this->SetValueBoolean('shuffled', $Value);
+            $this->SetValueBoolean(KodiVariables::Shuffled, $Value);
             return true;
         }
         trigger_error($this->Translate('Error on set shuffle.'), E_USER_NOTICE);
@@ -1304,7 +951,7 @@ class KodiDevicePlayer extends KodiBase
             } elseif ($Value == 2) {
                 $Value = 1;
             }
-            $this->SetValueInteger('repeat', $Value);
+            $this->SetValueInteger(KodiVariables::Repeat, $Value);
             return true;
         }
         trigger_error($this->Translate('Error on set repeat.'), E_USER_NOTICE);
@@ -1400,7 +1047,7 @@ class KodiDevicePlayer extends KodiBase
             return false;
         }
         if ($ret === 'OK') {
-            $this->SetValueBoolean('partymode', $Value);
+            $this->SetValueBoolean(KodiVariables::PartyMode, $Value);
             return true;
         }
         trigger_error($this->Translate('Error on set partymode.'), E_USER_NOTICE);
@@ -1442,7 +1089,7 @@ class KodiDevicePlayer extends KodiBase
             return false;
         }
         if ((int) $ret->speed == $Value) {
-            $this->SetValueInteger('speed', $Value);
+            $this->SetValueInteger(KodiVariables::Speed, $Value);
             return true;
         }
         trigger_error($this->Translate('Error on set speed.'), E_USER_NOTICE);
@@ -1476,7 +1123,7 @@ class KodiDevicePlayer extends KodiBase
             return false;
         }
         if (($this->PlayerId == self::Audio) || (round($ret->percentage) == $Value)) {
-            $this->SetValueFloat('percentage', $Value);
+            $this->SetValueFloat(KodiVariables::Percentage, $Value);
             return true;
         }
         trigger_error($this->Translate('Error on set Position.'), E_USER_NOTICE);
@@ -1803,6 +1450,9 @@ class KodiDevicePlayer extends KodiBase
     protected function ActionHandler(string $Ident, mixed $Value): void
     {
         switch ($Ident) {
+            case self::ActionGetItem:
+                $this->GetItemInternal();
+                return;
             case 'Status':
                 switch ((int) $Value) {
                     case 0: //Prev
@@ -1880,17 +1530,16 @@ class KodiDevicePlayer extends KodiBase
         parent::IOChangeState($State);
         if ($State == IS_ACTIVE) {
             $this->isActive = true;
-            //todo RequestAction GetItemInternal wird private
-            IPS_RunScriptText('<? KODIPLAYER_RequestState(' . $this->InstanceID . ',"ALL");');
-            IPS_RunScriptText('<? KODIPLAYER_GetItemInternal(' . $this->InstanceID . ');');
+            $this->RunDelayed('RequestStateAll', 0, 'KODIPLAYER_RequestState(' . $this->InstanceID . ',"ALL");');
+            $this->RunDelayed('GetItem', 0, 'IPS_RequestAction(' . $this->InstanceID . ',"' . self::ActionGetItem . '",0);');
         } else {
             $this->isActive = false;
             $this->SetTimerInterval(self::TimerName, 0);
-            $this->SetValueInteger('Status', 1);
-            $this->SetValueString('duration', '');
-            $this->SetValueString('time', '');
-            $this->SetValueFloat('percentage', 0);
-            $this->SetValueInteger('speed', 0);
+            $this->SetValueInteger(KodiVariables::Status, 1);
+            $this->SetValueString(KodiVariables::Duration, '');
+            $this->SetValueString(KodiVariables::Time, '');
+            $this->SetValueFloat(KodiVariables::Percentage, 0);
+            $this->SetValueInteger(KodiVariables::Speed, 0);
         }
     }
 
@@ -1962,6 +1611,11 @@ class KodiDevicePlayer extends KodiBase
         }
         $this->SendDebug($Method, $KodiPayload, 0);
 
+        if (($Method == 'OnPropertyChanged') && property_exists($KodiPayload, 'property')) {
+            // Die geänderten Properties stehen im Unterobjekt 'property'
+            $KodiPayload = $KodiPayload->property;
+        }
+
         switch ($Method) {
             case 'GetProperties':
             case 'OnPropertyChanged':
@@ -1973,9 +1627,9 @@ class KodiDevicePlayer extends KodiBase
                             }
                             $this->CreateSubtitleProfil($value);
                             if (count($value) == 0) {
-                                $this->DisableAction('subtitle');
+                                $this->DisableAction(KodiVariables::Subtitle);
                             } else {
-                                $this->EnableAction('subtitle');
+                                $this->EnableAction(KodiVariables::Subtitle);
                             }
                             break;
                         case 'subtitleenabled':
@@ -1983,7 +1637,7 @@ class KodiDevicePlayer extends KodiBase
                                 break;
                             }
                             if ($value === false) {
-                                $this->SetValueInteger('subtitle', -1);
+                                $this->SetValueInteger(KodiVariables::Subtitle, -1);
                             }
                             break;
                             // Object
@@ -1993,7 +1647,7 @@ class KodiDevicePlayer extends KodiBase
                             }
                             if (is_object($value)) {
                                 if (property_exists($value, 'index')) {
-                                    $this->SetValueInteger('subtitle', (int) $value->index);
+                                    $this->SetValueInteger(KodiVariables::Subtitle, (int) $value->index);
                                 }
                             }
                             break;
@@ -2003,9 +1657,9 @@ class KodiDevicePlayer extends KodiBase
                             }
                             $this->CreateAudioProfil($value);
                             if (count($value) == 1) {
-                                $this->DisableAction('audiostream');
+                                $this->DisableAction(KodiVariables::AudioStream);
                             } else {
-                                $this->EnableAction('audiostream');
+                                $this->EnableAction(KodiVariables::AudioStream);
                             }
                             break;
                         case 'currentaudiostream':
@@ -2014,12 +1668,12 @@ class KodiDevicePlayer extends KodiBase
                             }
                             if (is_object($value)) {
                                 if (property_exists($value, 'index')) {
-                                    $this->SetValueInteger('audiostream', (int) $value->index);
+                                    $this->SetValueInteger(KodiVariables::AudioStream, (int) $value->index);
                                 } else {
-                                    $this->SetValueInteger('audiostream', 0);
+                                    $this->SetValueInteger(KodiVariables::AudioStream, 0);
                                 }
                             } else {
-                                $this->SetValueInteger('audiostream', 0);
+                                $this->SetValueInteger(KodiVariables::AudioStream, 0);
                             }
                             break;
                         case 'videostreams':
@@ -2028,9 +1682,9 @@ class KodiDevicePlayer extends KodiBase
                             }
                             $this->CreateVideoProfil($value);
                             if (count($value) > 1) {
-                                $this->EnableAction('videostream');
+                                $this->EnableAction(KodiVariables::VideoStream);
                             } else {
-                                $this->DisableAction('videostream');
+                                $this->DisableAction(KodiVariables::VideoStream);
                             }
                             break;
                         case 'currentvideostream':
@@ -2038,14 +1692,14 @@ class KodiDevicePlayer extends KodiBase
                                 break;
                             }
                             if (is_object($value) && property_exists($value, 'index')) {
-                                $this->SetValueInteger('videostream', (int) $value->index);
+                                $this->SetValueInteger(KodiVariables::VideoStream, (int) $value->index);
                             } else {
-                                $this->SetValueInteger('videostream', 0);
+                                $this->SetValueInteger(KodiVariables::VideoStream, 0);
                             }
                             break;
                             //time
                         case 'totaltime':
-                            $this->SetValueString('duration', $this->ConvertTime($value));
+                            $this->SetValueString(KodiVariables::Duration, $this->ConvertTime($value));
                             break;
                         case 'time':
                             $this->SetValueString($param, $this->ConvertTime($value));
@@ -2064,11 +1718,11 @@ class KodiDevicePlayer extends KodiBase
                             break;
                             //integer
                         case 'speed':
-                            $this->SetValueInteger('speed', (int) $value);
+                            $this->SetValueInteger(KodiVariables::Speed, (int) $value);
                             if ((int) $value == 0) {
-                                $this->SetValueInteger('Status', 3);
+                                $this->SetValueInteger(KodiVariables::Status, 3);
                             } else {
-                                $this->SetValueInteger('Status', 2);
+                                $this->SetValueInteger(KodiVariables::Status, 2);
                             }
                             break;
                         case 'percentage':
@@ -2078,16 +1732,16 @@ class KodiDevicePlayer extends KodiBase
                             //Action en/disable
                         case 'canseek':
                             if ((bool) $value) {
-                                $this->EnableAction('percentage');
+                                $this->EnableAction(KodiVariables::Percentage);
                             } else {
-                                $this->DisableAction('percentage');
+                                $this->DisableAction(KodiVariables::Percentage);
                             }
                             break;
                         case 'canshuffle':
                             if ((bool) $value) {
-                                $this->EnableAction('shuffled');
+                                $this->EnableAction(KodiVariables::Shuffled);
                             } else {
-                                $this->DisableAction('shuffled');
+                                $this->DisableAction(KodiVariables::Shuffled);
                             }
                             break;
                         case 'canrepeat':
@@ -2095,17 +1749,17 @@ class KodiDevicePlayer extends KodiBase
                                 break;
                             }
                             if ((bool) $value) {
-                                $this->EnableAction('repeat');
+                                $this->EnableAction(KodiVariables::Repeat);
                             } else {
-                                $this->DisableAction('repeat');
+                                $this->DisableAction(KodiVariables::Repeat);
                             }
                             break;
 
                         case 'canchangespeed':
                             if ((bool) $value) {
-                                $this->EnableAction('speed');
+                                $this->EnableAction(KodiVariables::Speed);
                             } else {
-                                $this->DisableAction('speed');
+                                $this->DisableAction(KodiVariables::Speed);
                             }
                             break;
                             //ignore
@@ -2127,74 +1781,440 @@ class KodiDevicePlayer extends KodiBase
                 break;
             case 'OnStop':
                 $this->SetTimerInterval(self::TimerName, 0);
-                $this->SetValueInteger('Status', 1);
-                $this->SetValueString('duration', '');
-                $this->SetValueString('time', '');
-                $this->SetValueFloat('percentage', 0);
-                $this->SetValueInteger('speed', 0);
+                $this->SetValueInteger(KodiVariables::Status, 1);
+                $this->SetValueString(KodiVariables::Duration, '');
+                $this->SetValueString(KodiVariables::Time, '');
+                $this->SetValueFloat(KodiVariables::Percentage, 0);
+                $this->SetValueInteger(KodiVariables::Speed, 0);
 
-                $this->SetValueString('album', '');
-                $this->SetValueInteger('track', 0);
-                $this->SetValueInteger('disc', 0);
-                $this->SetValueString('artist', '');
-                $this->SetValueString('lyrics', '');
-                $this->SetValueBoolean('partymode', false);
-                $this->SetValueInteger('year', 0);
-                $this->SetValueString('genre', '');
+                $this->SetValueString(KodiVariables::Album, '');
+                $this->SetValueInteger(KodiVariables::Track, 0);
+                $this->SetValueInteger(KodiVariables::Disc, 0);
+                $this->SetValueString(KodiVariables::Artist, '');
+                $this->SetValueString(KodiVariables::Lyrics, '');
+                $this->SetValueBoolean(KodiVariables::PartyMode, false);
+                $this->SetValueInteger(KodiVariables::Year, 0);
+                $this->SetValueString(KodiVariables::Genre, '');
 
-                $this->SetValueString('showtitle', '');
-                $this->SetValueString('channel', '');
+                $this->SetValueString(KodiVariables::ShowTitle, '');
+                $this->SetValueString(KodiVariables::Channel, '');
                 // -1 wie bei GetItemInternal und Kodi selbst: keine Staffel/Episode
-                $this->SetValueInteger('season', -1);
-                $this->SetValueInteger('episode', -1);
+                $this->SetValueInteger(KodiVariables::Season, -1);
+                $this->SetValueInteger(KodiVariables::Episode, -1);
 
-                $this->SetValueString('plot', '');
-                $this->SetValueInteger('audiostream', 0);
-                $this->SetValueInteger('subtitle', 0);
-                $this->SetValueInteger('videostream', 0);
+                $this->SetValueString(KodiVariables::Plot, '');
+                $this->SetValueInteger(KodiVariables::AudioStream, 0);
+                $this->SetValueInteger(KodiVariables::Subtitle, 0);
+                $this->SetValueInteger(KodiVariables::VideoStream, 0);
                 // Annahme (nicht live geprüft): Kodi startet die nächste Wiedergabe mit Tempo 1,0
-                $this->SetValueFloat('tempo', 1.0);
+                $this->SetValueFloat(KodiVariables::Tempo, 1.0);
 
-                $this->SetValueInteger('repeat', 0);
-                $this->SetValueBoolean('shuffled', false);
+                $this->SetValueInteger(KodiVariables::Repeat, 0);
+                $this->SetValueBoolean(KodiVariables::Shuffled, false);
 
-                $this->SetValueString('label', '');
+                $this->SetValueString(KodiVariables::Label, '');
 
                 $this->setActivePlayer(false);
                 $this->SetCover('');
-                IPS_RunScriptText('<? IPS_Sleep(500); @KODIPLAYER_RequestState(' . $this->InstanceID . ',"ALL");');
-                //todo RequestAction GetItemInternal wird private
-                IPS_RunScriptText('<? IPS_Sleep(500); @KODIPLAYER_GetItemInternal(' . $this->InstanceID . ');');
+                $this->RunDelayed('RequestStateAll', 500, 'KODIPLAYER_RequestState(' . $this->InstanceID . ',"ALL");');
+                $this->RunDelayed('GetItem', 500, 'IPS_RequestAction(' . $this->InstanceID . ',"' . self::ActionGetItem . '",0);');
                 break;
             case 'OnPlay':
             case 'OnResume':
                 $this->setActivePlayer(true);
-                $this->SetValueInteger('Status', 2);
-                IPS_RunScriptText('<? IPS_Sleep(500); @KODIPLAYER_RequestState(' . $this->InstanceID . ',"ALL");');
-                //todo RequestAction GetItemInternal wird private
-                IPS_RunScriptText('<? IPS_Sleep(750);  @KODIPLAYER_GetItemInternal(' . $this->InstanceID . ');');
+                $this->SetValueInteger(KodiVariables::Status, 2);
+                $this->RunDelayed('RequestStateAll', 500, 'KODIPLAYER_RequestState(' . $this->InstanceID . ',"ALL");');
+                $this->RunDelayed('GetItem', 750, 'IPS_RequestAction(' . $this->InstanceID . ',"' . self::ActionGetItem . '",0);');
                 $this->SetTimerInterval(self::TimerName, 2000);
                 break;
             case 'OnPause':
                 $this->SetTimerInterval(self::TimerName, 0);
-                $this->SetValueInteger('Status', 3);
-                IPS_RunScriptText('<? IPS_Sleep(500); @KODIPLAYER_RequestState(' . $this->InstanceID . ',"ALL");');
+                $this->SetValueInteger(KodiVariables::Status, 3);
+                $this->RunDelayed('RequestStateAll', 500, 'KODIPLAYER_RequestState(' . $this->InstanceID . ',"ALL");');
                 break;
             case 'OnSeek':
-                $this->SetValueString('time', $this->ConvertTime($KodiPayload->player->time));
+                $this->SetValueString(KodiVariables::Time, $this->ConvertTime($KodiPayload->player->time));
                 break;
             case 'OnAVStart':
             case 'OnAVChange':
                 // Spuren stehen erst jetzt fest, daher Audio, Untertitel und Video neu lesen
-                IPS_RunScriptText('<? @KODIPLAYER_RequestState(' . $this->InstanceID . ',"ALL");');
+                $this->RunDelayed('RequestStateAll', 0, 'KODIPLAYER_RequestState(' . $this->InstanceID . ',"ALL");');
                 break;
             case 'OnSpeedChanged':
-                IPS_RunScriptText('<? IPS_Sleep(500); @KODIPLAYER_RequestState(' . $this->InstanceID . ',"speed");');
+                $this->RunDelayed('RequestStateSpeed', 500, 'KODIPLAYER_RequestState(' . $this->InstanceID . ',"speed");');
                 break;
             default:
                 $this->SendDebug($Method, $KodiPayload, 0);
                 break;
         }
+    }
+
+    ################## PUBLIC
+    /**
+     * Holt sich die Daten des aktuellen wiedergegebenen Items, und bildet die Eigenschaften in IPS-Variablen ab.
+     *
+     * @access private
+     */
+    private function GetItemInternal(): void
+    {
+        if (!$this->isActive) {
+            return;
+        }
+
+        $KodiData = new Kodi_RPC_Data(self::$Namespace);
+        $KodiData->GetItem(['playerid' => $this->PlayerId, 'properties' => self::$ItemList]);
+        $raw = $this->SendDirect($KodiData);
+
+        if (is_null($raw)) {
+            return;
+        }
+        $ret = $raw->item;
+        if (is_null($ret)) {
+            return;
+        }
+        switch ($this->PlayerId) {
+            case self::Audio:
+                $this->SetValueString(KodiVariables::Label, $ret->label);
+                if (property_exists($ret, 'displayartist')) {
+                    $this->SetValueString(KodiVariables::Artist, $ret->displayartist);
+                } else {
+                    if (property_exists($ret, 'artist')) {
+                        if (is_array($ret->artist)) {
+                            $this->SetValueString(KodiVariables::Artist, implode(', ', $ret->artist));
+                        } else {
+                            $this->SetValueString(KodiVariables::Artist, $ret->artist);
+                        }
+                    } else {
+                        if (property_exists($ret, 'albumartist')) {
+                            if (is_array($ret->albumartist)) {
+                                $this->SetValueString(KodiVariables::Artist, implode(', ', $ret->albumartist));
+                            } else {
+                                $this->SetValueString(KodiVariables::Artist, $ret->albumartist);
+                            }
+                        } else {
+                            $this->SetValueString(KodiVariables::Artist, '');
+                        }
+                    }
+
+                }
+                if (property_exists($ret, 'genre')) {
+                    if (is_array($ret->genre)) {
+                        $this->SetValueString(KodiVariables::Genre, implode(', ', $ret->genre));
+                    } else {
+                        $this->SetValueString(KodiVariables::Genre, $ret->genre);
+                    }
+                } else {
+                    $this->SetValueString(KodiVariables::Genre, '');
+                }
+
+                if (property_exists($ret, 'album')) {
+                    $this->SetValueString(KodiVariables::Album, $ret->album);
+                } else {
+                    $this->SetValueString(KodiVariables::Album, '');
+                }
+
+                if (property_exists($ret, 'year')) {
+                    $this->SetValueInteger(KodiVariables::Year, $ret->year);
+                } else {
+                    $this->SetValueInteger(KodiVariables::Year, 0);
+                }
+
+                if (property_exists($ret, 'track')) {
+                    $this->SetValueInteger(KodiVariables::Track, $ret->track);
+                } else {
+                    $this->SetValueInteger(KodiVariables::Track, 0);
+                }
+
+                if (property_exists($ret, 'disc')) {
+                    $this->SetValueInteger(KodiVariables::Disc, $ret->disc);
+                } else {
+                    $this->SetValueInteger(KodiVariables::Disc, 0);
+                }
+
+                if (property_exists($ret, 'duration')) {
+                    $this->SetValueString(KodiVariables::Duration, $this->ConvertTime($ret->duration));
+                } else {
+                    $this->SetValueString(KodiVariables::Duration, '');
+                }
+
+                if (property_exists($ret, 'lyrics')) {
+                    $this->SetValueString(KodiVariables::Lyrics, $ret->lyrics);
+                } else {
+                    $this->SetValueString(KodiVariables::Lyrics, '');
+                }
+
+                switch ($this->ReadPropertyString(self::PropertyCoverTyp)) {
+                    case 'album':
+                        if (property_exists($ret, 'art')) {
+                            if (property_exists($ret->art, 'album.thumb')) {
+                                if ($ret->art->{'album.thumb'} != '') {
+                                    $this->SetCover($ret->art->{'album.thumb'});
+                                    break;
+                                }
+                            }
+                        }
+                        // Keine Grafik bei artist gefunden, somit greift artist.
+                        // No break. Add additional comment above this line if intentional
+                    case 'artist':
+                        if (property_exists($ret, 'art')) {
+                            if (property_exists($ret->art, 'artist.fanart')) {
+                                if ($ret->art->{'artist.fanart'} != '') {
+                                    $this->SetCover($ret->art->{'artist.fanart'});
+                                    break;
+                                }
+                            }
+                        }
+                        if (property_exists($ret, 'fanart')) {
+                            if ($ret->fanart != '') {
+                                $this->SetCover($ret->fanart);
+                                break;
+                            }
+                        }
+                        // Keine Grafik bei artist gefunden, somit greift default.
+                        // No break. Add additional comment above this line if intentional
+                    default:
+                        if (property_exists($ret, 'art')) {
+                            if (property_exists($ret->art, 'thumb')) {
+                                if ($ret->art->thumb != '') {
+                                    $this->SetCover($ret->art->thumb);
+                                    break;
+                                }
+                            }
+                        }
+                        if (property_exists($ret, 'thumbnail')) {
+                            if ($ret->thumbnail != '') {
+                                $this->SetCover($ret->thumbnail);
+                                break;
+                            }
+                        }
+                        $this->SetCover('');
+                        break;
+                }
+
+                break;
+            case self::Video:
+
+                if (property_exists($ret, 'showtitle')) {
+                    $this->SetValueString(KodiVariables::ShowTitle, $ret->showtitle);
+                } else {
+                    $this->SetValueString(KodiVariables::ShowTitle, '');
+                }
+
+                if (property_exists($ret, 'title')) {
+                    $this->SetValueString(KodiVariables::Label, $ret->title);
+                } else {
+                    $this->SetValueString(KodiVariables::Label, $ret->label);
+                }
+
+                if (property_exists($ret, 'channel')) {
+                    $this->SetValueString(KodiVariables::Channel, $ret->channel);
+                } else {
+                    $this->SetValueString(KodiVariables::Channel, '');
+                }
+
+                if (property_exists($ret, 'season')) {
+                    $this->SetValueInteger(KodiVariables::Season, $ret->season);
+                } else {
+                    $this->SetValueInteger(KodiVariables::Season, -1);
+                }
+
+                if (property_exists($ret, 'episode')) {
+                    $this->SetValueInteger(KodiVariables::Episode, $ret->episode);
+                } else {
+                    $this->SetValueInteger(KodiVariables::Episode, -1);
+                }
+
+                if (property_exists($ret, 'genre')) {
+                    if (is_array($ret->genre)) {
+                        $this->SetValueString(KodiVariables::Genre, implode(', ', $ret->genre));
+                    } else {
+                        $this->SetValueString(KodiVariables::Genre, $ret->genre);
+                    }
+                } else {
+                    $this->SetValueString(KodiVariables::Genre, '');
+                }
+
+                if (property_exists($ret, 'runtime')) {
+                    $this->SetValueString(KodiVariables::Duration, $this->ConvertTime($ret->runtime));
+                } else {
+                    $this->SetValueString(KodiVariables::Duration, '');
+                }
+
+                if (property_exists($ret, 'year')) {
+                    $this->SetValueInteger(KodiVariables::Year, $ret->year);
+                } else {
+                    $this->SetValueInteger(KodiVariables::Year, 0);
+                }
+
+                if (property_exists($ret, 'plot')) {
+                    $this->SetValueString(KodiVariables::Plot, $ret->plot);
+                } else {
+                    $this->SetValueString(KodiVariables::Plot, '');
+                }
+
+                switch ($this->ReadPropertyString(self::PropertyCoverTyp)) {
+                    case 'fanart':
+                        if (property_exists($ret, 'fanart')) {
+                            if ($ret->fanart != '') {
+                                $this->SetCover($ret->fanart);
+                                break;
+                            }
+                        }
+                        //No break, wenn kein Fanart, dann weiter mit poster
+                        // No break. Add additional comment above this line if intentional
+                    case 'poster':
+                        if (property_exists($ret, 'art')) {
+                            if (property_exists($ret->art, 'tvshow.poster')) {
+                                if ($ret->art->{'tvshow.poster'} != '') {
+                                    $this->SetCover($ret->art->{'tvshow.poster'});
+                                    break;
+                                }
+                            }
+                            if (property_exists($ret->art, 'poster')) {
+                                if ($ret->art->{'poster'} != '') {
+                                    $this->SetCover($ret->art->{'poster'});
+                                    break;
+                                }
+                            }
+                        }
+                        if (property_exists($ret, 'poster')) {
+                            if ($ret->poster != '') {
+                                $this->SetCover($ret->poster);
+                                break;
+                            }
+                        }
+                        if (property_exists($ret, 'art')) {
+                            if (property_exists($ret->art, 'tvshow.banner')) {
+                                if ($ret->art->{'tvshow.banner'} != '') {
+                                    $this->SetCover($ret->art->{'tvshow.banner'});
+                                    break;
+                                }
+                            }
+                        }
+                        if (property_exists($ret, 'banner')) {
+                            if ($ret->banner != '') {
+                                $this->SetCover($ret->banner);
+                                break;
+                            }
+                        }
+                        if (property_exists($ret, 'art')) {
+                            if (property_exists($ret->art, 'thumb')) {
+                                if ($ret->art->thumb != '') {
+                                    $this->SetCover($ret->art->thumb);
+                                    break;
+                                }
+                            }
+                        }
+                        if (property_exists($ret, 'thumbnail')) {
+                            if ($ret->thumbnail != '') {
+                                $this->SetCover($ret->thumbnail);
+                                break;
+                            }
+                        }
+                        $this->SetCover('');
+
+                        break;
+                    case 'banner':
+                        if (property_exists($ret, 'art')) {
+                            if (property_exists($ret->art, 'tvshow.banner')) {
+                                if ($ret->art->{'tvshow.banner'} != '') {
+                                    $this->SetCover($ret->art->{'tvshow.banner'});
+                                    break;
+                                }
+                            }
+                        }
+                        if (property_exists($ret, 'banner')) {
+                            if ($ret->banner != '') {
+                                $this->SetCover($ret->banner);
+                                break;
+                            }
+                        }
+                        if (property_exists($ret, 'art')) {
+                            if (property_exists($ret->art, 'tvshow.poster')) {
+                                if ($ret->art->{'tvshow.poster'} != '') {
+                                    $this->SetCover($ret->art->{'tvshow.poster'});
+                                    break;
+                                }
+                            }
+                            if (property_exists($ret->art, 'poster')) {
+                                if ($ret->art->{'poster'} != '') {
+                                    $this->SetCover($ret->art->{'poster'});
+                                    break;
+                                }
+                            }
+                        }
+                        if (property_exists($ret, 'poster')) {
+                            if ($ret->poster != '') {
+                                $this->SetCover($ret->poster);
+                                break;
+                            }
+                        }
+                        // Keine Grafik bei Banner gefunden, somit greift default.
+                        // No break. Add additional comment above this line if intentional
+                    default:
+                        if (property_exists($ret, 'art')) {
+                            if (property_exists($ret->art, 'thumb')) {
+                                if ($ret->art->thumb != '') {
+                                    $this->SetCover($ret->art->thumb);
+                                    break;
+                                }
+                            }
+                        }
+                        if (property_exists($ret, 'thumbnail')) {
+                            if ($ret->thumbnail != '') {
+                                $this->SetCover($ret->thumbnail);
+                                break;
+                            }
+                        }
+                        $this->SetCover('');
+
+                        break;
+                }
+                break;
+            case self::Picture:
+                if (property_exists($ret, 'label')) {
+                    $label = (string) $ret->label;
+                } elseif (property_exists($ret, 'file')) {
+                    $parts = explode('/', (string) $ret->file);
+                    $label = array_pop($parts);
+                } else {
+                    $label = '';
+                }
+
+                $this->SetValueString(KodiVariables::Label, $label);
+                if (property_exists($ret, 'art')) {
+                    if (property_exists($ret->art, 'thumb')) {
+                        if ($ret->art->thumb != '') {
+                            $this->SetCover($ret->art->thumb);
+                        } else {
+                            $this->SetCover('');
+                        }
+                    }
+                } else {
+                    if (property_exists($ret, 'thumbnail')) {
+                        if ($ret->thumbnail != '') {
+                            $this->SetCover($ret->thumbnail);
+                        }
+                    } else {
+                        $this->SetCover('');
+                    }
+                }
+                break;
+        }
+    }
+
+    /**
+     * Führt ein Skript einmalig und asynchron aus (optional verzögert), damit der Event-Handler nicht blockiert.
+     *
+     * @access private
+     * @param string $Name Name des einmaligen Timers (pro Name läuft nur ein Aufruf gleichzeitig).
+     * @param int $DelayMs Verzögerung in Millisekunden.
+     * @param string $Command PHP-Code, der ausgeführt wird.
+     */
+    private function RunDelayed(string $Name, int $DelayMs, string $Command): void
+    {
+        $Delay = ($DelayMs > 0) ? 'usleep(' . ($DelayMs * 1000) . ');' : '';
+        $this->RegisterOnceTimer($Name, $Delay . '@' . $Command);
     }
 
     ################## PRIVATE
@@ -2445,18 +2465,18 @@ class KodiDevicePlayer extends KodiBase
             if (!IPS_VariableProfileExists($this->GetVideoStreamProfile())) {
                 $this->RegisterProfileIntegerEx($this->GetVideoStreamProfile(), '', '', '', [[0, '1', '', -1]]);
             }
-            $this->RegisterVariableInteger('videostream', $this->Translate('Videostream'), $this->GetVideoStreamProfile(), 31);
+            $this->RegisterVariableInteger(KodiVariables::VideoStream, $this->Translate('Videostream'), $this->GetVideoStreamProfile(), 31);
         } else {
-            $this->UnregisterVariable('videostream');
+            $this->UnregisterVariable(KodiVariables::VideoStream);
             $this->UnregisterProfile($this->GetVideoStreamProfile());
         }
         if ($this->ReadPropertyBoolean(self::PropertyShowAudioDelay)) {
             // Kodi: Vielfache von 0,025 s, Standardbereich +/-10 s (Schema Player.SetAudioDelay)
             $this->RegisterProfileFloat(self::ProfileAudioDelay, 'Clock', '', ' s', -10, 10, 0.025, 3);
-            $this->RegisterVariableFloat('audiodelay', $this->Translate('Audio delay'), self::ProfileAudioDelay, 32);
-            $this->EnableAction('audiodelay');
+            $this->RegisterVariableFloat(KodiVariables::AudioDelay, $this->Translate('Audio delay'), self::ProfileAudioDelay, 32);
+            $this->EnableAction(KodiVariables::AudioDelay);
         } else {
-            $this->UnregisterVariable('audiodelay');
+            $this->UnregisterVariable(KodiVariables::AudioDelay);
         }
         if ($this->ReadPropertyBoolean(self::PropertyShowViewMode)) {
             $Associations = [];
@@ -2464,10 +2484,10 @@ class KodiDevicePlayer extends KodiBase
                 $Associations[] = [$Index, $this->Translate('ViewMode.' . $Mode), '', -1];
             }
             $this->RegisterProfileIntegerEx(self::ProfileViewMode, 'Image', '', '', $Associations);
-            $this->RegisterVariableInteger('viewmode', $this->Translate('View mode'), self::ProfileViewMode, 33);
-            $this->EnableAction('viewmode');
+            $this->RegisterVariableInteger(KodiVariables::ViewMode, $this->Translate('View mode'), self::ProfileViewMode, 33);
+            $this->EnableAction(KodiVariables::ViewMode);
         } else {
-            $this->UnregisterVariable('viewmode');
+            $this->UnregisterVariable(KodiVariables::ViewMode);
         }
     }
 
@@ -2478,9 +2498,9 @@ class KodiDevicePlayer extends KodiBase
      */
     private function UnregisterVideoVariables(): void
     {
-        $this->UnregisterVariable('videostream');
-        $this->UnregisterVariable('audiodelay');
-        $this->UnregisterVariable('viewmode');
+        $this->UnregisterVariable(KodiVariables::VideoStream);
+        $this->UnregisterVariable(KodiVariables::AudioDelay);
+        $this->UnregisterVariable(KodiVariables::ViewMode);
         $this->UnregisterProfile($this->GetVideoStreamProfile());
     }
 
@@ -2495,12 +2515,12 @@ class KodiDevicePlayer extends KodiBase
         if ($this->PlayerId != self::Video) {
             return;
         }
-        if (@$this->GetIDForIdent('audiodelay') !== false) {
+        if (@$this->GetIDForIdent(KodiVariables::AudioDelay) !== false) {
             if (@$this->GetAudioDelay() === false) {
                 $this->SendDebug('RequestVideoSettings', 'GetAudioDelay failed', 0);
             }
         }
-        if (@$this->GetIDForIdent('viewmode') !== false) {
+        if (@$this->GetIDForIdent(KodiVariables::ViewMode) !== false) {
             if (@$this->GetViewMode() === false) {
                 $this->SendDebug('RequestVideoSettings', 'GetViewMode failed', 0);
             }
@@ -2562,7 +2582,7 @@ class KodiDevicePlayer extends KodiBase
      */
     private function CreateVideoProfil(array $VideoStreams): void
     {
-        if (@$this->GetIDForIdent('videostream') === false) {
+        if (@$this->GetIDForIdent(KodiVariables::VideoStream) === false) {
             return;
         }
         $Associations = [];

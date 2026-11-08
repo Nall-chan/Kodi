@@ -24,7 +24,7 @@ class KodiDeviceApplication extends KodiBase
 {
     public const PropertyShowName = 'showName';
     public const PropertyShowVersion = 'showVersion';
-    public const ProptertyShowExit = 'showExit';
+    public const PropertyShowExit = 'showExit';
     protected static $Namespace = 'Application';
 
     protected static $Properties = [
@@ -44,7 +44,7 @@ class KodiDeviceApplication extends KodiBase
         parent::Create();
         $this->RegisterPropertyBoolean(self::PropertyShowName, true);
         $this->RegisterPropertyBoolean(self::PropertyShowVersion, true);
-        $this->RegisterPropertyBoolean(self::ProptertyShowExit, true);
+        $this->RegisterPropertyBoolean(self::PropertyShowExit, true);
     }
 
     /**
@@ -59,29 +59,29 @@ class KodiDeviceApplication extends KodiBase
         ]);
 
         if ($this->ReadPropertyBoolean(self::PropertyShowName)) {
-            $this->RegisterVariableString('name', 'Name', '', 0);
+            $this->RegisterVariableString(KodiVariables::Name, $this->Translate('Name'), '', 0);
         } else {
-            $this->UnregisterVariable('name');
+            $this->UnregisterVariable(KodiVariables::Name);
         }
 
         if ($this->ReadPropertyBoolean(self::PropertyShowVersion)) {
-            $this->RegisterVariableString('version', 'Version', '', 1);
+            $this->RegisterVariableString(KodiVariables::Version, $this->Translate('Version'), '', 1);
         } else {
-            $this->UnregisterVariable('version');
+            $this->UnregisterVariable(KodiVariables::Version);
         }
 
-        if ($this->ReadPropertyBoolean(self::ProptertyShowExit)) {
-            $this->RegisterVariableInteger('quit', $this->Translate('Quit Kodi'), 'Action.Kodi', 2);
-            $this->EnableAction('quit');
+        if ($this->ReadPropertyBoolean(self::PropertyShowExit)) {
+            $this->RegisterVariableInteger(KodiVariables::Quit, $this->Translate('Quit Kodi'), 'Action.Kodi', 2);
+            $this->EnableAction(KodiVariables::Quit);
         } else {
-            $this->UnregisterVariable('quit');
+            $this->UnregisterVariable(KodiVariables::Quit);
         }
 
-        $this->RegisterVariableBoolean('mute', $this->Translate('Mute'), '~Mute', 3);
-        $this->EnableAction('mute');
+        $this->RegisterVariableBoolean(KodiVariables::Mute, $this->Translate('Mute'), '~Mute', 3);
+        $this->EnableAction(KodiVariables::Mute);
 
-        $this->RegisterVariableInteger('volume', 'Volume', '~Volume', 4);
-        $this->EnableAction('volume');
+        $this->RegisterVariableInteger(KodiVariables::Volume, $this->Translate('Volume'), '~Volume', 4);
+        $this->EnableAction(KodiVariables::Volume);
 
         parent::ApplyChanges();
     }
@@ -102,7 +102,7 @@ class KodiDeviceApplication extends KodiBase
         if (is_null($ret)) {
             return false;
         }
-        $this->SetValueBoolean('mute', $ret);
+        $this->SetValueBoolean(KodiVariables::Mute, $ret);
         if ($ret === $Value) {
             return true;
         }
@@ -125,7 +125,7 @@ class KodiDeviceApplication extends KodiBase
         if (is_null($ret)) {
             return false;
         }
-        $this->SetValueInteger('volume', $ret);
+        $this->SetValueInteger(KodiVariables::Volume, $ret);
         if ($ret === $Value) {
             return true;
         }
@@ -263,16 +263,16 @@ class KodiDeviceApplication extends KodiBase
             switch ($param) {
                 case 'mute':
                 case 'muted':
-                    $this->SetValueBoolean('mute', (bool) $value);
+                    $this->SetValueBoolean(KodiVariables::Mute, (bool) $value);
                     break;
                 case 'volume':
-                    $this->SetValueInteger('volume', (int) $value);
+                    $this->SetValueInteger(KodiVariables::Volume, (int) $value);
                     break;
                 case 'name':
-                    $this->SetValueString('name', (string) $value);
+                    $this->SetValueString(KodiVariables::Name, (string) $value);
                     break;
                 case 'version':
-                    $this->SetValueString('version', (string) $value->major . '.' . (string) $value->minor);
+                    $this->SetValueString(KodiVariables::Version, (string) $value->major . '.' . (string) $value->minor);
                     break;
             }
         }
@@ -292,7 +292,7 @@ class KodiDeviceApplication extends KodiBase
         if (is_null($ret)) {
             return false;
         }
-        $this->SetValueInteger('volume', (int) $ret);
+        $this->SetValueInteger(KodiVariables::Volume, (int) $ret);
         return true;
     }
 }

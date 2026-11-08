@@ -87,11 +87,11 @@ class KodiDeviceFavorites extends KodiBase
         $this->UnregisterScript('WebHookFavlist');
 
         if ($this->ReadPropertyBoolean(self::PropertyShowFavlist)) {
-            $this->RegisterVariableString('Favlist', $this->Translate('Favorites'), '~HTMLBox', 1);
+            $this->RegisterVariableString(KodiVariables::FavList, $this->Translate('Favorites'), '~HTMLBox', 1);
             $this->RegisterHook(self::Hook . $this->InstanceID);
             $this->SetTimerInterval('RefreshFavs', 15 * 60 * 1000);
         } else {
-            $this->UnregisterVariable('Favlist');
+            $this->UnregisterVariable(KodiVariables::FavList);
             $this->UnregisterHook(self::Hook . $this->InstanceID);
             $this->SetTimerInterval('RefreshFavs', 0);
         }
@@ -311,7 +311,7 @@ class KodiDeviceFavorites extends KodiBase
             }
         }
         $HTMLData .= $this->GetTableFooter();
-        $this->SetValueString('Favlist', $HTMLData);
+        $this->SetValueString(KodiVariables::FavList, $HTMLData);
         return true;
     }
 

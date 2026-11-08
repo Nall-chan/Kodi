@@ -351,6 +351,7 @@ class Kodi_RPC_Data extends stdClass
             $this->Id = $Data->Id;
         } else {
             $this->Typ = self::$EventTyp;
+            $this->Id = null; // Events haben keine Id
         }
 
         if (property_exists($Data, 'Typ')) {
@@ -506,5 +507,104 @@ class Kodi_RPC_Data extends stdClass
         } else {
             return new KodiRPCException((string) $this->Error->message, (int) $this->Error->code);
         }
+    }
+}
+
+/**
+ * Zerlegt den TCP-Datenstrom von Kodi in einzelne JSON-Objekte.
+ *
+ * Kodi sendet JSON-Objekte ohne Trennzeichen direkt hintereinander. Die Klasse zählt die Klammern
+ * der obersten Ebene und beachtet dabei Strings und Escape-Zeichen. Klammern (auch die Folge `}{`)
+ * innerhalb eines Strings trennen daher keine Nachricht.
+ * Bytes zwischen den Objekten, die nicht zu einem Objekt gehören, werden verworfen.
+ *
+ * @package       Kodi
+ * @author        Michael Tröger <micha@nall-chan.net>
+ * @copyright     2026 Michael Tröger
+ * @license       https://creativecommons.org/licenses/by-nc-sa/4.0/ CC BY-NC-SA 4.0
+ * @version       3.12
+ */
+class Kodi_JSON_StreamSplitter
+{
+    /**
+     * Schneidet vollständige JSON-Objekte aus dem Stream.
+     *
+     * @access public
+     * @param string $Stream Der Stream (Rest der letzten Verarbeitung plus neue Daten).
+     * @return array{0: string[], 1: string, 2: int} Vollständige Objekte, unvollständiger Rest (beginnt mit `{`), Anzahl verworfener Bytes.
+     */
+    public static function Split(string $Stream): array
+    {
+        $Objects = [];
+        $Skipped = 0;
+        $Length = strlen($Stream);
+        $Pos = 0;
+        while ($Pos < $Length) {
+            $Start = strpos($Stream, '{', $Pos);
+            if ($Start === false) {
+                $Skipped += $Length - $Pos;
+                return [$Objects, '', $Skipped];
+            }
+            $Skipped += $Start - $Pos;
+            $End = self::FindObjectEnd($Stream, $Start, $Length);
+            if ($End === false) {
+                return [$Objects, substr($Stream, $Start), $Skipped];
+            }
+            $Objects[] = substr($Stream, $Start, $End - $Start + 1);
+            $Pos = $End + 1;
+        }
+        return [$Objects, '', $Skipped];
+    }
+
+    /**
+     * Sucht die schließende Klammer des Objekts, das an $Start beginnt.
+     *
+     * @access private
+     * @param string $Stream Der Stream.
+     * @param int $Start Position der öffnenden Klammer.
+     * @param int $Length Länge des Streams.
+     * @return int|false Position der schließenden Klammer oder false, wenn das Objekt unvollständig ist.
+     */
+    private static function FindObjectEnd(string $Stream, int $Start, int $Length): int|false
+    {
+        $Depth = 0;
+        $InString = false;
+        $Pos = $Start;
+        while ($Pos < $Length) {
+            if ($InString) {
+                // Bis zum nächsten Anführungszeichen oder Escape-Zeichen springen
+                $Pos += strcspn($Stream, '"\\', $Pos);
+                if ($Pos >= $Length) {
+                    return false;
+                }
+                if ($Stream[$Pos] === '\\') {
+                    $Pos += 2; // Das maskierte Zeichen überspringen
+                    continue;
+                }
+                $InString = false;
+                $Pos++;
+                continue;
+            }
+            $Pos += strcspn($Stream, '"{}', $Pos);
+            if ($Pos >= $Length) {
+                return false;
+            }
+            switch ($Stream[$Pos]) {
+                case '"':
+                    $InString = true;
+                    break;
+                case '{':
+                    $Depth++;
+                    break;
+                case '}':
+                    $Depth--;
+                    if ($Depth === 0) {
+                        return $Pos;
+                    }
+                    break;
+            }
+            $Pos++;
+        }
+        return false;
     }
 }

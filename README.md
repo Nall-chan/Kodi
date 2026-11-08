@@ -195,6 +195,18 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 - Player: `KODIPLAYER_CreateTileLinks` und `KODIPLAYER_RemoveTileLinks` zum Anlegen und Entfernen der Links für die Mediaplayer-Kachel. Die Schaltflächen im Formular nutzen diese Funktionen.
 - Einstellungen: Die Liste im Formular zeigt Symbole für Hilfe, Variable erzeugen und Variable löschen. Die Variablen-ID steht in einer eigenen Spalte, vorhandene Variablen lassen sich direkt aus der Liste löschen.  
+
+**Änderungen**
+
+- Neu angelegte Statusvariablen des Players, der Anwendung, des Inputs, des Systems, der Addons und der Playlist haben übersetzte Namen (Bestehende Variablen werden nicht umbenannt).  
+- Player: `KODIPLAYER_GetItemInternal` ist nicht mehr öffentlich (interne Funktion).  
+- GUI: Optionale Statusvariable „Bildschirm aus (DPMS)“ (Anzeige, im Formular einschaltbar).  
+
+**Fehlerbehebungen**
+
+- Player: Änderungen von `repeat`, `shuffled`, Untertitel und weiteren Eigenschaften, die Kodi per Ereignis meldet (`OnPropertyChanged`), werden jetzt in die Variablen übernommen.  
+- Splitter: Die Zerlegung des Datenstroms von Kodi beachtet Zeichenketten, ein `}{` im Text (z. B. in einem Titel) zerstört keine Nachricht mehr. Ungültige Daten blockieren nachfolgende Nachrichten nicht mehr.  
+- Splitter: Der KeepAlive-Ping wartet bis zu 15 Sekunden und wird einmal wiederholt. Dadurch geht der Splitter bei kurzzeitig ausgelasteten Kodi-Geräten (z. B. langsame Netzwerkfreigaben) nicht mehr fälschlich in den Fehlerstatus.  
   
 **Version 3.10:**  
 

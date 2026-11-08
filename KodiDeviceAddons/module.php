@@ -117,10 +117,10 @@ class KodiDeviceAddons extends KodiBase
     public function ApplyChanges(): void
     {
         if ($this->ReadPropertyBoolean(self::PropertyShowAddonlist)) {
-            $this->RegisterVariableString('Addonlist', 'Addons', '~HTMLBox', 1);
+            $this->RegisterVariableString(KodiVariables::AddonList, $this->Translate('Addons'), '~HTMLBox', 1);
             $this->RegisterHook(self::Hook . $this->InstanceID);
         } else {
-            $this->UnregisterVariable('Addonlist');
+            $this->UnregisterVariable(KodiVariables::AddonList);
             $this->UnregisterHook(self::Hook . $this->InstanceID);
         }
         parent::ApplyChanges();
@@ -463,7 +463,7 @@ class KodiDeviceAddons extends KodiBase
             }
         }
         $HTMLData .= $this->GetTableFooter();
-        $this->SetValueString('Addonlist', $HTMLData);
+        $this->SetValueString(KodiVariables::AddonList, $HTMLData);
         return $Result;
     }
 
