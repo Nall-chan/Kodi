@@ -101,6 +101,14 @@ bool KODIAPP_SetMute(integer $InstanzID, bool $Value);
 De-/Aktiviert die Stummschaltung.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+- `$Value`: True für Stummschaltung aktiv, False bei inaktiv.
+
+Beispiel:
+
+```php
+KODIAPP_SetMute(12345, true); // true
+```
+
 ---
 
 ```php
@@ -110,6 +118,48 @@ bool KODIAPP_SetVolume(integer $InstanzID, integer $Value);
 Setzt die Lautstärke (0 - 100).  
 Liefert `true` bei Erfolg, sonst `false`.
 
+- `$Value`: Neue Lautstärke
+
+Hinweis: Werte außerhalb von 0 bis 100 (getestet: 150) lehnt Kodi mit -32602 ab.
+
+Beispiel:
+
+```php
+KODIAPP_SetVolume(12345, 30); // true
+```
+
+---
+
+```php
+bool KODIAPP_VolumeUp(integer $InstanzID);
+```
+
+Erhöht die Lautstärke um eine Stufe von Kodi.  
+
+Rückgabe: true bei erfolgreicher Ausführung, sonst false.
+
+Beispiel:
+
+```php
+KODIAPP_VolumeUp(12345); // true
+```
+
+---
+
+```php
+bool KODIAPP_VolumeDown(integer $InstanzID);
+```
+
+Verringert die Lautstärke um eine Stufe von Kodi.  
+
+Rückgabe: true bei erfolgreicher Ausführung, sonst false.
+
+Beispiel:
+
+```php
+KODIAPP_VolumeDown(12345); // true
+```
+
 ---
 
 ```php
@@ -118,6 +168,42 @@ bool KODIAPP_Quit(integer $InstanzID);
 
 Beendet die Kodi-Anwendung.  
 Liefert `true` bei Erfolg, sonst `false`.
+
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
+
+---
+
+```php
+false|array KODIAPP_GetProfiles(integer $InstanzID);
+```
+
+Liefert alle Benutzerprofile von Kodi.  
+
+Rückgabe: Array mit den Profilen (label, thumbnail, lockmode) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Profiles = KODIAPP_GetProfiles(12345);
+// [['label' => 'Master user', 'lockmode' => 1, 'thumbnail' => ''], ...]
+```
+
+---
+
+```php
+false|array KODIAPP_GetCurrentProfile(integer $InstanzID);
+```
+
+Liefert das aktive Benutzerprofil von Kodi.  
+
+Rückgabe: Array mit dem Profil (label, thumbnail, lockmode) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Profile = KODIAPP_GetCurrentProfile(12345);
+// ['label' => 'Master user', 'lockmode' => 1, 'thumbnail' => '']
+```
 
 ---
 
@@ -129,45 +215,7 @@ Fordert den Wert einer Statusvariable an.
 Es ist der Ident der Statusvariable zu übergeben (`Volume`, `Mute`, `Name`, `Version`).  
 Liefert `true` bei Erfolg, sonst `false`.
 
----
-
-```php
-bool KODIAPP_VolumeUp(integer $InstanzID);
-```
-
-Erhöht die Lautstärke um eine Stufe von Kodi.  
-
-Rückgabe: true bei erfolgreicher Ausführung, sonst false.  
-
----
-
-```php
-bool KODIAPP_VolumeDown(integer $InstanzID);
-```
-
-Verringert die Lautstärke um eine Stufe von Kodi.  
-
-Rückgabe: true bei erfolgreicher Ausführung, sonst false.  
-
----
-
-```php
-false|array KODIAPP_GetProfiles(integer $InstanzID);
-```
-
-Liefert alle Benutzerprofile von Kodi.  
-
-Rückgabe: Array mit den Profilen (label, thumbnail, lockmode) oder false bei Fehler.  
-
----
-
-```php
-false|array KODIAPP_GetCurrentProfile(integer $InstanzID);
-```
-
-Liefert das aktive Benutzerprofil von Kodi.  
-
-Rückgabe: Array mit dem Profil (label, thumbnail, lockmode) oder false bei Fehler.  
+- `$Ident`: Enthält den Names des "properties" welches angefordert werden soll.
 
 ## 8. Aktionen
 

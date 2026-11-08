@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../libs/KodiConstants.php';  // Konstanten
+
 /**
  * KodiConfigurator Klasse für die einfache Erstellungvon IPS-Instanzen in IPS.
  * Erweitert IPSModule.
@@ -44,9 +46,9 @@ class KodiConfigurator extends IPSModuleStrict
      *  @var array Key ist der Name, Index "GUID" ist die GUID und Index "Typ" ist der Medientyp.
      */
     private static $PlayerTypes = [
-        'Audio Player'   => ['GUID' => '{BA014AD9-9568-4F12-BE31-17D37BFED06D}', 'PlayerID' => 0],
-        'Video Player'   => ['GUID' => '{BA014AD9-9568-4F12-BE31-17D37BFED06D}', 'PlayerID' => 1],
-        'Picture Player' => ['GUID' => '{BA014AD9-9568-4F12-BE31-17D37BFED06D}', 'PlayerID' => 2],
+        'Audio Player'   => ['GUID' => '{BA014AD9-9568-4F12-BE31-17D37BFED06D}', KodiProperties::PlayerID => 0],
+        'Video Player'   => ['GUID' => '{BA014AD9-9568-4F12-BE31-17D37BFED06D}', KodiProperties::PlayerID => 1],
+        'Picture Player' => ['GUID' => '{BA014AD9-9568-4F12-BE31-17D37BFED06D}', KodiProperties::PlayerID => 2],
     ];
 
     /**
@@ -56,15 +58,15 @@ class KodiConfigurator extends IPSModuleStrict
      *  @var array Key ist der Name, Index "GUID" ist die GUID und Index "Typ" ist der Medientyp.
      */
     private static $PlayerListTypes = [
-        'Audio Playlist'   => ['GUID' => '{7D73D0FF-0CC7-43D0-A196-0D6143E52756}', 'PlaylistID' => 0],
-        'Video Playlist'   => ['GUID' => '{7D73D0FF-0CC7-43D0-A196-0D6143E52756}', 'PlaylistID' => 1],
-        'Picture Playlist' => ['GUID' => '{7D73D0FF-0CC7-43D0-A196-0D6143E52756}', 'PlaylistID' => 2],
+        'Audio Playlist'   => ['GUID' => '{7D73D0FF-0CC7-43D0-A196-0D6143E52756}', KodiProperties::PlaylistID => 0],
+        'Video Playlist'   => ['GUID' => '{7D73D0FF-0CC7-43D0-A196-0D6143E52756}', KodiProperties::PlaylistID => 1],
+        'Picture Playlist' => ['GUID' => '{7D73D0FF-0CC7-43D0-A196-0D6143E52756}', KodiProperties::PlaylistID => 2],
     ];
 
     /**
      * Create
      *
-     * @return void
+     * @access public
      */
     public function Create(): void
     {
@@ -74,6 +76,7 @@ class KodiConfigurator extends IPSModuleStrict
     /**
      * GetCompatibleParents
      *
+     * @access public
      * @return string
      */
     public function GetCompatibleParents(): string
@@ -84,7 +87,7 @@ class KodiConfigurator extends IPSModuleStrict
     /**
      * ApplyChanges
      *
-     * @return void
+     * @access public
      */
     public function ApplyChanges(): void
     {
@@ -96,6 +99,7 @@ class KodiConfigurator extends IPSModuleStrict
      * Interne Funktion des SDK.
      *
      * @access public
+     * @return string Das Konfigurationsformular als JSON-String.
      */
     public function GetConfigurationForm(): string
     {
@@ -135,11 +139,11 @@ class KodiConfigurator extends IPSModuleStrict
                 'type'   => $this->Translate($Name),
                 'create' => [
                     'moduleID'      => $ModuleData['GUID'],
-                    'configuration' => ['PlayerID' => $ModuleData['PlayerID']],
+                    'configuration' => [KodiProperties::PlayerID => $ModuleData[KodiProperties::PlayerID]],
                     'location'      => [IPS_GetName($this->InstanceID)]
                 ]
             ];
-            $InstanzID = $this->SearchPlayerInstance($SplitterID, $ModuleData['GUID'], $ModuleData['PlayerID']);
+            $InstanzID = $this->SearchPlayerInstance($SplitterID, $ModuleData['GUID'], $ModuleData[KodiProperties::PlayerID]);
             if ($InstanzID == false) {
                 $Value['name'] = 'Kodi ' . $this->Translate($Name);
                 $Value['location'] = '';
@@ -156,11 +160,11 @@ class KodiConfigurator extends IPSModuleStrict
                 'type'   => $this->Translate($Name),
                 'create' => [
                     'moduleID'      => $ModuleData['GUID'],
-                    'configuration' => ['PlaylistID' => $ModuleData['PlaylistID']],
+                    'configuration' => [KodiProperties::PlaylistID => $ModuleData[KodiProperties::PlaylistID]],
                     'location'      => [IPS_GetName($this->InstanceID)]
                 ]
             ];
-            $InstanzID = $this->SearchPlaylistInstance($SplitterID, $ModuleData['GUID'], $ModuleData['PlaylistID']);
+            $InstanzID = $this->SearchPlaylistInstance($SplitterID, $ModuleData['GUID'], $ModuleData[KodiProperties::PlaylistID]);
             if ($InstanzID == false) {
                 $Value['name'] = 'Kodi ' . $this->Translate($Name);
                 $Value['location'] = '';
@@ -218,7 +222,7 @@ class KodiConfigurator extends IPSModuleStrict
      * @access private
      * @param int $SplitterID ID des Splitter
      * @param string $ModuleID GUID der Instanz welche gesucht wird
-     * @return bool|int FALSE wenn keine Instanz gefunden, sonst die ID der Instanz.
+     * @return false|int FALSE wenn keine Instanz gefunden, sonst die ID der Instanz.
      */
     private function SearchInstance(int $SplitterID, string $ModuleID): false|int
     {
@@ -238,14 +242,14 @@ class KodiConfigurator extends IPSModuleStrict
      * @param int $SplitterID ID des Splitter
      * @param string $ModuleID GUID der Instanz welche gesucht wird
      * @param int $Typ Medientyp
-     * @return bool|int FALSE wenn keine Instanz gefunden, sonst die ID der Instanz.
+     * @return false|int FALSE wenn keine Instanz gefunden, sonst die ID der Instanz.
      */
     private function SearchPlayerInstance(int $SplitterID, string $ModuleID, int $Typ): false|int
     {
         $InstanceIDs = IPS_GetInstanceListByModuleID($ModuleID);
         foreach ($InstanceIDs as $InstanceID) {
             if (IPS_GetInstance($InstanceID)['ConnectionID'] == $SplitterID) {
-                if (IPS_GetProperty($InstanceID, 'PlayerID') == $Typ) {
+                if (IPS_GetProperty($InstanceID, KodiProperties::PlayerID) == $Typ) {
                     return $InstanceID;
                 }
             }
@@ -260,14 +264,14 @@ class KodiConfigurator extends IPSModuleStrict
      * @param int $SplitterID ID des Splitter
      * @param string $ModuleID GUID der Instanz welche gesucht wird
      * @param int $Typ Medientyp
-     * @return bool|int FALSE wenn keine Instanz gefunden, sonst die ID der Instanz.
+     * @return false|int FALSE wenn keine Instanz gefunden, sonst die ID der Instanz.
      */
     private function SearchPlaylistInstance(int $SplitterID, string $ModuleID, int $Typ): false|int
     {
         $InstanceIDs = IPS_GetInstanceListByModuleID($ModuleID);
         foreach ($InstanceIDs as $InstanceID) {
             if (IPS_GetInstance($InstanceID)['ConnectionID'] == $SplitterID) {
-                if (IPS_GetProperty($InstanceID, 'PlaylistID') == $Typ) {
+                if (IPS_GetProperty($InstanceID, KodiProperties::PlaylistID) == $Typ) {
                     return $InstanceID;
                 }
             }

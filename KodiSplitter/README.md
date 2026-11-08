@@ -130,6 +130,12 @@ Sendet einen RPC-Ping an Kodi und prüft die erreichbarkeit.
 
 Rückgabe: true wenn Kodi erreichbar, sonst false.  
 
+Beispiel:
+
+```php
+KODIRPC_KeepAlive(12345); // true
+```
+
 ---
 
 ```php
@@ -138,6 +144,12 @@ void KODIRPC_Watchdog(integer $InstanzID);
 
 Sendet einen TCP-Ping an Kodi und prüft die Erreichbarkeit des OS.  
 Wird erkannt, dass das OS erreichbar ist, wird versucht eine RPC-Verbindung zu Kodi aufzubauen.  
+
+Beispiel:
+
+```php
+KODIRPC_Watchdog(12345); // keine Rückgabe (NULL)
+```
 
 ## 8. Aktionen
 
@@ -162,4 +174,4 @@ Wunschliste:
 ## 10. Lizenz
 
 IPS-Modul:  
-[Custom NC-SA](../LICENSE)
+[Custom NC-SA](../LICENSE)

@@ -7,6 +7,7 @@ eval('declare(strict_types=1);namespace KodiBase {?>' . file_get_contents(__DIR_
 eval('declare(strict_types=1);namespace KodiBase {?>' . file_get_contents(__DIR__ . '/../libs/helper/VariableProfileHelper.php') . '}');
 eval('declare(strict_types=1);namespace KodiBase {?>' . file_get_contents(__DIR__ . '/../libs/helper/AttributeArrayHelper.php') . '}');
 
+require_once __DIR__ . '/KodiConstants.php';  // Konstanten
 require_once __DIR__ . '/DebugHelper.php';  // diverse Klassen
 require_once __DIR__ . '/KodiRPCClass.php';  // diverse Klassen
 require_once __DIR__ . '/HTMLTableHelper.php';  // HTML-Tabellen
@@ -50,8 +51,6 @@ abstract class KodiBase extends IPSModuleStrict
             \KodiBase\InstanceStatus::RequestAction as IORequestAction;
         }
 
-    public const ProfilePrefix = 'Kodi.';
-
     protected static $Namespace;
     protected static $PartialProperties;
     protected static $Properties;
@@ -73,6 +72,7 @@ abstract class KodiBase extends IPSModuleStrict
     /**
      * GetCompatibleParents
      *
+     * @access public
      * @return string
      */
     public function GetCompatibleParents(): string
@@ -128,6 +128,10 @@ abstract class KodiBase extends IPSModuleStrict
      * Interne Funktion des SDK.
      *
      * @access public
+     * @param int $TimeStamp Zeitstempel der Nachricht.
+     * @param int $SenderID Die ID des sendenden Objekts.
+     * @param int $Message Die Nachrichten-ID.
+     * @param array $Data Die Daten der Nachricht.
      */
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
     {
@@ -191,7 +195,7 @@ abstract class KodiBase extends IPSModuleStrict
      *
      * @access public
      * @param string $JSONString Das Datenpaket als JSON formatierter String.
-     * @return bool true bei erfolgreicher Datenannahme, sonst false.
+     * @return string Immer ein leerer String.
      */
     public function ReceiveData(string $JSONString): string
     {
@@ -212,6 +216,9 @@ abstract class KodiBase extends IPSModuleStrict
      * Gibt Fehlermeldungen an den Aufrufer aus.
      *
      * @access protected
+     * @param int $errno Die Fehlernummer.
+     * @param string $errstr Der Fehlertext.
+     * @return bool true, die Behandlung ist abgeschlossen.
      */
     protected function ModulErrorHandler(int $errno, string $errstr): bool
     {
@@ -233,19 +240,26 @@ abstract class KodiBase extends IPSModuleStrict
 
     /**
      * Wird ausgeführt wenn der Kernel hochgefahren wurde.
+     *
+     * @access protected
      */
     protected function KernelReady(): void
     {
         $this->ApplyChanges();
     }
 
+    /**
+     * Verbindet die Instanz mit dem Splitter und übernimmt dessen Host in die Zusammenfassung.
+     *
+     * @access protected
+     */
     protected function RegisterParent(): void
     {
         $SplitterId = $this->IORegisterParent();
         if ($SplitterId > 0) {
             $IOId = @IPS_GetInstance($SplitterId)['ConnectionID'];
             if ($IOId > 0) {
-                $this->SetSummary(IPS_GetProperty($IOId, 'Host'));
+                $this->SetSummary(IPS_GetProperty($IOId, KodiProperties::Host));
                 return;
             }
         }
@@ -254,7 +268,9 @@ abstract class KodiBase extends IPSModuleStrict
 
     /**
      * Wird ausgeführt wenn sich der Status vom Parent ändert.
+     *
      * @access protected
+     * @param int $State Der neue Status der Parent-Instanz.
      */
     protected function IOChangeState(int $State): void
     {
@@ -290,10 +306,10 @@ abstract class KodiBase extends IPSModuleStrict
     /**
      * Muss überschieben werden. Dekodiert die empfangenen Events und Antworten auf 'GetProperties'.
      *
-     * @abstract
      * @access protected
      * @param string $Method RPC-Funktion ohne Namespace
      * @param object $KodiPayload Der zu dekodierende Datensatz als Objekt.
+     * @abstract
      */
     abstract protected function Decode(string $Method, mixed $KodiPayload): void;
 
@@ -307,7 +323,7 @@ abstract class KodiBase extends IPSModuleStrict
      * @param string $ResultKey Schlüssel der Liste in der Antwort, z.B. 'movies'.
      * @param int $Start Erster Eintrag (ab 0).
      * @param int $Count Anzahl der Einträge (ab 1).
-     * @return array|bool Array mit 'total' (Gesamtzahl) und 'items' (Einträge der Seite) oder false bei Fehler.
+     * @return false|array Array mit 'total' (Gesamtzahl) und 'items' (Einträge der Seite) oder false bei Fehler.
      */
     protected function GetListPage(string $Method, array $Fields, string $ResultKey, int $Start, int $Count): false|array
     {
@@ -374,6 +390,9 @@ abstract class KodiBase extends IPSModuleStrict
      *
      * @access protected
      * @param string $file Path zum Thumbnail im Kodi-Webserver
+     * @param int $SizeWidth Die gewünschte Breite in Pixel; 0 für die Originalgröße.
+     * @param int $SizeHeight Die gewünschte Höhe in Pixel; 0 für die Originalgröße.
+     * @return string|false Das Bild als Base64-kodierter String, oder false im Fehlerfall.
      */
     protected function GetThumbnail(string $file, int $SizeWidth = 0, int $SizeHeight = 0): string|false
     {
@@ -470,19 +489,19 @@ abstract class KodiBase extends IPSModuleStrict
             $SplitterInstance = IPS_GetInstance($this->ParentID);
 
             $Data = $KodiData->ToRawRPCJSONString();
-            if (@IPS_GetProperty($SplitterInstance['ConnectionID'], 'Open') === false) {
+            if (@IPS_GetProperty($SplitterInstance['ConnectionID'], KodiProperties::Open) === false) {
                 throw new Exception($this->Translate('Instance inactive.'), E_USER_NOTICE);
             }
 
-            $Host = @IPS_GetProperty($SplitterInstance['ConnectionID'], 'Host');
+            $Host = @IPS_GetProperty($SplitterInstance['ConnectionID'], KodiProperties::Host);
             if ($Host == '') {
                 return null;
             }
 
-            $URI = $Host . ':' . IPS_GetProperty($this->ParentID, 'Webport') . '/jsonrpc';
-            $UseBasisAuth = IPS_GetProperty($this->ParentID, 'BasisAuth');
-            $User = IPS_GetProperty($this->ParentID, 'Username');
-            $Pass = IPS_GetProperty($this->ParentID, 'Password');
+            $URI = $Host . ':' . IPS_GetProperty($this->ParentID, KodiProperties::Webport) . '/jsonrpc';
+            $UseBasisAuth = IPS_GetProperty($this->ParentID, KodiProperties::BasisAuth);
+            $User = IPS_GetProperty($this->ParentID, KodiProperties::Username);
+            $Pass = IPS_GetProperty($this->ParentID, KodiProperties::Password);
 
             $header[] = 'Accept: application/json';
             $header[] = 'Cache-Control: max-age=0';
@@ -571,6 +590,7 @@ abstract class KodiBase extends IPSModuleStrict
         }
         return false;
     }
+
     /**
      * Setzte eine IPS-Variable vom Typ integer auf den Wert von $value. Versteckt nicht benutzte Variablen anhand der Ident.
      *
@@ -591,6 +611,7 @@ abstract class KodiBase extends IPSModuleStrict
         }
         return false;
     }
+
     /**
      * Setzte eine IPS-Variable vom Typ string auf den Wert von $value. Versteckt nicht benutzte Variablen anhand der Ident.
      *
@@ -614,6 +635,7 @@ abstract class KodiBase extends IPSModuleStrict
 
     /**
      * Löscht ein nicht mehr benötigtes Script.
+     *
      * @access protected
      * @param string $Ident Der Ident des Script.
      */

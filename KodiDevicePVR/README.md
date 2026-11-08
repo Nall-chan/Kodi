@@ -21,6 +21,10 @@ Ermöglicht das Verwalten, Steuern und Darstellen von Live-TV/Radio, Aufnahmen u
   - [Kachel Visualisierung](#kachel-visualisierung)
   - [WebFront Visualisierung](#webfront-visualisierung)
 - [7. PHP-Befehlsreferenz](#7-php-befehlsreferenz)
+  - [Kanäle und Kanalgruppen](#kanäle-und-kanalgruppen)
+  - [Sendungen, Aufnahmen und Timer lesen](#sendungen-aufnahmen-und-timer-lesen)
+  - [Timer und Aufnahmen steuern](#timer-und-aufnahmen-steuern)
+  - [Sonstiges](#sonstiges)
 - [8. Aktionen](#8-aktionen)
 - [9. Anhang](#9-anhang)
   - [1. Changelog](#1-changelog)
@@ -118,57 +122,16 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 Für alle Befehle gilt:  
 Tritt ein Fehler auf, wird eine Warnung erzeugt.
 
-```php
-bool KODIPVR_Scan(integer $InstanzID);
-```
-
-Startet den PVR-Kanalsuchlauf.  
-Liefert `true` bei Erfolg, sonst `false`.
-
----
+### Kanäle und Kanalgruppen
 
 ```php
-bool KODIPVR_Record(integer $InstanzID, bool $Record, string $Channel);
-```
-
-Startet (`$Record = true`) oder stoppt (`$Record = false`) eine Aufnahme auf dem angegebenen Kanal.  
-Liefert `true` bei Erfolg, sonst `false`.
-
----
-
-```php
-array|bool KODIPVR_GetBroadcasts(integer $InstanzID, integer $ChannelId);
-```
-
-Liefert alle Sendungen eines Kanals als Array.  
-Liefert ein Array bei Erfolg, sonst `false`.
-
----
-
-```php
-array|bool KODIPVR_GetChannels(integer $InstanzID, string $ChannelTyp);
+array|false KODIPVR_GetChannels(integer $InstanzID, string $ChannelTyp);
 ```
 
 Liest alle Kanäle vom Typ `$ChannelTyp` (`tv` oder `radio`) aus.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
----
-
-```php
-array|bool KODIPVR_GetRecordings(integer $InstanzID);
-```
-
-Liefert alle PVR-Aufnahmen als Array.  
-Liefert ein Array bei Erfolg, sonst `false`.
-
----
-
-```php
-array|bool KODIPVR_GetTimers(integer $InstanzID);
-```
-
-Liefert alle programmierten Aufnahme-Timer als Array.  
-Liefert ein Array bei Erfolg, sonst `false`.
+Hinweis: Ohne installiertes PVR-Addon in Kodi meldet jede PVR-Abfrage und -Aktion den Kodi-Fehler -32100 "Failed to execute method", die Funktion liefert `false`. Die PVR-Funktionen konnten deshalb nicht mit Daten getestet werden.
 
 ---
 
@@ -178,9 +141,9 @@ false|array KODIPVR_GetChannelDetails(integer $InstanzID, integer $ChannelId);
 
 Liefert die Eigenschaften eines Kanals.  
 
-- `$ChannelId`: Kanal welcher gelesen werden soll.
+- `$ChannelId`: Die Id des Kanals (`channelid`) aus `KODIPVR_GetChannels`.
 
-Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.  
+Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
 
 ---
 
@@ -192,7 +155,7 @@ Liest alle Kanalgruppen.
 
 - `$ChannelTyp`: [enum 'tv', 'radio'] Kanaltyp welcher gelesen werden soll.
 
-Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.  
+Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
 
 ---
 
@@ -202,9 +165,20 @@ false|array KODIPVR_GetChannelGroupDetails(integer $InstanzID, integer $ChannelG
 
 Liefert die Eigenschaften einer Kanalgruppe.  
 
-- `$ChannelGroupId`: Kanal welcher gelesen werden soll.
+- `$ChannelGroupId`: Die Id der Kanalgruppe (`channelgroupid`) aus `KODIPVR_GetChannelGroups`.
 
-Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.  
+Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
+
+### Sendungen, Aufnahmen und Timer lesen
+
+```php
+array|false KODIPVR_GetBroadcasts(integer $InstanzID, integer $ChannelId);
+```
+
+Liefert alle Sendungen eines Kanals als Array.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+- `$ChannelId`: Die Id des Kanals (`channelid`) aus `KODIPVR_GetChannels`.
 
 ---
 
@@ -214,21 +188,9 @@ false|array KODIPVR_GetBroadcastDetails(integer $InstanzID, integer $BroadcastId
 
 Liefert die Eigenschaften einer Sendung.  
 
-- `$BroadcastId`: Sendung welche gelesen werden soll.
+- `$BroadcastId`: Die Id der Sendung (`broadcastid`) aus `KODIPVR_GetBroadcasts`.
 
-Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.  
-
----
-
-```php
-false|array KODIPVR_GetRecordingDetails(integer $InstanzID, integer $RecordingId);
-```
-
-Liefert die Eigenschaften einer Aufnahme.  
-
-- `$RecordingId`: Aufnahme welche gelesen werden soll.
-
-Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.  
+Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
 
 ---
 
@@ -240,17 +202,37 @@ Prüft, ob eine Sendung abgespielt werden kann (läuft gerade oder ist als Catch
 
 - `$BroadcastId`: ID der Sendung (aus GetBroadcasts).
 
-Rückgabe: True wenn abspielbar, false wenn nicht abspielbar oder bei Fehler.  
+Rückgabe: True wenn abspielbar, false wenn nicht abspielbar oder bei Fehler.
 
 ---
 
 ```php
-false|array KODIPVR_GetClients(integer $InstanzID);
+array|false KODIPVR_GetRecordings(integer $InstanzID);
 ```
 
-Liefert alle PVR-Clients (PVR-Addons) und deren Fähigkeiten.  
+Liefert alle PVR-Aufnahmen als Array.  
+Liefert ein Array bei Erfolg, sonst `false`.
 
-Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.  
+---
+
+```php
+false|array KODIPVR_GetRecordingDetails(integer $InstanzID, integer $RecordingId);
+```
+
+Liefert die Eigenschaften einer Aufnahme.  
+
+- `$RecordingId`: Die Id der Aufnahme (`recordingid`) aus `KODIPVR_GetRecordings`.
+
+Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
+
+---
+
+```php
+array|false KODIPVR_GetTimers(integer $InstanzID);
+```
+
+Liefert alle programmierten Aufnahme-Timer als Array.  
+Liefert ein Array bei Erfolg, sonst `false`.
 
 ---
 
@@ -260,11 +242,21 @@ false|array KODIPVR_GetTimerDetails(integer $InstanzID, integer $TimerId);
 
 Liefert die Eigenschaften einer AufnahmeTimers.  
 
-- `$TimerId`: Timers welcher gelesen werden soll.
+- `$TimerId`: Die Id des Timers (`timerid`) aus `KODIPVR_GetTimers`.
 
-Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.  
+Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
 
 ---
+
+```php
+false|array KODIPVR_GetClients(integer $InstanzID);
+```
+
+Liefert alle PVR-Clients (PVR-Addons) und deren Fähigkeiten.  
+
+Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
+
+### Timer und Aufnahmen steuern
 
 ```php
 bool KODIPVR_AddTimer(integer $InstanzID, integer $BroadcastId, bool $TimerRule, bool $Reminder);
@@ -276,7 +268,7 @@ Legt einen Timer für eine Sendung an.
 - `$TimerRule`: true legt eine Timer-Regel (Serienaufnahme) an, false einen einmaligen Timer.
 - `$Reminder`: true legt eine Erinnerung an, false eine Aufnahme.
 
-Rückgabe: true bei Erfolg, sonst false.  
+Rückgabe: true bei Erfolg, sonst false.
 
 ---
 
@@ -288,7 +280,7 @@ Löscht einen Timer oder eine Timer-Regel.
 
 - `$TimerId`: ID des Timers (aus KODIPVR_GetTimers).
 
-Rückgabe: true bei Erfolg, sonst false.  
+Rückgabe: true bei Erfolg, sonst false.
 
 ---
 
@@ -301,7 +293,27 @@ Legt für eine Sendung einen Timer an oder löscht den vorhandenen.
 - `$BroadcastId`: ID der Sendung (aus KODIPVR_GetBroadcasts).
 - `$TimerRule`: true für eine Timer-Regel (Serienaufnahme), false für einen einmaligen Timer.
 
-Rückgabe: true bei Erfolg, sonst false.  
+Rückgabe: true bei Erfolg, sonst false.
+
+---
+
+```php
+bool KODIPVR_Record(integer $InstanzID, bool $Record, string $Channel);
+```
+
+Startet (`$Record = true`) oder stoppt (`$Record = false`) eine Aufnahme auf dem angegebenen Kanal.  
+Liefert `true` bei Erfolg, sonst `false`.
+
+- `$Channel`: Kanalname.
+
+### Sonstiges
+
+```php
+bool KODIPVR_Scan(integer $InstanzID);
+```
+
+Startet den PVR-Kanalsuchlauf.  
+Liefert `true` bei Erfolg, sonst `false`.
 
 ---
 
@@ -309,7 +321,7 @@ Rückgabe: true bei Erfolg, sonst false.
 void KODIPVR_RefreshAll(integer $InstanzID);
 ```
 
-Erzeugt alle HTML-Tabellen neu  
+Erzeugt alle HTML-Tabellen neu
 
 ---
 
@@ -321,7 +333,7 @@ Frage eine oder mehrere Properties eines Namespace ab.
 
 - `$Ident`: Enthält den Names des 'properties' welches angefordert werden soll.
 
-Rückgabe: true bei erfolgreicher Ausführung, sonst false.  
+Rückgabe: true bei erfolgreicher Ausführung, sonst false.
 
 ## 8. Aktionen
 

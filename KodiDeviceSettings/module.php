@@ -29,13 +29,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  */
 class KodiDeviceSettings extends KodiBase
 {
-    public const AttributeProfileList = 'VarIdToProfileName';
-    public const TimerName = 'RequestState';
-    public const PropertyRefreshState = 'RefreshState';
-    public const ActionReloadForm = 'ReloadForm';
-    public const ActionCreateVariable = 'CreateVariable';
-    public const ActionDeleteVariable = 'DeleteVariable';
-
     protected static $Namespace = 'Settings';
     protected static $Properties = [];
     protected static $ItemListFull = [];
@@ -48,9 +41,9 @@ class KodiDeviceSettings extends KodiBase
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterAttributeArray(self::AttributeProfileList, [], 5);
-        $this->RegisterPropertyInteger(self::PropertyRefreshState, 60);
-        $this->RegisterTimer(self::TimerName, 0, 'IPS_RequestAction(' . $this->InstanceID . ', \'' . self::TimerName . '\', true);');
+        $this->RegisterAttributeArray(KodiAttributes::VarIdToProfileName, [], 5);
+        $this->RegisterPropertyInteger(KodiProperties::RefreshState, 60);
+        $this->RegisterTimer(KodiTimers::RequestState, 0, 'IPS_RequestAction(' . $this->InstanceID . ', \'' . KodiTimers::RequestState . '\', true);');
     }
 
     /**
@@ -62,15 +55,20 @@ class KodiDeviceSettings extends KodiBase
     {
         parent::ApplyChanges();
         if ($this->HasActiveParent()) {
-            $this->SetTimerInterval(self::TimerName, $this->ReadPropertyInteger(self::PropertyRefreshState) * 1000);
+            $this->SetTimerInterval(KodiTimers::RequestState, $this->ReadPropertyInteger(KodiProperties::RefreshState) * 1000);
         } else {
-            $this->SetTimerInterval(self::TimerName, 0);
+            $this->SetTimerInterval(KodiTimers::RequestState, 0);
         }
     }
+
     /**
      * Interne Funktion des SDK.
      *
      * @access public
+     * @param int $TimeStamp Zeitstempel der Nachricht.
+     * @param int $SenderID Die ID des sendenden Objekts.
+     * @param int $Message Die Nachrichten-ID.
+     * @param array $Data Die Daten der Nachricht.
      */
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
     {
@@ -78,16 +76,16 @@ class KodiDeviceSettings extends KodiBase
 
         switch ($Message) {
             case IPS_KERNELSTARTED:
-                foreach (array_keys($this->ReadAttributeArray(self::AttributeProfileList)) as $VarId) {
+                foreach (array_keys($this->ReadAttributeArray(KodiAttributes::VarIdToProfileName)) as $VarId) {
                     $this->RegisterMessage($VarId, VM_DELETE);
                 }
                 break;
             case VM_DELETE:
-                $VarIdToProfile = $this->ReadAttributeArray(self::AttributeProfileList);
+                $VarIdToProfile = $this->ReadAttributeArray(KodiAttributes::VarIdToProfileName);
                 if (!array_key_exists($SenderID, $VarIdToProfile)) {
                     return;
                 }
-                if (strpos($VarIdToProfile[$SenderID], self::ProfilePrefix) !== 0) {
+                if (strpos($VarIdToProfile[$SenderID], KodiProfiles::Prefix) !== 0) {
                     return;
                 }
                 $this->UnregisterProfile($VarIdToProfile[$SenderID]);
@@ -99,7 +97,7 @@ class KodiDeviceSettings extends KodiBase
      * IPS-Instanz-Funktion 'KODISETTINGS_GetSettingValue'. Liefert einen Wert einer Einstellung.
      *
      * @access public
-     * @param string $Setting Der Name der zu lesenden Einstellung.
+     * @param string $Setting Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
      * @return mixed Wert der Einstellung oder NULL bei Fehler.
      */
     public function GetSettingValue(string $Setting): mixed
@@ -121,7 +119,7 @@ class KodiDeviceSettings extends KodiBase
      * IPS-Instanz-Funktion 'KODISETTINGS_SetSettingValueBoolean'. Setzt eine Einstellung vom Typ boolean.
      *
      * @access public
-     * @param string $Setting Der Name der zu schreibenden Einstellung.
+     * @param string $Setting Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
      * @param bool $Value Der Wert der zu schreibenden Einstellung.
      * @return bool True bei Erfolg, false bei Fehler.
      */
@@ -134,7 +132,7 @@ class KodiDeviceSettings extends KodiBase
      * IPS-Instanz-Funktion 'KODISETTINGS_SetSettingValueInteger'. Setzt eine Einstellung vom Typ integer.
      *
      * @access public
-     * @param string $Setting Der Name der zu schreibenden Einstellung.
+     * @param string $Setting Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
      * @param int $Value Der Wert der zu schreibenden Einstellung.
      * @return bool True bei Erfolg, false bei Fehler.
      */
@@ -147,7 +145,7 @@ class KodiDeviceSettings extends KodiBase
      * IPS-Instanz-Funktion 'KODISETTINGS_SetSettingValueFloat'. Setzt eine Einstellung vom Typ number (Kommazahl).
      *
      * @access public
-     * @param string $Setting Der Name der zu schreibenden Einstellung.
+     * @param string $Setting Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
      * @param float $Value Der Wert der zu schreibenden Einstellung.
      * @return bool True bei Erfolg, false bei Fehler.
      */
@@ -160,7 +158,7 @@ class KodiDeviceSettings extends KodiBase
      * IPS-Instanz-Funktion 'KODISETTINGS_SetSettingValueString'. Setzt einen Wert einer Einstellung.
      *
      * @access public
-     * @param string $Setting Der Name der zu schreibenden Einstellung.
+     * @param string $Setting Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
      * @param string $Value Der Wert der zu schreibenden Einstellung.
      * @return bool True bei Erfolg, false bei Fehler.
      */
@@ -168,11 +166,12 @@ class KodiDeviceSettings extends KodiBase
     {
         return $this->SetSettingValue($Setting, $Value);
     }
+
     /**
      * IPS-Instanz-Funktion 'KODISETTINGS_GetSettings'. Liefert alle Einstellungen.
      *
      * @access public
-     * @return array|bool Array mit allen Einstellungen oder false bei Fehler.
+     * @return false|array Array mit allen Einstellungen oder false bei Fehler.
      */
     public function GetSettings(): false|array
     {
@@ -191,6 +190,14 @@ class KodiDeviceSettings extends KodiBase
         }
         return $Settings;
     }
+
+    /**
+     * Setzt eine Einstellung von Kodi auf den Standardwert zurück.
+     *
+     * @access public
+     * @param string $Setting Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
+     * @return mixed true bei Erfolg, sonst false; im Fehlerfall das Ergebnis der Anfrage.
+     */
     public function ResetSettingValue(string $Setting): mixed
     {
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -201,6 +208,13 @@ class KodiDeviceSettings extends KodiBase
         }
         return $ret;
     }
+
+    /**
+     * Liefert das Konfigurationsformular mit der Liste der von Kodi steuerbaren Einstellungen.
+     *
+     * @access public
+     * @return string Das Konfigurationsformular als JSON-String.
+     */
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
@@ -222,11 +236,12 @@ class KodiDeviceSettings extends KodiBase
         $this->SendDebug('FORM', json_last_error_msg(), 0);
         return json_encode($Form);
     }
+
     /**
      * IPS-Instanz-Funktion 'KODISETTINGS_GetSkinSettings'. Liefert den aktiven Skin und dessen Einstellungen.
      *
      * @access public
-     * @return array|bool Array mit 'skin' und 'settings' (id, type, value) oder false bei Fehler.
+     * @return false|array Array mit 'skin' und 'settings' (id, type, value) oder false bei Fehler.
      */
     public function GetSkinSettings(): false|array
     {
@@ -284,21 +299,28 @@ class KodiDeviceSettings extends KodiBase
     }
 
     ################## PUBLIC
+    /**
+     * Actionhandler der Statusvariablen und der Formular-Aktionen (Variable erzeugen oder löschen). Interne SDK-Funktion.
+     *
+     * @access protected
+     * @param string $Ident Der Ident der Statusvariable.
+     * @param mixed $Value true aktiviert das Addon, false deaktiviert es.
+     */
     protected function ActionHandler(string $Ident, mixed $Value): void
     {
-        if ($Ident == self::ActionCreateVariable) {
+        if ($Ident == KodiActions::CreateVariable) {
             $this->CreateSettingsVariable(json_decode($Value, true));
             return;
         }
-        if ($Ident == self::ActionDeleteVariable) {
+        if ($Ident == KodiActions::DeleteVariable) {
             $this->DeleteSettingsVariable($Value);
             return;
         }
-        if ($Ident == self::ActionReloadForm) {
+        if ($Ident == KodiActions::ReloadForm) {
             $this->ReloadForm();
             return;
         }
-        if ($Ident == self::TimerName) {
+        if ($Ident == KodiTimers::RequestState) {
             $this->GetSettings();
             return;
         }
@@ -309,22 +331,26 @@ class KodiDeviceSettings extends KodiBase
 
         trigger_error($this->Translate('Invalid ident.'), E_USER_NOTICE);
     }
+
     /**
      * Wird ausgeführt wenn sich der Status vom Parent ändert.
+     *
      * @access protected
+     * @param int $State Der neue Status der Parent-Instanz.
      */
     protected function IOChangeState(int $State): void
     {
-        $this->SetTimerInterval(self::TimerName, 0);
+        $this->SetTimerInterval(KodiTimers::RequestState, 0);
         parent::IOChangeState($State);
         if ($State == IS_ACTIVE) {
-            $this->SetTimerInterval(self::TimerName, $this->ReadPropertyInteger(self::PropertyRefreshState) * 1000);
+            $this->SetTimerInterval(KodiTimers::RequestState, $this->ReadPropertyInteger(KodiProperties::RefreshState) * 1000);
         }
     }
 
     /**
      * Setzt eine Einstellung des aktiven Skins.
      *
+     * @access protected
      * @param string $Setting Die Id der Skin-Einstellung.
      * @param bool|string $Value Der neue Wert.
      * @return bool True bei Erfolg, false bei Fehler.
@@ -337,13 +363,18 @@ class KodiDeviceSettings extends KodiBase
         if (is_null($ret)) {
             return false;
         }
-        if ($ret === true) {
-            return true;
-        }
-        trigger_error($this->Translate('Error on set skin setting.'), E_USER_NOTICE);
-        return false;
+        // Kodi liefert hier den gesetzten Wert (z. B. "5" oder false) und nicht true
+        return true;
     }
 
+    /**
+     * Schreibt den Wert einer Einstellung nach Kodi und aktualisiert die zugehörige Statusvariable.
+     *
+     * @access protected
+     * @param string $Setting Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
+     * @param mixed $Value true aktiviert das Addon, false deaktiviert es.
+     * @return bool true, wenn Kodi den Wert übernommen hat, sonst false.
+     */
     protected function SetSettingValue(string $Setting, $Value): bool
     {
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -362,6 +393,7 @@ class KodiDeviceSettings extends KodiBase
         }
         return $ret;
     }
+
     /**
      * Keine Funktion.
      *
@@ -378,6 +410,7 @@ class KodiDeviceSettings extends KodiBase
     /**
      * GetControllableSettings
      *
+     * @access private
      * @return array
      */
     private function GetControllableSettings(): array
@@ -396,6 +429,7 @@ class KodiDeviceSettings extends KodiBase
     /**
      * FilterSymconVariables
      *
+     * @access private
      * @param  mixed $Setting
      * @return bool
      */
@@ -416,6 +450,13 @@ class KodiDeviceSettings extends KodiBase
         return true;
     }
 
+    /**
+     * Ergänzt einen Eintrag der Einstellungsliste um die Daten der zugehörigen Statusvariable (Callback für array_walk).
+     *
+     * @access private
+     * @param mixed $Setting Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
+     * @param mixed $Key Der Schlüssel des Eintrags.
+     */
     private function AddSymconVariables(&$Setting, $Key): void
     {
         $Creatable = false;
@@ -456,7 +497,7 @@ class KodiDeviceSettings extends KodiBase
                     $Digits = strlen($Fraction);
                 }
                 $Data['VarType'] = VARIABLETYPE_FLOAT;
-                $Data['Profile']['Name'] = self::ProfilePrefix . $this->InstanceID . '.' . $Setting['id'];
+                $Data['Profile']['Name'] = KodiProfiles::Prefix . $this->InstanceID . '.' . $Setting['id'];
                 $Data['Profile']['MinValue'] = (float) ($Setting['minimum'] ?? 0);
                 $Data['Profile']['MaxValue'] = (float) ($Setting['maximum'] ?? 0);
                 $Data['Profile']['StepSize'] = $Step;
@@ -471,7 +512,7 @@ class KodiDeviceSettings extends KodiBase
                         if ($Suffix == ' %') {
                             $Data['Profile']['Name'] = '~Intensity.100';
                         } else {
-                            $Data['Profile']['Name'] = self::ProfilePrefix . $this->InstanceID . '.' . $Setting['id'];
+                            $Data['Profile']['Name'] = KodiProfiles::Prefix . $this->InstanceID . '.' . $Setting['id'];
                             $Data['Profile']['MinValue'] = $Setting['minimum'];
                             $Data['Profile']['MaxValue'] = $Setting['maximum'];
                             $Data['Profile']['StepSize'] = $Setting['step'];
@@ -480,7 +521,7 @@ class KodiDeviceSettings extends KodiBase
                         $Creatable = true;
                         break;
                     case 'spinner':
-                        $Data['Profile']['Name'] = self::ProfilePrefix . $this->InstanceID . '.' . $Setting['id'];
+                        $Data['Profile']['Name'] = KodiProfiles::Prefix . $this->InstanceID . '.' . $Setting['id'];
                         $Data['VarType'] = VARIABLETYPE_INTEGER;
                         if (array_key_exists('options', $Setting)) {
                             $MaxSize = 128;
@@ -512,7 +553,7 @@ class KodiDeviceSettings extends KodiBase
                         break;
                     case 'edit':
                         $Data['VarType'] = VARIABLETYPE_INTEGER;
-                        $Data['Profile']['Name'] = self::ProfilePrefix . $this->InstanceID . '.' . $Setting['id'];
+                        $Data['Profile']['Name'] = KodiProfiles::Prefix . $this->InstanceID . '.' . $Setting['id'];
                         $Data['Profile']['MinValue'] = $Setting['minimum'];
                         $Data['Profile']['MaxValue'] = $Setting['maximum'];
                         $Data['Profile']['StepSize'] = $Setting['step'];
@@ -522,7 +563,7 @@ class KodiDeviceSettings extends KodiBase
                         $Data['VarType'] = VARIABLETYPE_INTEGER;
                         if (array_key_exists('options', $Setting)) {
                             $Data['VarType'] = VARIABLETYPE_INTEGER;
-                            $Data['Profile']['Name'] = self::ProfilePrefix . $this->InstanceID . '.' . $Setting['id'];
+                            $Data['Profile']['Name'] = KodiProfiles::Prefix . $this->InstanceID . '.' . $Setting['id'];
                             $MaxSize = 128;
                             foreach ($Setting['options'] as $Option) {
                                 $MaxSize--;
@@ -547,7 +588,7 @@ class KodiDeviceSettings extends KodiBase
                     case 'list':
                         $Data['VarType'] = VARIABLETYPE_STRING;
                         if (array_key_exists('options', $Setting)) {
-                            $Data['Profile']['Name'] = self::ProfilePrefix . $this->InstanceID . '.' . $Setting['id'];
+                            $Data['Profile']['Name'] = KodiProfiles::Prefix . $this->InstanceID . '.' . $Setting['id'];
                             $MaxSize = 128;
                             foreach ($Setting['options'] as $Option) {
                                 $MaxSize--;
@@ -603,6 +644,7 @@ class KodiDeviceSettings extends KodiBase
         }
         $Setting = $NewSetting;
     }
+
     /**
      * Löscht die Statusvariable einer Einstellung. Das zugehörige Profil entfernt MessageSink (VM_DELETE).
      * Wird über die Spalte Delete der Liste im Konfigurationsformular ausgelöst, die Rückfrage stellt das Formular.
@@ -620,6 +662,12 @@ class KodiDeviceSettings extends KodiBase
         $this->ReloadForm();
     }
 
+    /**
+     * Legt zu einer Kodi-Einstellung eine Statusvariable (und ggf. das Profil) an.
+     *
+     * @access private
+     * @param array $VariableData Die Daten der Variable (Ident, Name, Typ, Profil).
+     */
     private function CreateSettingsVariable(array $VariableData)
     {
         if (($VariableData['Profile']['Name'] !== '') && ($VariableData['Profile']['Name'][0] !== '~')) {
@@ -666,10 +714,10 @@ class KodiDeviceSettings extends KodiBase
             true
         );
         if (($VariableData['Profile']['Name'] !== '') && ($VariableData['Profile']['Name'][0] !== '~')) {
-            $VarIdToProfile = $this->ReadAttributeArray(self::AttributeProfileList);
+            $VarIdToProfile = $this->ReadAttributeArray(KodiAttributes::VarIdToProfileName);
             $VarId = $this->GetIDForIdent($VariableData['Ident']);
             $VarIdToProfile[$VarId] = $VariableData['Profile']['Name'];
-            $this->WriteAttributeArray(self::AttributeProfileList, $VarIdToProfile);
+            $this->WriteAttributeArray(KodiAttributes::VarIdToProfileName, $VarIdToProfile);
             $this->RegisterMessage($VarId, VM_DELETE);
         }
         $this->EnableAction($VariableData['Ident']);

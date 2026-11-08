@@ -23,12 +23,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  */
 class KodiDeviceAddons extends KodiBase
 {
-    public const PropertyShowAddonlist = 'showAddonlist';
-    public const PropertyThumbSize = 'ThumbSize';
-    public const ActionVisibleFormElementsAddon = 'showAddonlist';
-    public const Hook = 'KodiAddonlist';
-    /** Alte Eigenschaft mit der ID des Konfigurations-Skripts (bis 3.02), nur noch in Migrate vorhanden. */
-    public const LegacyPropertyConfigScript = 'Addonlistconfig';
     public const FormPanelDesign = 'HTMLDesign';
 
     /** Spalten der Addon-Tabelle: Schlüssel, Überschrift, Breite (em), sichtbar. */
@@ -89,8 +83,8 @@ class KodiDeviceAddons extends KodiBase
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterPropertyBoolean(self::PropertyShowAddonlist, true);
-        $this->RegisterPropertyInteger(self::PropertyThumbSize, 100);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowAddonlist, true);
+        $this->RegisterPropertyInteger(KodiProperties::ThumbSize, 100);
         $this->RegisterTableProperties('', $this->GetDefaultAddonTable());
     }
 
@@ -99,11 +93,13 @@ class KodiDeviceAddons extends KodiBase
      * Überträgt das Design aus dem alten Konfigurations-Skript in die Eigenschaften.
      *
      * @access public
+     * @param string $JSONData Die Konfiguration der Instanz als JSON-String.
+     * @return string Die übernommene Konfiguration als JSON-String.
      */
     public function Migrate(string $JSONData): string
     {
         $Data = json_decode($JSONData);
-        if ($this->MigrateTableScript($Data->configuration, self::LegacyPropertyConfigScript, '', $this->GetDefaultAddonTable())) {
+        if ($this->MigrateTableScript($Data->configuration, KodiProperties::AddonlistConfigScript, '', $this->GetDefaultAddonTable())) {
             return json_encode($Data);
         }
         return '';
@@ -116,12 +112,12 @@ class KodiDeviceAddons extends KodiBase
      */
     public function ApplyChanges(): void
     {
-        if ($this->ReadPropertyBoolean(self::PropertyShowAddonlist)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowAddonlist)) {
             $this->RegisterVariableString(KodiVariables::AddonList, $this->Translate('Addons'), '~HTMLBox', 1);
-            $this->RegisterHook(self::Hook . $this->InstanceID);
+            $this->RegisterHook(KodiHooks::Addonlist . $this->InstanceID);
         } else {
             $this->UnregisterVariable(KodiVariables::AddonList);
-            $this->UnregisterHook(self::Hook . $this->InstanceID);
+            $this->UnregisterHook(KodiHooks::Addonlist . $this->InstanceID);
         }
         parent::ApplyChanges();
     }
@@ -130,11 +126,12 @@ class KodiDeviceAddons extends KodiBase
      * Interne Funktion des SDK.
      *
      * @access public
+     * @return string Das Konfigurationsformular als JSON-String.
      */
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
-        $Show = $this->ReadPropertyBoolean(self::PropertyShowAddonlist);
+        $Show = $this->ReadPropertyBoolean(KodiProperties::ShowAddonlist);
         $this->FillTableFormPanel($Form['elements'], self::FormPanelDesign, '', $Show, true);
         $Form['elements'][2]['visible'] = $Show;
         return json_encode($Form);
@@ -157,7 +154,7 @@ class KodiDeviceAddons extends KodiBase
      * IPS-Instanz-Funktion 'KODIADDONS_ExecuteAddon'. Startet ein Addon
      *
      * @access public
-     * @param string $AddonId Das zu startenden Addon.
+     * @param string $AddonId Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
      * @return bool true bei Erfolg oder false bei Fehler.
      */
     public function ExecuteAddon(string $AddonId): bool
@@ -175,7 +172,7 @@ class KodiDeviceAddons extends KodiBase
      * IPS-Instanz-Funktion 'KODIADDONS_ExecuteAddonWait'. Startet ein Addon und wartet auf die Ausführung.
      *
      * @access public
-     * @param string $AddonId Das zu startenden Addon.
+     * @param string $AddonId Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
      * @return bool true bei Erfolg oder false bei Fehler.
      */
     public function ExecuteAddonWait(string $AddonId): bool
@@ -193,7 +190,7 @@ class KodiDeviceAddons extends KodiBase
      * IPS-Instanz-Funktion 'KODIADDONS_ExecuteAddonEx'. Startet ein Addon mit Parametern.
      *
      * @access public
-     * @param string $AddonId Das zu startenden Addon.
+     * @param string $AddonId Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
      * @param string $Params Die zu übergebenden Parameter an das AddOn als JSON-String.
      * @return bool true bei Erfolg oder false bei Fehler.
      */
@@ -213,7 +210,7 @@ class KodiDeviceAddons extends KodiBase
      * IPS-Instanz-Funktion 'KODIADDONS_ExecuteAddonExWait'. Startet ein Addon mit Parametern und wartet auf die Ausführung.
      *
      * @access public
-     * @param string $AddonId Das zu startenden Addon.
+     * @param string $AddonId Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
      * @param string $Params Die zu übergebenden Parameter an das AddOn als JSON-String.
      * @return bool true bei Erfolg oder false bei Fehler.
      */
@@ -233,8 +230,8 @@ class KodiDeviceAddons extends KodiBase
      * IPS-Instanz-Funktion 'KODIADDONS_GetAddonDetails'. Liefert alle Details zu einem Addon.
      *
      * @access public
-     * @param string $AddonId Addon welches gelesen werden soll.
-     * @return array|bool Array mit den Eigenschaften des Addon oder false bei Fehler.
+     * @param string $AddonId Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
+     * @return false|array Array mit den Eigenschaften des Addon oder false bei Fehler.
      */
     public function GetAddonDetails(string $AddonId): false|array
     {
@@ -251,7 +248,7 @@ class KodiDeviceAddons extends KodiBase
      * IPS-Instanz-Funktion 'KODIADDONS_GetAddons'. Liefert Informationen zu allen Addons.
      *
      * @access public
-     * @return array|bool Array mit den Eigenschaften der Addons oder false bei Fehler.
+     * @return false|array Array mit den Eigenschaften der Addons oder false bei Fehler.
      */
     public function GetAddons(): false|array
     {
@@ -272,7 +269,7 @@ class KodiDeviceAddons extends KodiBase
      * IPS-Instanz-Funktion 'KODIADDONS_SetAddonEnabled'. Aktiviert oder deaktiviert ein Addon und erneuert danach die Addon-Liste.
      *
      * @access public
-     * @param string $AddonId Addon welches aktiviert/deaktiviert werden soll.
+     * @param string $AddonId Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
      * @param bool $Value True zum aktivieren, false zum deaktivieren des Addon.
      * @return bool true bei Erfolg oder false bei Fehler.
      */
@@ -292,7 +289,11 @@ class KodiDeviceAddons extends KodiBase
     /**
      * IPS-Instanz-Funktion 'KODIADDONS_EnableAddon'.
      *
+     * @access public
+     * @param string $AddonId Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
+     * @param bool $Value true aktiviert das Addon, false deaktiviert es.
      * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIADDONS_SetAddonEnabled.
+     * @return bool true bei Erfolg, sonst false.
      */
     public function EnableAddon(string $AddonId, bool $Value): bool
     {
@@ -310,7 +311,7 @@ class KodiDeviceAddons extends KodiBase
     protected function ActionHandler(string $Ident, mixed $Value): void
     {
         switch ($Ident) {
-            case self::ActionVisibleFormElementsAddon:
+            case KodiProperties::ShowAddonlist:
                 $this->UpdateFormField(self::FormPanelDesign, 'visible', (bool) $Value);
                 $this->UpdateFormField('ThumbRow', 'visible', (bool) $Value);
                 return;
@@ -326,6 +327,7 @@ class KodiDeviceAddons extends KodiBase
      * Erzeugt die Addon-Liste neu, sobald Kodi verbunden ist.
      *
      * @access protected
+     * @param int $State Der neue Status der Parent-Instanz.
      */
     protected function IOChangeState(int $State): void
     {
@@ -349,8 +351,9 @@ class KodiDeviceAddons extends KodiBase
     /**
      * Filter die Liste der Addons.
      *
+     * @access protected
      * @param array $Addon Array aller Addons
-     * @return boolean True für behalten, False für verwerfen.
+     * @return bool True für behalten, False für verwerfen.
      */
     protected function FilterAddons(array $Addon): bool
     {
@@ -409,7 +412,7 @@ class KodiDeviceAddons extends KodiBase
      */
     private function RefreshAddonlist(): bool
     {
-        if (!$this->ReadPropertyBoolean(self::PropertyShowAddonlist)) {
+        if (!$this->ReadPropertyBoolean(KodiProperties::ShowAddonlist)) {
             return true;
         }
         $Config = $this->GetTableConfig('', true);
@@ -438,7 +441,7 @@ class KodiDeviceAddons extends KodiBase
                 }
                 if (isset($Config['Columns']['Thumbnail'])) {
                     if (($Line['Thumbnail'] ?? '') != '') {
-                        $CoverRAW = $this->GetThumbnail($Line['Thumbnail'], $this->ReadPropertyInteger(self::PropertyThumbSize), 0);
+                        $CoverRAW = $this->GetThumbnail($Line['Thumbnail'], $this->ReadPropertyInteger(KodiProperties::ThumbSize), 0);
                         if ($CoverRAW === false) {
                             $Line['Thumbnail'] = '';
                         } else {
@@ -447,7 +450,7 @@ class KodiDeviceAddons extends KodiBase
                     }
                 }
                 if (isset($Config['Columns']['Fanart']) && (($Line['Fanart'] ?? '') != '')) {
-                    $CoverRAW = $this->GetThumbnail($Line['Fanart'], $this->ReadPropertyInteger(self::PropertyThumbSize), 0);
+                    $CoverRAW = $this->GetThumbnail($Line['Fanart'], $this->ReadPropertyInteger(KodiProperties::ThumbSize), 0);
                     if ($CoverRAW === false) {
                         $Line['Fanart'] = '';
                     } else {
@@ -485,14 +488,16 @@ class KodiDeviceAddons extends KodiBase
     /**
      *  Erzeugt JS für einen Webhook-Request
      *
+     * @access private
      * @param string $Addonid ID des Addon.
      * @param string $Action Die Aktion welche der Webhook auslösen soll.
+     * @param string $NewSecret Das neue Webhook-Geheimnis; leer lässt es unverändert.
      * @return string JS-Code
      */
     private function GetWebHookLink(string $Addonid, string $Action, string $NewSecret): string
     {
-        //return 'onclick="window.xhrGet' . $this->InstanceID . '({ url: \'hook/KodiAddonlist' . $this->InstanceID . '?Addonid=' . $Addonid . '&Action=' . $Action . '\' })"';
+        //return 'onclick="window.xhrGet' . $this->InstanceID . '({ url: \'hook/' . KodiHooks::Addonlist . $this->InstanceID . '?Addonid=' . $Addonid . '&Action=' . $Action . '\' })"';
         $LineSecret = rawurlencode(base64_encode(sha1($NewSecret . '0' . $Addonid, true)));
-        return 'onclick="xhrGet' . $this->InstanceID . '({ url: \'hook/KodiAddonlist' . $this->InstanceID . '?Addonid=' . $Addonid . '&Action=' . $Action . '&Secret=' . $LineSecret . '\' })"';
+        return 'onclick="xhrGet' . $this->InstanceID . '({ url: \'hook/' . KodiHooks::Addonlist . $this->InstanceID . '?Addonid=' . $Addonid . '&Action=' . $Action . '&Secret=' . $LineSecret . '\' })"';
     }
 }

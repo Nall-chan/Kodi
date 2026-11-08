@@ -21,6 +21,11 @@ Ermöglicht das Auslesen, Scannen, Bereinigen und Exportieren der Audio-Datenban
   - [Kachel Visualisierung](#kachel-visualisierung)
   - [WebFront Visualisierung](#webfront-visualisierung)
 - [7. PHP-Befehlsreferenz](#7-php-befehlsreferenz)
+  - [Bibliothek pflegen](#bibliothek-pflegen)
+  - [Alben](#alben)
+  - [Künstler](#künstler)
+  - [Songs](#songs)
+  - [Genres, Rollen, Quellen und Eigenschaften](#genres-rollen-quellen-und-eigenschaften)
 - [8. Aktionen](#8-aktionen)
 - [9. Anhang](#9-anhang)
   - [1. Changelog](#1-changelog)
@@ -95,12 +100,20 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 Für alle Befehle gilt:  
 Tritt ein Fehler auf, wird eine Warnung erzeugt.
 
+### Bibliothek pflegen
+
 ```php
 bool KODIAUDIOLIB_Scan(integer $InstanzID);
 ```
 
 Startet das Scannen der Audio-Datenbank.  
 Liefert `true` bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+KODIAUDIOLIB_Scan(12345); // true
+```
 
 ---
 
@@ -111,6 +124,8 @@ bool KODIAUDIOLIB_Clean(integer $InstanzID);
 Startet das Bereinigen der Audio-Datenbank.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
+
 ---
 
 ```php
@@ -120,14 +135,60 @@ bool KODIAUDIOLIB_Export(integer $InstanzID, string $Path, bool $Overwrite, bool
 Exportiert die Audio-Datenbank.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+- `$Path`: Ziel-Verzeichnis für den Export in eine Datei. Leer = Export in einzelne Dateien bei den Medien.
+- `$Overwrite`: Vorhandene Dateien überschreiben (nur bei leerem $Path).
+- `$includeImages`: Bilder mit exportieren (nur bei leerem $Path).
+
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
+
+### Alben
+
+```php
+array|false KODIAUDIOLIB_GetAlbums(integer $InstanzID);
+```
+
+Liest alle Alben aus der Datenbank aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+Hinweis: Bei 1806 Alben liefert die Funktion rund 760 KB. Bei deutlich größeren Bibliotheken wird das Limit von 1 MB für die Rückgabe von Instanz-Funktionen überschritten, dann `GetAlbumsEx` mit Start und Anzahl verwenden.
+
+Beispiel:
+
+```php
+$Alben = KODIAUDIOLIB_GetAlbums(12345); // 1806 Einträge
+// $Alben[0]: ['albumid' => 251, 'label' => 'Kibou ni Tsuite', 'displayartist' => 'NO NAME', 'year' => 2012, ...]
+```
+
 ---
 
 ```php
-array|bool KODIAUDIOLIB_GetAlbumDetails(integer $InstanzID, integer $AlbumID);
+false|array KODIAUDIOLIB_GetAlbumsEx(integer $InstanzID, integer $Start, integer $Count);
+```
+
+Liest eine Seite der Alben (für große Bibliotheken).  
+
+- `$Start`: Erster Eintrag (ab 0).
+- `$Count`: Anzahl der Einträge.
+
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Alben = KODIAUDIOLIB_GetAlbumsEx(12345, 0, 2);
+// ['items' => [['albumid' => 251, 'label' => 'Kibou ni Tsuite', 'year' => 2012, ...], [...]], ...]
+```
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetAlbumDetails(integer $InstanzID, integer $AlbumID);
 ```
 
 Liest die Eigenschaften eines Albums aus.  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
+
+- `$AlbumID`: AlbumID des zu lesenden Alben.
 
 | Index                    |   Typ    | Beschreibung              |
 | :----------------------- | :------: | :------------------------ |
@@ -155,16 +216,7 @@ Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 ---
 
 ```php
-array|bool KODIAUDIOLIB_GetAlbums(integer $InstanzID);
-```
-
-Liest alle Alben aus der Datenbank aus.  
-Liefert ein Array bei Erfolg, sonst `false`.
-
----
-
-```php
-array|bool KODIAUDIOLIB_GetRecentlyAddedAlbums(integer $InstanzID);
+array|false KODIAUDIOLIB_GetRecentlyAddedAlbums(integer $InstanzID);
 ```
 
 Liest die zuletzt hinzugefügten Alben aus.  
@@ -173,20 +225,58 @@ Liefert ein Array bei Erfolg, sonst `false`.
 ---
 
 ```php
-array|bool KODIAUDIOLIB_GetRecentlyPlayedAlbums(integer $InstanzID);
+array|false KODIAUDIOLIB_GetRecentlyPlayedAlbums(integer $InstanzID);
 ```
 
 Liest die zuletzt abgespielten Alben aus.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
+### Künstler
+
+```php
+array|false KODIAUDIOLIB_GetArtists(integer $InstanzID);
+```
+
+Liest alle Künstler aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+$Interpreten = KODIAUDIOLIB_GetArtists(12345); // 1450 Einträge
+// $Interpreten[0]: ['artist' => '[Missing Tag]', 'artistid' => 1, ...]
+```
+
 ---
 
 ```php
-array|bool KODIAUDIOLIB_GetArtistDetails(integer $InstanzID, integer $ArtistID);
+false|array KODIAUDIOLIB_GetArtistsEx(integer $InstanzID, integer $Start, integer $Count);
+```
+
+Liest eine Seite der Interpreten (für große Bibliotheken).  
+
+- `$Start`: Erster Eintrag (ab 0).
+- `$Count`: Anzahl der Einträge.
+
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Interpreten = KODIAUDIOLIB_GetArtistsEx(12345, 0, 2);
+// ['items' => [['artist' => '[Missing Tag]', 'artistid' => 1, ...], [...]], ...]
+```
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetArtistDetails(integer $InstanzID, integer $ArtistID);
 ```
 
 Liest die Eigenschaften eines Künstlers aus.  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
+
+- `$ArtistID`: ArtistID des zu lesenden Künstlers.
 
 | Index               |   Typ    | Beschreibung         |
 | :------------------ | :------: | :------------------- |
@@ -206,121 +296,23 @@ Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 | fanart              |  string  | Pfad zum Fanart      |
 | thumbnail           |  string  | Pfad zum Cover       |
 
----
+Beispiel:
 
 ```php
-array|bool KODIAUDIOLIB_GetArtists(integer $InstanzID);
+$Interpret = KODIAUDIOLIB_GetArtistDetails(12345, 196);
+// ['artist' => 'AKB48', 'artistid' => 196, 'label' => 'AKB48', ...] (16 Felder)
 ```
 
-Liest alle Künstler aus.  
-Liefert ein Array bei Erfolg, sonst `false`.
-
----
+### Songs
 
 ```php
-array|bool KODIAUDIOLIB_GetGenres(integer $InstanzID);
-```
-
-Liest alle Genres aus.  
-Liefert ein Array bei Erfolg, sonst `false`.
-
-| Index     |  Typ   | Beschreibung    |
-| :-------- | :----: | :-------------- |
-| genreid   |  int   | ID des Genres   |
-| fanart    | string | Pfad zum Fanart |
-| thumbnail | string | Pfad zum Cover  |
-
----
-
-```php
-array|bool KODIAUDIOLIB_GetSongDetails(integer $InstanzID, integer $SongID);
-```
-
-Liest die Eigenschaften eines Songs aus.  
-Liefert ein assoziatives Array bei Erfolg, sonst `false`.
-
----
-
-```php
-array|bool KODIAUDIOLIB_GetSongs(integer $InstanzID);
+array|false KODIAUDIOLIB_GetSongs(integer $InstanzID);
 ```
 
 Liest alle Songs aus.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
----
-
-```php
-array|bool KODIAUDIOLIB_GetRecentlyAddedSongs(integer $InstanzID);
-```
-
-Liest die zuletzt hinzugefügten Songs aus.  
-Liefert ein Array bei Erfolg, sonst `false`.
-
----
-
-```php
-array|bool KODIAUDIOLIB_GetRecentlyPlayedSongs(integer $InstanzID);
-```
-
-Liest die zuletzt abgespielten Songs aus.  
-Liefert ein Array bei Erfolg, sonst `false`.
-
----
-
-```php
-false|array KODIAUDIOLIB_GetAlbumsEx(integer $InstanzID, integer $Start, integer $Count);
-```
-
-Liest eine Seite der Alben (für große Bibliotheken).  
-
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
-
-Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.  
-
----
-
-```php
-false|array KODIAUDIOLIB_GetArtistsEx(integer $InstanzID, integer $Start, integer $Count);
-```
-
-Liest eine Seite der Interpreten (für große Bibliotheken).  
-
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
-
-Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.  
-
----
-
-```php
-false|array KODIAUDIOLIB_GetLibraryProperties(integer $InstanzID);
-```
-
-Liest den Zustand der Musikdatenbank aus (letzte Aktualisierung, letzte Bereinigung, zuletzt hinzugefügt usw.).  
-
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
-
----
-
-```php
-false|array KODIAUDIOLIB_GetRoles(integer $InstanzID);
-```
-
-Liest alle Rollen von Mitwirkenden aus (z.B. Komponist, Dirigent).  
-
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
-
----
-
-```php
-false|array KODIAUDIOLIB_GetSources(integer $InstanzID);
-```
-
-Liest alle Musikquellen aus.  
-
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
+Hinweis: Bei der Testbibliothek (über 1800 Alben) bricht die Funktion mit einem Speicherfehler ab (Limit von 128 MB). Dort `GetSongsEx` mit Start und Anzahl verwenden.
 
 ---
 
@@ -333,7 +325,132 @@ Liest eine Seite der Lieder (für große Bibliotheken).
 - `$Start`: Erster Eintrag (ab 0).
 - `$Count`: Anzahl der Einträge.
 
-Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.  
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Titel = KODIAUDIOLIB_GetSongsEx(12345, 0, 2);
+// ['items' => [['label' => 'Kagami no Naka no Actress', 'artist' => ['中原めいこ', 'Various'], 'duration' => 216, ...], [...]], ...]
+```
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetSongDetails(integer $InstanzID, integer $SongID);
+```
+
+Liest die Eigenschaften eines Songs aus.  
+Liefert ein assoziatives Array bei Erfolg, sonst `false`.
+
+- `$SongID`: SongID des zu lesenden Songs.
+
+Beispiel:
+
+```php
+$Titel = KODIAUDIOLIB_GetSongDetails(12345, 224761);
+// ['label' => 'Kibou ni Tsuite (off vocal ver.)', 'artist' => ['NO NAME'], 'album' => 'Kibou ni Tsuite', 'duration' => 245, ...] (28 Felder)
+```
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetRecentlyAddedSongs(integer $InstanzID);
+```
+
+Liest die zuletzt hinzugefügten Songs aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+$Titel = KODIAUDIOLIB_GetRecentlyAddedSongs(12345); // 403 Einträge
+// $Titel[0]: ['artist' => ['Jim Butcher'], 'album' => 'Die dunklen Fälle des Harry Dresden 17: Titanenkampf', ...]
+```
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetRecentlyPlayedSongs(integer $InstanzID);
+```
+
+Liest die zuletzt abgespielten Songs aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+Hinweis: Bei dieser Bibliothek überschritt die Rückgabe das Limit von 1 MB für Instanz-Funktionen ("Output-Buffer exceeds Limit"), die Funktion lieferte `false`.
+
+### Genres, Rollen, Quellen und Eigenschaften
+
+```php
+array|false KODIAUDIOLIB_GetGenres(integer $InstanzID);
+```
+
+Liest alle Genres aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+| Index     |  Typ   | Beschreibung    |
+| :-------- | :----: | :-------------- |
+| genreid   |  int   | ID des Genres   |
+| fanart    | string | Pfad zum Fanart |
+| thumbnail | string | Pfad zum Cover  |
+
+Beispiel:
+
+```php
+$Genres = KODIAUDIOLIB_GetGenres(12345); // 84 Einträge
+// $Genres[0]: ['genreid' => 2, 'label' => 'Blues', 'title' => 'Blues', 'thumbnail' => '']
+```
+
+---
+
+```php
+false|array KODIAUDIOLIB_GetRoles(integer $InstanzID);
+```
+
+Liest alle Rollen von Mitwirkenden aus (z.B. Komponist, Dirigent).  
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Rollen = KODIAUDIOLIB_GetRoles(12345); // 72 Einträge
+// $Rollen[0]: ['roleid' => 1, 'label' => 'Artist', 'title' => 'Artist']
+```
+
+---
+
+```php
+false|array KODIAUDIOLIB_GetSources(integer $InstanzID);
+```
+
+Liest alle Musikquellen aus.  
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Quellen = KODIAUDIOLIB_GetSources(12345);
+// [['sourceid' => 53, 'label' => 'Musik', 'file' => 'smb://server/freigabe/', 'paths' => ['smb://server/freigabe/']]]
+```
+
+---
+
+```php
+false|array KODIAUDIOLIB_GetLibraryProperties(integer $InstanzID);
+```
+
+Liest den Zustand der Musikdatenbank aus (letzte Aktualisierung, letzte Bereinigung, zuletzt hinzugefügt usw.).  
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Properties = KODIAUDIOLIB_GetLibraryProperties(12345);
+// ['librarylastupdated' => '2026-11-06 20:54:09', 'songsmodified' => '2026-11-08 13:50:21', 'missingartistid' => 1, ...] (11 Felder)
+```
 
 ## 8. Aktionen
 

@@ -6,6 +6,7 @@ eval('declare(strict_types=1);namespace KodiSplitter {?>' . file_get_contents(__
 eval('declare(strict_types=1);namespace KodiSplitter {?>' . file_get_contents(__DIR__ . '/../libs/helper/ParentIOHelper.php') . '}');
 eval('declare(strict_types=1);namespace KodiSplitter {?>' . file_get_contents(__DIR__ . '/../libs/helper/SemaphoreHelper.php') . '}');
 require_once __DIR__ . '/../libs/DebugHelper.php';  // diverse Klassen
+require_once __DIR__ . '/../libs/KodiConstants.php';  // Konstanten
 require_once __DIR__ . '/../libs/KodiRPCClass.php';  // diverse Klassen
 
 /**
@@ -41,46 +42,28 @@ class KodiSplitter extends IPSModuleStrict
             \KodiSplitter\InstanceStatus::RequestAction as IORequestAction;
         }
 
-    public const PropertyOpen = 'Open';
-    public const PropertyPort = 'Port';
-    public const PropertyWebport = 'Webport';
-    public const PropertyBasisAuth = 'BasisAuth';
-    public const PropertyUsername = 'Username';
-    public const PropertyPassword = 'Password';
-    public const PropertyWatchdog = 'Watchdog';
-    public const PropertyConditionType = 'ConditionType';
-    public const PropertyInterval = 'Interval';
-    public const PropertyWatchdogCondition = 'WatchdogCondition';
-
-    public const TimerKeepAlive = 'KeepAlive';
-    public const TimerWatchdog = 'Watchdog';
-
-    public const ActionVisibleFormElementsWatchdog = 'Watchdog';
-    public const ActionVisibleFormElementsBasisAuth = 'BasisAuth';
-    public const ActionVisibleFormElementsConditionType = 'ConditionType';
-
     protected static $Namespace = 'JSONRPC';
 
     /**
      * Create
      *
-     * @return void
+     * @access public
      */
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterPropertyBoolean(self::PropertyOpen, false);
-        $this->RegisterPropertyInteger(self::PropertyPort, 9090);
-        $this->RegisterPropertyInteger(self::PropertyWebport, 80);
-        $this->RegisterPropertyBoolean(self::PropertyBasisAuth, false);
-        $this->RegisterPropertyString(self::PropertyUsername, '');
-        $this->RegisterPropertyString(self::PropertyPassword, '');
-        $this->RegisterPropertyBoolean(self::PropertyWatchdog, false);
-        $this->RegisterPropertyInteger(self::PropertyConditionType, 0);
-        $this->RegisterPropertyInteger(self::PropertyInterval, 5);
-        $this->RegisterPropertyString(self::PropertyWatchdogCondition, '');
-        $this->RegisterTimer(self::TimerKeepAlive, 0, 'KODIRPC_KeepAlive($_IPS[\'TARGET\']);');
-        $this->RegisterTimer(self::TimerWatchdog, 0, 'KODIRPC_Watchdog($_IPS[\'TARGET\']);');
+        $this->RegisterPropertyBoolean(KodiProperties::Open, false);
+        $this->RegisterPropertyInteger(KodiProperties::Port, 9090);
+        $this->RegisterPropertyInteger(KodiProperties::Webport, 80);
+        $this->RegisterPropertyBoolean(KodiProperties::BasisAuth, false);
+        $this->RegisterPropertyString(KodiProperties::Username, '');
+        $this->RegisterPropertyString(KodiProperties::Password, '');
+        $this->RegisterPropertyBoolean(KodiProperties::Watchdog, false);
+        $this->RegisterPropertyInteger(KodiProperties::ConditionType, 0);
+        $this->RegisterPropertyInteger(KodiProperties::Interval, 5);
+        $this->RegisterPropertyString(KodiProperties::WatchdogCondition, '');
+        $this->RegisterTimer(KodiTimers::KeepAlive, 0, 'KODIRPC_KeepAlive($_IPS[\'TARGET\']);');
+        $this->RegisterTimer(KodiTimers::Watchdog, 0, 'KODIRPC_Watchdog($_IPS[\'TARGET\']);');
         $this->ParentID = 0;
         $this->ReplyJSONData = [];
         $this->BufferIN = '';
@@ -91,6 +74,7 @@ class KodiSplitter extends IPSModuleStrict
     /**
      * GetCompatibleParents
      *
+     * @access public
      * @return string
      */
     public function GetCompatibleParents(): string
@@ -101,7 +85,7 @@ class KodiSplitter extends IPSModuleStrict
     /**
      * ApplyChanges
      *
-     * @return void
+     * @access public
      */
     public function ApplyChanges(): void
     {
@@ -114,7 +98,7 @@ class KodiSplitter extends IPSModuleStrict
         $this->ReplyJSONData = [];
         $this->BufferIN = '';
         $this->UnregisterVariable('BufferIN');
-        $this->UnregisterVariable('ReplyJSONData');
+        $this->UnregisterVariable(KodiLocks::ReplyJSONData);
         $this->SetWatchdogTimer(false);
         parent::ApplyChanges();
 
@@ -126,10 +110,10 @@ class KodiSplitter extends IPSModuleStrict
         $ParentID = $this->RegisterParent();
 
         // Nie öffnen
-        if (!$this->ReadPropertyBoolean(self::PropertyOpen)) {
+        if (!$this->ReadPropertyBoolean(KodiProperties::Open)) {
             $this->StatusIsChanging = false;
             if ($ParentID > 0) {
-                IPS_SetProperty($ParentID, self::PropertyOpen, false);
+                IPS_SetProperty($ParentID, KodiProperties::Open, false);
                 @IPS_ApplyChanges($ParentID);
             } else {
                 $this->IOChangeState(IS_INACTIVE);
@@ -157,18 +141,18 @@ class KodiSplitter extends IPSModuleStrict
             }
         }
         if (!$Open) {
-            IPS_SetProperty($ParentID, self::PropertyOpen, false);
+            IPS_SetProperty($ParentID, KodiProperties::Open, false);
             @IPS_ApplyChanges($ParentID);
             $this->SetWatchdogTimer(true);
             return;
         }
 
-        if (IPS_GetProperty($ParentID, self::PropertyPort) != $this->ReadPropertyInteger(self::PropertyPort)) {
-            IPS_SetProperty($ParentID, self::PropertyPort, $this->ReadPropertyInteger(self::PropertyPort));
+        if (IPS_GetProperty($ParentID, KodiProperties::Port) != $this->ReadPropertyInteger(KodiProperties::Port)) {
+            IPS_SetProperty($ParentID, KodiProperties::Port, $this->ReadPropertyInteger(KodiProperties::Port));
         }
 
-        if (IPS_GetProperty($ParentID, self::PropertyOpen) != true) {
-            IPS_SetProperty($ParentID, self::PropertyOpen, true);
+        if (IPS_GetProperty($ParentID, KodiProperties::Open) != true) {
+            IPS_SetProperty($ParentID, KodiProperties::Open, true);
         }
 
         @IPS_ApplyChanges($ParentID);
@@ -179,6 +163,10 @@ class KodiSplitter extends IPSModuleStrict
      * Interne Funktion des SDK.
      *
      * @access public
+     * @param int $TimeStamp Zeitstempel der Nachricht.
+     * @param int $SenderID Die ID des sendenden Objekts.
+     * @param int $Message Die Nachrichten-ID.
+     * @param array $Data Die Daten der Nachricht.
      */
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
     {
@@ -201,7 +189,7 @@ class KodiSplitter extends IPSModuleStrict
                             $this->LogMessage('Connected to Kodi', KL_NOTIFY);
                             $this->ReadJSONRPCVersion();
                             $this->SetWatchdogTimer(false);
-                            $this->SetTimerInterval(self::TimerKeepAlive, 180 * 1000);
+                            $this->SetTimerInterval(KodiTimers::KeepAlive, 180 * 1000);
                             $this->SendPowerEvent(true);
                             break;
                         case IS_EBASE + 3: //ERROR RCP-Server
@@ -209,7 +197,7 @@ class KodiSplitter extends IPSModuleStrict
                         case IS_INACTIVE:
                             $this->SendDebug('IM_CHANGESTATUS', 'not active', 0);
                             $this->SetWatchdogTimer(true);
-                            $this->SetTimerInterval(self::TimerKeepAlive, 0);
+                            $this->SetTimerInterval(KodiTimers::KeepAlive, 0);
                             $this->SendPowerEvent(false);
                             break;
                     }
@@ -220,39 +208,52 @@ class KodiSplitter extends IPSModuleStrict
         }
     }
 
+    /**
+     * Liefert das Konfigurationsformular und setzt Sichtbarkeit und Zustand der Felder abhängig von den Eigenschaften.
+     *
+     * @access public
+     * @return string Das Konfigurationsformular als JSON-String.
+     */
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
         $Form['elements'][2]['items'][1]['objectID'] = $this->ParentID;
-        $Form['elements'][4]['expanded'] = $this->ReadPropertyBoolean(self::PropertyBasisAuth);
-        $Form['elements'][5]['expanded'] = $this->ReadPropertyBoolean(self::PropertyWatchdog);
-        $Form['elements'][5]['items'][0]['items'][1]['visible'] = $this->ReadPropertyBoolean(self::PropertyWatchdog);
-        $Form['elements'][5]['items'][1]['items'][0]['visible'] = $this->ReadPropertyBoolean(self::PropertyWatchdog);
-        if ($this->ReadPropertyBoolean(self::PropertyWatchdog)) {
-            $Form['elements'][5]['items'][1]['items'][1]['visible'] = ($this->ReadPropertyInteger(self::PropertyConditionType) == 1);
+        $Form['elements'][4]['expanded'] = $this->ReadPropertyBoolean(KodiProperties::BasisAuth);
+        $Form['elements'][5]['expanded'] = $this->ReadPropertyBoolean(KodiProperties::Watchdog);
+        $Form['elements'][5]['items'][0]['items'][1]['visible'] = $this->ReadPropertyBoolean(KodiProperties::Watchdog);
+        $Form['elements'][5]['items'][1]['items'][0]['visible'] = $this->ReadPropertyBoolean(KodiProperties::Watchdog);
+        if ($this->ReadPropertyBoolean(KodiProperties::Watchdog)) {
+            $Form['elements'][5]['items'][1]['items'][1]['visible'] = ($this->ReadPropertyInteger(KodiProperties::ConditionType) == 1);
         }
         $this->SendDebug('FORM', json_encode($Form), 0);
         $this->SendDebug('FORM', json_last_error_msg(), 0);
         return json_encode($Form);
     }
 
+    /**
+     * Verarbeitet Aktionen des Konfigurationsformulars (Aktivieren/Deaktivieren der abhängigen Felder). Interne SDK-Funktion.
+     *
+     * @access public
+     * @param string $Ident Der Ident der Statusvariable.
+     * @param mixed $Value true aktiviert das Addon, false deaktiviert es.
+     */
     public function RequestAction(string $Ident, mixed $Value): void
     {
         if ($this->IORequestAction($Ident, $Value)) {
             return;
         }
         switch ($Ident) {
-            case self::ActionVisibleFormElementsBasisAuth:
-                $this->UpdateFormField('Username', 'enabled', (bool) $Value);
-                $this->UpdateFormField('Password', 'enabled', (bool) $Value);
+            case KodiProperties::BasisAuth:
+                $this->UpdateFormField(KodiProperties::Username, 'enabled', (bool) $Value);
+                $this->UpdateFormField(KodiProperties::Password, 'enabled', (bool) $Value);
                 break;
-            case self::ActionVisibleFormElementsWatchdog:
-                $this->UpdateFormField('Watchdog', 'caption', (bool) $Value ? 'Check every' : 'Check never');
-                $this->UpdateFormField('Interval', 'visible', (bool) $Value);
-                $this->UpdateFormField('ConditionType', 'visible', (bool) $Value);
-                $this->UpdateFormField('ConditionPopup', 'visible', $this->ReadPropertyInteger(self::PropertyConditionType) == 1);
+            case KodiProperties::Watchdog:
+                $this->UpdateFormField(KodiProperties::Watchdog, 'caption', (bool) $Value ? 'Check every' : 'Check never');
+                $this->UpdateFormField(KodiProperties::Interval, 'visible', (bool) $Value);
+                $this->UpdateFormField(KodiProperties::ConditionType, 'visible', (bool) $Value);
+                $this->UpdateFormField('ConditionPopup', 'visible', $this->ReadPropertyInteger(KodiProperties::ConditionType) == 1);
                 break;
-            case self::ActionVisibleFormElementsConditionType:
+            case KodiProperties::ConditionType:
                 $this->UpdateFormField('ConditionPopup', 'visible', $Value == 1);
                 break;
         }
@@ -262,14 +263,15 @@ class KodiSplitter extends IPSModuleStrict
      * Interne Funktion des SDK.
      *
      * @access public
+     * @return string Die Konfiguration für den Parent als JSON-String.
      */
     public function GetConfigurationForParent(): string
     {
-        $Config[self::PropertyOpen] = false;
-        if ($this->ReadPropertyBoolean(self::PropertyOpen)) {
-            $Config[self::PropertyOpen] = ($this->GetStatus() == IS_ACTIVE);
+        $Config[KodiProperties::Open] = false;
+        if ($this->ReadPropertyBoolean(KodiProperties::Open)) {
+            $Config[KodiProperties::Open] = ($this->GetStatus() == IS_ACTIVE);
         }
-        $Config[self::PropertyPort] = $this->ReadPropertyInteger(self::PropertyPort);
+        $Config[KodiProperties::Port] = $this->ReadPropertyInteger(KodiProperties::Port);
         return json_encode($Config);
     }
 
@@ -279,7 +281,7 @@ class KodiSplitter extends IPSModuleStrict
      *
      * @access public
      * @param string $path Pfad des Bildes.
-     * @return string Bildinhalt als Bytestring.
+     * @return string|false Bildinhalt als Bytestring, oder false bei einem Fehler.
      */
     public function GetImage(string $path): string|false
     {
@@ -342,7 +344,7 @@ class KodiSplitter extends IPSModuleStrict
     public function Watchdog(): void
     {
         $this->SendDebug(__FUNCTION__, 'run', 0);
-        if (!$this->ReadPropertyBoolean(self::PropertyOpen)) {
+        if (!$this->ReadPropertyBoolean(KodiProperties::Open)) {
             return;
         }
         if ($this->Host != '') {
@@ -355,7 +357,7 @@ class KodiSplitter extends IPSModuleStrict
             if (!$this->CheckPort()) {
                 return;
             }
-            IPS_SetProperty($this->ParentID, self::PropertyOpen, true);
+            IPS_SetProperty($this->ParentID, KodiProperties::Open, true);
             @IPS_ApplyChanges($this->ParentID);
         }
     }
@@ -366,7 +368,7 @@ class KodiSplitter extends IPSModuleStrict
      *
      * @access public
      * @param string $JSONString Ein Kodi_RPC_Data-Objekt welches als JSONString kodiert ist.
-     * @return bool true wenn Daten gesendet werden konnten, sonst false.
+     * @return string Die serialisierte Antwort (Kodi_RPC_Data) oder ein leerer String.
      */
     public function ForwardData(string $JSONString): string
     {
@@ -386,7 +388,7 @@ class KodiSplitter extends IPSModuleStrict
      *
      * @access public
      * @param string $JSONString Das empfangene JSON-kodierte Objekt vom Parent.
-     * @return bool True wenn Daten verarbeitet wurden, sonst false.
+     * @return string Immer ein leerer String.
      */
     public function ReceiveData(string $JSONString): string
     {
@@ -436,11 +438,17 @@ class KodiSplitter extends IPSModuleStrict
         return '';
     }
 
+    /**
+     * Verbindet sich mit dem Parent (Client Socket) und merkt sich dessen Host.
+     *
+     * @access protected
+     * @return int Der Rückgabewert als Integer.
+     */
     protected function RegisterParent(): int
     {
         $ParentID = $this->IORegisterParent();
         if ($ParentID > 0) {
-            $this->Host = IPS_GetProperty($ParentID, 'Host');
+            $this->Host = IPS_GetProperty($ParentID, KodiProperties::Host);
         } else {
             $this->Host = '';
         }
@@ -450,6 +458,8 @@ class KodiSplitter extends IPSModuleStrict
 
     /**
      * Wird ausgeführt wenn der Kernel hochgefahren wurde.
+     *
+     * @access protected
      */
     protected function KernelReady(): void
     {
@@ -459,7 +469,9 @@ class KodiSplitter extends IPSModuleStrict
 
     /**
      * Wird ausgeführt wenn sich der Status vom Parent ändert.
+     *
      * @access protected
+     * @param int $State Der neue Status der Parent-Instanz.
      */
     protected function IOChangeState(int $State): void
     {
@@ -470,7 +482,7 @@ class KodiSplitter extends IPSModuleStrict
         }
         $this->StatusIsChanging = true;
         $this->SendDebug('IOChangeState', 'StatusIsChanging now locked', 0);
-        if (!$this->ReadPropertyBoolean(self::PropertyOpen)) {
+        if (!$this->ReadPropertyBoolean(KodiProperties::Open)) {
             if ($this->GetStatus() != IS_INACTIVE) {
                 $this->SetStatus(IS_INACTIVE);
             }
@@ -501,7 +513,7 @@ class KodiSplitter extends IPSModuleStrict
                 } break;
             default:
                 if ($this->ParentID > 0) {
-                    IPS_SetProperty($this->ParentID, self::PropertyOpen, false);
+                    IPS_SetProperty($this->ParentID, KodiProperties::Open, false);
                     @IPS_ApplyChanges($this->ParentID);
                 }
                 break;
@@ -518,10 +530,10 @@ class KodiSplitter extends IPSModuleStrict
      * @param int $TimeoutMs Wartezeit auf die Antwort in Millisekunden.
      * @return mixed Enthält die Antwort auf das Versendete Objekt oder NULL im Fehlerfall.
      */
-    protected function Send(Kodi_RPC_Data $KodiData, int $TimeoutMs = 5000): mixed
+    protected function Send(Kodi_RPC_Data $KodiData, int $TimeoutMs = 10000): mixed
     {
         try {
-            if ($this->ReadPropertyBoolean(self::PropertyOpen) === false) {
+            if ($this->ReadPropertyBoolean(KodiProperties::Open) === false) {
                 throw new Exception($this->Translate('Instance inactive.'), E_USER_NOTICE);
             }
 
@@ -555,6 +567,11 @@ class KodiSplitter extends IPSModuleStrict
     }
 
     ################## PRIVATE
+    /**
+     * Liest die JSON-RPC-Version von Kodi und schreibt sie ins Log.
+     *
+     * @access private
+     */
     private function ReadJSONRPCVersion()
     {
         $KodiData = new Kodi_RPC_Data('JSONRPC', 'Version');
@@ -563,9 +580,16 @@ class KodiSplitter extends IPSModuleStrict
             $this->LogMessage('Kodi RPC-Version: ' . $ret->version->major . '.' . $ret->version->minor . '.' . $ret->version->patch, KL_NOTIFY);
         }
     }
+
+    /**
+     * Prüft, ob der TCP-Port von Kodi erreichbar ist und auf einen Ping antwortet.
+     *
+     * @access private
+     * @return bool true, wenn Kodi auf den Ping antwortet, sonst false.
+     */
     private function CheckPort(): bool
     {
-        $Socket = @stream_socket_client('tcp://' . $this->Host . ':' . $this->ReadPropertyInteger(self::PropertyPort), $errno, $errstr, 2);
+        $Socket = @stream_socket_client('tcp://' . $this->Host . ':' . $this->ReadPropertyInteger(KodiProperties::Port), $errno, $errstr, 2);
         if (!$Socket) {
             $this->SendDebug('CheckPort', false, 0);
             return false;
@@ -599,7 +623,8 @@ class KodiSplitter extends IPSModuleStrict
     /**
      * Prüft die Verbindung zum WebServer.
      *
-     * @return boolean True bei Erfolg, sonst false.
+     * @access private
+     * @return bool True bei Erfolg, sonst false.
      */
     private function CheckWebserver(): bool
     {
@@ -629,16 +654,18 @@ class KodiSplitter extends IPSModuleStrict
     /**
      * Führt eine Anfrage an den Kodi-Webserver aus.
      *
+     * @access private
      * @param string $URI URI welche angefragt wird.
+     * @param int $http_code Wird mit dem HTTP-Statuscode der Antwort gefüllt (Referenz).
      * @return false|string Inhalt der Antwort, False bei Fehler.
      */
     private function DoWebserverRequest(string $URI, int &$http_code = 0): false|string
     {
         $Host = $this->Host;
-        $Port = $this->ReadPropertyInteger(self::PropertyWebport);
-        $UseBasisAuth = $this->ReadPropertyBoolean(self::PropertyBasisAuth);
-        $User = $this->ReadPropertyString(self::PropertyUsername);
-        $Pass = $this->ReadPropertyString(self::PropertyPassword);
+        $Port = $this->ReadPropertyInteger(KodiProperties::Webport);
+        $UseBasisAuth = $this->ReadPropertyBoolean(KodiProperties::BasisAuth);
+        $User = $this->ReadPropertyString(KodiProperties::Username);
+        $Pass = $this->ReadPropertyString(KodiProperties::Password);
         $URL = 'http://' . $Host . ':' . $Port . $URI;
         $ch = curl_init();
         $timeout = 1; // 0 wenn kein Timeout
@@ -670,23 +697,24 @@ class KodiSplitter extends IPSModuleStrict
     /**
      * Aktiviert / Deaktiviert den WatchdogTimer.
      *
+     * @access private
      * @param bool $Active True für aktiv, false für desaktiv.
      */
     private function SetWatchdogTimer(bool $Active): void
     {
-        if ($this->ReadPropertyBoolean(self::PropertyOpen)) {
-            if ($this->ReadPropertyBoolean(self::PropertyWatchdog)) {
-                $Interval = $this->ReadPropertyInteger(self::PropertyInterval);
+        if ($this->ReadPropertyBoolean(KodiProperties::Open)) {
+            if ($this->ReadPropertyBoolean(KodiProperties::Watchdog)) {
+                $Interval = $this->ReadPropertyInteger(KodiProperties::Interval);
                 $Interval = ($Interval < 5) ? 0 : $Interval;
                 if ($Active) {
-                    $this->SetTimerInterval(self::TimerWatchdog, $Interval * 1000);
-                    $this->SendDebug(self::TimerWatchdog, 'active', 0);
+                    $this->SetTimerInterval(KodiTimers::Watchdog, $Interval * 1000);
+                    $this->SendDebug(KodiTimers::Watchdog, 'active', 0);
                     return;
                 }
             }
         }
-        $this->SetTimerInterval(self::TimerWatchdog, 0);
-        $this->SendDebug(self::TimerWatchdog, 'inactive', 0);
+        $this->SetTimerInterval(KodiTimers::Watchdog, 0);
+        $this->SendDebug(KodiTimers::Watchdog, 'inactive', 0);
     }
 
     /**
@@ -708,18 +736,24 @@ class KodiSplitter extends IPSModuleStrict
         $this->SendDataToDevice($KodiData);
     }
 
+    /**
+     * Prüft die Bedingung des Watchdogs (Ping oder eigene Bedingung).
+     *
+     * @access private
+     * @return bool true, wenn die Bedingung erfüllt ist, sonst false.
+     */
     private function CheckCondition(): bool
     {
-        if (!$this->ReadPropertyBoolean(self::PropertyWatchdog)) {
+        if (!$this->ReadPropertyBoolean(KodiProperties::Watchdog)) {
             return true;
         }
-        switch ($this->ReadPropertyInteger(self::PropertyConditionType)) {
+        switch ($this->ReadPropertyInteger(KodiProperties::ConditionType)) {
             case 0:
                 $Result = @Sys_Ping($this->Host, 500);
                 $this->SendDebug('Pinging', $Result, 0);
                 return $Result;
             case 1:
-                $Result = IPS_IsConditionPassing($this->ReadPropertyString(self::PropertyWatchdogCondition));
+                $Result = IPS_IsConditionPassing($this->ReadPropertyString(KodiProperties::WatchdogCondition));
                 $this->SendDebug('CheckCondition', $Result, 0);
                 return $Result;
         }
@@ -744,9 +778,9 @@ class KodiSplitter extends IPSModuleStrict
      * @access private
      * @param int $Id Die RPC-ID auf die gewartet wird.
      * @param int $TimeoutMs Maximale Wartezeit in Millisekunden.
-     * @return mixed Enthält ein Kodi_RPC_Data-Objekt mit der Antwort, oder null bei einem Timeout.
+     * @return Kodi_RPC_Data|null Die Antwort als Kodi_RPC_Data-Objekt, oder null bei einem Timeout.
      */
-    private function WaitForResponse(int $Id, int $TimeoutMs = 5000): ?Kodi_RPC_Data
+    private function WaitForResponse(int $Id, int $TimeoutMs = 10000): ?Kodi_RPC_Data
     {
         $Loops = (int) ceil($TimeoutMs / 5);
         for ($i = 0; $i < $Loops; $i++) {
@@ -772,13 +806,13 @@ class KodiSplitter extends IPSModuleStrict
      */
     private function SendQueuePush(int $Id): void
     {
-        if (!$this->lock('ReplyJSONData')) {
+        if (!$this->lock(KodiLocks::ReplyJSONData)) {
             throw new Exception($this->Translate('Internal error: receive buffer is locked.'), E_USER_NOTICE);
         }
         $data = $this->ReplyJSONData;
         $data[$Id] = '';
         $this->ReplyJSONData = $data;
-        $this->unlock('ReplyJSONData');
+        $this->unlock(KodiLocks::ReplyJSONData);
     }
 
     /**
@@ -790,13 +824,13 @@ class KodiSplitter extends IPSModuleStrict
      */
     private function SendQueueUpdate(int $Id, Kodi_RPC_Data $KodiData): void
     {
-        if (!$this->lock('ReplyJSONData')) {
+        if (!$this->lock(KodiLocks::ReplyJSONData)) {
             throw new Exception($this->Translate('Internal error: receive buffer is locked.'), E_USER_NOTICE);
         }
         $data = $this->ReplyJSONData;
         $data[$Id] = $KodiData->ToJSONString('');
         $this->ReplyJSONData = $data;
-        $this->unlock('ReplyJSONData');
+        $this->unlock(KodiLocks::ReplyJSONData);
     }
 
     /**
@@ -824,12 +858,12 @@ class KodiSplitter extends IPSModuleStrict
      */
     private function SendQueueRemove(int $Id): void
     {
-        if (!$this->lock('ReplyJSONData')) {
+        if (!$this->lock(KodiLocks::ReplyJSONData)) {
             throw new Exception($this->Translate('Internal error: receive buffer is locked.'), E_USER_NOTICE);
         }
         $data = $this->ReplyJSONData;
         unset($data[$Id]);
         $this->ReplyJSONData = $data;
-        $this->unlock('ReplyJSONData');
+        $this->unlock(KodiLocks::ReplyJSONData);
     }
 }

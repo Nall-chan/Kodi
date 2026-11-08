@@ -33,11 +33,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  */
 class KodiDeviceVideoLibrary extends KodiBase
 {
-    public const PropertyShowDoScan = 'showDoScan';
-    public const PropertyShowDoClean = 'showDoClean';
-    public const PropertyShowScan = 'showScan';
-    public const PropertyShowClean = 'showClean';
-
     /** Felder, die Listen-Abfragen nicht anfordern (zu groß, z.B. alle Darsteller). Die Get*Details-Funktionen liefern sie weiterhin. */
     public const ListExcludedFields = ['cast', 'streamdetails', 'art'];
 
@@ -199,10 +194,10 @@ class KodiDeviceVideoLibrary extends KodiBase
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterPropertyBoolean(self::PropertyShowDoScan, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowDoClean, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowScan, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowClean, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowDoScan, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowDoClean, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowScan, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowClean, true);
     }
 
     /**
@@ -212,31 +207,31 @@ class KodiDeviceVideoLibrary extends KodiBase
      */
     public function ApplyChanges(): void
     {
-        $this->RegisterProfileIntegerEx('Action.Kodi', '', '', '', [
+        $this->RegisterProfileIntegerEx(KodiProfiles::Action, '', '', '', [
             [0, $this->Translate('Execute'), '', -1]
         ]);
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowDoScan)) {
-            $this->RegisterVariableInteger(KodiVariables::DoScan, $this->Translate('Search for new / changed content'), 'Action.Kodi', 1);
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowDoScan)) {
+            $this->RegisterVariableInteger(KodiVariables::DoScan, $this->Translate('Search for new / changed content'), KodiProfiles::Action, 1);
             $this->EnableAction(KodiVariables::DoScan);
         } else {
             $this->UnregisterVariable(KodiVariables::DoScan);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowScan)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowScan)) {
             $this->RegisterVariableBoolean(KodiVariables::Scan, $this->Translate('Database search in progress'), '~Switch', 2);
         } else {
             $this->UnregisterVariable(KodiVariables::Scan);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowDoClean)) {
-            $this->RegisterVariableInteger(KodiVariables::DoClean, $this->Translate('Clean up the database'), 'Action.Kodi', 3);
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowDoClean)) {
+            $this->RegisterVariableInteger(KodiVariables::DoClean, $this->Translate('Clean up the database'), KodiProfiles::Action, 3);
             $this->EnableAction(KodiVariables::DoClean);
         } else {
             $this->UnregisterVariable(KodiVariables::DoClean);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowClean)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowClean)) {
             $this->RegisterVariableBoolean(KodiVariables::Clean, $this->Translate('Database cleanup in progress'), '~Switch', 4);
         } else {
             $this->UnregisterVariable(KodiVariables::Clean);
@@ -297,7 +292,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      *
      * @access public
      * @param  int $EpisodeId EpisodenID der zu lesenden Episode.
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetEpisodeDetails(int $EpisodeId): false|array
     {
@@ -314,7 +309,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetEpisodes'. Liest die Eigenschaften aller Songs aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetEpisodes(): false|array
     {
@@ -334,9 +329,9 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetEpisodesEx'. Liest eine Seite der Episoden (für große Bibliotheken).
      *
      * @access public
-     * @param int $Start Erster Eintrag (ab 0).
-     * @param int $Count Anzahl der Einträge.
-     * @return array|bool Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+     * @param int $Start Index des ersten gelieferten Eintrags (beginnend bei 0).
+     * @param int $Count Maximale Anzahl der gelieferten Einträge.
+     * @return false|array Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
      */
     public function GetEpisodesEx(int $Start, int $Count): false|array
     {
@@ -350,6 +345,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * @param string $Type Der Typ der zu suchenden Genres.
      *   enum["movie"=Filme, "tvshow"=Serien, "musicvideo"=Musikvideos]
      *    * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array Die Daten als Array, im Fehlerfall false.
      */
     public function GetGenres(string $Type): false|array
     {
@@ -369,7 +365,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetInProgressTVShows'. Liest die Eigenschaften aller angefangenen TV-Serien aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetInProgressTVShows(): false|array
     {
@@ -390,7 +386,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      *
      * @access public
      * @param  int $MovieId MovieID des zu lesenden Films.
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetMovieDetails(int $MovieId): false|array
     {
@@ -407,7 +403,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetMovies'. Liest die Eigenschaften aller Filme aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetMovies(): false|array
     {
@@ -427,9 +423,9 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetMoviesEx'. Liest eine Seite der Filme (für große Bibliotheken).
      *
      * @access public
-     * @param int $Start Erster Eintrag (ab 0).
-     * @param int $Count Anzahl der Einträge.
-     * @return array|bool Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+     * @param int $Start Index des ersten gelieferten Eintrags (beginnend bei 0).
+     * @param int $Count Maximale Anzahl der gelieferten Einträge.
+     * @return false|array Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
      */
     public function GetMoviesEx(int $Start, int $Count): false|array
     {
@@ -441,7 +437,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      *
      * @access public
      * @param  int $SetId SetId des zu lesenden Film-Sets.
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetMovieSetDetails(int $SetId): false|array
     {
@@ -458,7 +454,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetMovieSets'. Liest die Eigenschaften aller Film-Sets.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetMovieSets(): false|array
     {
@@ -478,9 +474,9 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetMovieSetsEx'. Liest eine Seite der Film-Sets (für große Bibliotheken).
      *
      * @access public
-     * @param int $Start Erster Eintrag (ab 0).
-     * @param int $Count Anzahl der Einträge.
-     * @return array|bool Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+     * @param int $Start Index des ersten gelieferten Eintrags (beginnend bei 0).
+     * @param int $Count Maximale Anzahl der gelieferten Einträge.
+     * @return false|array Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
      */
     public function GetMovieSetsEx(int $Start, int $Count): false|array
     {
@@ -492,7 +488,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      *
      * @access public
      * @param  int $MusicVideoId MusicVideoId des zu lesenden Musikvideos.
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetMusicVideoDetails(int $MusicVideoId): false|array
     {
@@ -509,7 +505,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetMusicVideos'. Liest die Eigenschaften aller Musikvideos.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetMusicVideos(): false|array
     {
@@ -529,9 +525,9 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetMusicVideosEx'. Liest eine Seite der Musikvideos (für große Bibliotheken).
      *
      * @access public
-     * @param int $Start Erster Eintrag (ab 0).
-     * @param int $Count Anzahl der Einträge.
-     * @return array|bool Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+     * @param int $Start Index des ersten gelieferten Eintrags (beginnend bei 0).
+     * @param int $Count Maximale Anzahl der gelieferten Einträge.
+     * @return false|array Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
      */
     public function GetMusicVideosEx(int $Start, int $Count): false|array
     {
@@ -542,7 +538,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetRecentlyAddedEpisodes'. Liest die Eigenschaften der zuletzt hinzugefügten Episoden aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetRecentlyAddedEpisodes(): false|array
     {
@@ -562,7 +558,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetRecentlyAddedMovies'. Liest die Eigenschaften der zuletzt hinzugefügten Filme aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetRecentlyAddedMovies(): false|array
     {
@@ -582,7 +578,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetRecentlyAddedMusicVideos'. Liest die Eigenschaften der zuletzt hinzugefügten Filme aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetRecentlyAddedMusicVideos(): false|array
     {
@@ -603,7 +599,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      *
      * @access public
      * @param  int $SeasonId SeasonId der zu lesenden Staffel (aus GetSeasons, nicht die Staffelnummer).
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetSeasonDetails(int $SeasonId): false|array
     {
@@ -621,7 +617,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      *
      * @access public
      * @param  int $TvShowId TvShowId der zu lesenden Serie.
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetSeasons(int $TvShowId): false|array
     {
@@ -640,7 +636,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * @access public
      * @param string $Type Der Typ der Medien.
      *   enum["movie"=Filme, "tvshow"=Serien, "musicvideo"=Musikvideos]
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetTags(string $Type): false|array
     {
@@ -665,7 +661,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      *
      * @access public
      * @param  int $TvShowId TvShowId der zu lesenden TV-Serie.
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetTVShowDetails(int $TvShowId): false|array
     {
@@ -682,7 +678,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetTVShows'. Liest die Eigenschaften aller TV-Serien.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetTVShows(): false|array
     {
@@ -702,9 +698,9 @@ class KodiDeviceVideoLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIVIDEOLIB_GetTVShowsEx'. Liest eine Seite der TV-Serien (für große Bibliotheken).
      *
      * @access public
-     * @param int $Start Erster Eintrag (ab 0).
-     * @param int $Count Anzahl der Einträge.
-     * @return array|bool Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+     * @param int $Start Index des ersten gelieferten Eintrags (beginnend bei 0).
+     * @param int $Count Maximale Anzahl der gelieferten Einträge.
+     * @return false|array Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
      */
     public function GetTVShowsEx(int $Start, int $Count): false|array
     {
@@ -753,6 +749,14 @@ class KodiDeviceVideoLibrary extends KodiBase
                 trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
         }
     }
+
+    /**
+     * Dekodiert Events und Antworten von Kodi und setzt die Statusvariablen.
+     *
+     * @access protected
+     * @param string $Method RPC-Funktion ohne Namespace.
+     * @param mixed $KodiPayload Der zu dekodierende Datensatz als Objekt.
+     */
     protected function Decode(string $Method, mixed $KodiPayload): void
     {
         switch ($Method) {
@@ -782,6 +786,7 @@ class KodiDeviceVideoLibrary extends KodiBase
      * Liefert die Felder für Listen-Abfragen ohne die sehr großen Felder.
      * Hintergrund: Instanz-Funktionen dürfen höchstens 1 MB zurückgeben, cast allein macht über die Hälfte aus.
      *
+     * @access private
      * @param array $Fields Alle Felder.
      * @return array Felder ohne ListExcludedFields.
      */

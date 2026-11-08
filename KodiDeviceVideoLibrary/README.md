@@ -21,6 +21,11 @@ Ermöglicht das Auslesen, Scannen, Bereinigen und Exportieren der Video-Datenban
   - [Kachel Visualisierung](#kachel-visualisierung)
   - [WebFront Visualisierung](#webfront-visualisierung)
 - [7. PHP-Befehlsreferenz](#7-php-befehlsreferenz)
+  - [Bibliothek pflegen](#bibliothek-pflegen)
+  - [Filme und Film-Sets](#filme-und-film-sets)
+  - [Serien, Staffeln und Episoden](#serien-staffeln-und-episoden)
+  - [Musikvideos](#musikvideos)
+  - [Genres und Tags](#genres-und-tags)
 - [8. Aktionen](#8-aktionen)
 - [9. Anhang](#9-anhang)
   - [1. Changelog](#1-changelog)
@@ -95,12 +100,20 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 Für alle Befehle gilt:  
 Tritt ein Fehler auf, wird eine Warnung erzeugt.
 
+### Bibliothek pflegen
+
 ```php
 bool KODIVIDEOLIB_Scan(integer $InstanzID);
 ```
 
 Startet das Scannen der Video-Datenbank.  
 Liefert `true` bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+KODIVIDEOLIB_Scan(12345); // true
+```
 
 ---
 
@@ -111,6 +124,8 @@ bool KODIVIDEOLIB_Clean(integer $InstanzID);
 Startet das Bereinigen der Video-Datenbank.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
+
 ---
 
 ```php
@@ -120,94 +135,22 @@ bool KODIVIDEOLIB_Export(integer $InstanzID, string $Path, bool $Overwrite, bool
 Exportiert die Video-Datenbank.  
 Liefert `true` bei Erfolg, sonst `false`.
 
----
+- `$Path`: Ziel-Verzeichnis für den Export in eine Datei. Leer = Export in einzelne Dateien bei den Medien.
+- `$Overwrite`: Vorhandene Dateien überschreiben (nur bei leerem $Path).
+- `$includeImages`: Bilder mit exportieren (nur bei leerem $Path).
+
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
+
+### Filme und Film-Sets
 
 ```php
-array|bool KODIVIDEOLIB_GetMovieDetails(integer $InstanzID, integer $MovieId);
-```
-
-Liest die Eigenschaften eines Films aus.  
-Liefert ein assoziatives Array bei Erfolg, sonst `false`.
-
----
-
-```php
-array|bool KODIVIDEOLIB_GetMovies(integer $InstanzID);
+array|false KODIVIDEOLIB_GetMovies(integer $InstanzID);
 ```
 
 Liest alle Filme aus.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
----
-
-```php
-array|bool KODIVIDEOLIB_GetTVShowDetails(integer $InstanzID, integer $TvShowId);
-```
-
-Liest die Eigenschaften einer TV-Serie aus.  
-Liefert ein assoziatives Array bei Erfolg, sonst `false`.
-
----
-
-```php
-array|bool KODIVIDEOLIB_GetTVShows(integer $InstanzID);
-```
-
-Liest alle TV-Serien aus.  
-Liefert ein Array bei Erfolg, sonst `false`.
-
----
-
-```php
-array|bool KODIVIDEOLIB_GetEpisodeDetails(integer $InstanzID, integer $EpisodeId);
-```
-
-Liest die Eigenschaften einer Episode aus.  
-Liefert ein assoziatives Array bei Erfolg, sonst `false`.
-
----
-
-```php
-array|bool KODIVIDEOLIB_GetEpisodes(integer $InstanzID);
-```
-
-Liest alle Episoden aus.  
-Liefert ein Array bei Erfolg, sonst `false`.
-
----
-
-```php
-false|array KODIVIDEOLIB_GetEpisodesEx(integer $InstanzID, integer $Start, integer $Count);
-```
-
-Liest eine Seite der Episoden (für große Bibliotheken).  
-
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
-
-Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.  
-
----
-
-```php
-false|array KODIVIDEOLIB_GetGenres(integer $InstanzID, string $Type);
-```
-
-Liest die Eigenschaften aller Genres aus.  
-enum["movie"=Filme, "tvshow"=Serien, "musicvideo"=Musikvideos]  
-* @return array | bool Array mit den Daten oder false bei Fehlern.  
-
-- `$Type`: Der Typ der zu suchenden Genres.
-
----
-
-```php
-false|array KODIVIDEOLIB_GetInProgressTVShows(integer $InstanzID);
-```
-
-Liest die Eigenschaften aller angefangenen TV-Serien aus.  
-
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
+Hinweis: Bei einer großen Bibliothek überschreitet die Rückgabe das Limit von 1 MB für Instanz-Funktionen ("Output-Buffer exceeds Limit", Rückgabe `false`). Dann `GetMoviesEx` mit Start und Anzahl verwenden.
 
 ---
 
@@ -220,19 +163,50 @@ Liest eine Seite der Filme (für große Bibliotheken).
 - `$Start`: Erster Eintrag (ab 0).
 - `$Count`: Anzahl der Einträge.
 
-Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.  
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Filme = KODIVIDEOLIB_GetMoviesEx(12345, 0, 2);
+// ['items' => [['movieid' => 50, 'label' => 'Queen Millennia Movie', 'originaltitle' => '1000年女王', 'country' => ['Japan'], ...], [...]], ...]
+```
 
 ---
 
 ```php
-false|array KODIVIDEOLIB_GetMovieSetDetails(integer $InstanzID, integer $SetId);
+array|false KODIVIDEOLIB_GetMovieDetails(integer $InstanzID, integer $MovieId);
 ```
 
-Liest die Eigenschaften eines Film-Sets aus.  
+Liest die Eigenschaften eines Films aus.  
+Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 
-- `$SetId`: SetId des zu lesenden Film-Sets.
+- `$MovieId`: MovieID des zu lesenden Films.
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
+Hinweis: Eine unbekannte ID meldet Kodi als Fehler -32602 "Invalid params".
+
+Beispiel:
+
+```php
+$Film = KODIVIDEOLIB_GetMovieDetails(12345, 40); // Array mit 35 Feldern
+```
+
+---
+
+```php
+false|array KODIVIDEOLIB_GetRecentlyAddedMovies(integer $InstanzID);
+```
+
+Liest die Eigenschaften der zuletzt hinzugefügten Filme aus.  
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Filme = KODIVIDEOLIB_GetRecentlyAddedMovies(12345); // 25 Einträge
+// $Filme[0]: ['movieid' => 1638, 'label' => '特別編 響け！ユーフォニアム～アンサンブルコンテスト～', 'dateadded' => '2026-10-01 14:34:45', ...]
+```
 
 ---
 
@@ -242,7 +216,14 @@ false|array KODIVIDEOLIB_GetMovieSets(integer $InstanzID);
 
 Liest die Eigenschaften aller Film-Sets.  
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Sets = KODIVIDEOLIB_GetMovieSets(12345); // 240 Einträge
+// $Sets[0]: ['setid' => 3, 'label' => 'Attack on Titan Filmreihe', 'title' => 'Attack on Titan Filmreihe', ...]
+```
 
 ---
 
@@ -255,109 +236,44 @@ Liest eine Seite der Film-Sets (für große Bibliotheken).
 - `$Start`: Erster Eintrag (ab 0).
 - `$Count`: Anzahl der Einträge.
 
-Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.  
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Sets = KODIVIDEOLIB_GetMovieSetsEx(12345, 0, 2);
+// ['items' => [['setid' => 3, 'label' => 'Attack on Titan Filmreihe', ...], [...]], 'total' => 240]
+```
 
 ---
 
 ```php
-false|array KODIVIDEOLIB_GetMusicVideoDetails(integer $InstanzID, integer $MusicVideoId);
+false|array KODIVIDEOLIB_GetMovieSetDetails(integer $InstanzID, integer $SetId);
 ```
 
-Liest die Eigenschaften eines Musikvideos aus.  
+Liest die Eigenschaften eines Film-Sets aus.  
 
-- `$MusicVideoId`: MusicVideoId des zu lesenden Musikvideos.
+- `$SetId`: SetId des zu lesenden Film-Sets.
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
 
----
+Beispiel:
 
 ```php
-false|array KODIVIDEOLIB_GetMusicVideos(integer $InstanzID);
+$Set = KODIVIDEOLIB_GetMovieSetDetails(12345, 3);
+// ['setid' => 3, 'label' => 'Attack on Titan Filmreihe', ...] (9 Felder)
 ```
 
-Liest die Eigenschaften aller Musikvideos.  
-
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
-
----
+### Serien, Staffeln und Episoden
 
 ```php
-false|array KODIVIDEOLIB_GetMusicVideosEx(integer $InstanzID, integer $Start, integer $Count);
+array|false KODIVIDEOLIB_GetTVShows(integer $InstanzID);
 ```
 
-Liest eine Seite der Musikvideos (für große Bibliotheken).  
+Liest alle TV-Serien aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
 
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
-
-Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.  
-
----
-
-```php
-false|array KODIVIDEOLIB_GetRecentlyAddedEpisodes(integer $InstanzID);
-```
-
-Liest die Eigenschaften der zuletzt hinzugefügten Episoden aus.  
-
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
-
----
-
-```php
-false|array KODIVIDEOLIB_GetRecentlyAddedMovies(integer $InstanzID);
-```
-
-Liest die Eigenschaften der zuletzt hinzugefügten Filme aus.  
-
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
-
----
-
-```php
-false|array KODIVIDEOLIB_GetRecentlyAddedMusicVideos(integer $InstanzID);
-```
-
-Liest die Eigenschaften der zuletzt hinzugefügten Filme aus.  
-
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
-
----
-
-```php
-false|array KODIVIDEOLIB_GetSeasonDetails(integer $InstanzID, integer $SeasonId);
-```
-
-Liest die Eigenschaften einer Staffel aus.  
-
-- `$SeasonId`: SeasonId der zu lesenden Staffel (aus GetSeasons, nicht die Staffelnummer).
-
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
-
----
-
-```php
-false|array KODIVIDEOLIB_GetSeasons(integer $InstanzID, integer $TvShowId);
-```
-
-Liest die Eigenschaften aller Staffeln einer TV-Serie aus.  
-
-- `$TvShowId`: TvShowId der zu lesenden Serie.
-
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
-
----
-
-```php
-false|array KODIVIDEOLIB_GetTags(integer $InstanzID, string $Type);
-```
-
-Liest alle Tags eines Medientyps aus.  
-enum["movie"=Filme, "tvshow"=Serien, "musicvideo"=Musikvideos]  
-
-- `$Type`: Der Typ der Medien.
-
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.  
+Hinweis: Bei einer großen Bibliothek überschreitet die Rückgabe das Limit von 1 MB für Instanz-Funktionen ("Output-Buffer exceeds Limit", Rückgabe `false`). Dann `GetTVShowsEx` mit Start und Anzahl verwenden.
 
 ---
 
@@ -370,7 +286,266 @@ Liest eine Seite der TV-Serien (für große Bibliotheken).
 - `$Start`: Erster Eintrag (ab 0).
 - `$Count`: Anzahl der Einträge.
 
-Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.  
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Serien = KODIVIDEOLIB_GetTVShowsEx(12345, 0, 2);
+// ['items' => [['label' => 'Accel World', 'episode' => 34, 'dateadded' => '2019-02-13 00:06:15', ...], [...]], ...]
+```
+
+---
+
+```php
+array|false KODIVIDEOLIB_GetTVShowDetails(integer $InstanzID, integer $TvShowId);
+```
+
+Liest die Eigenschaften einer TV-Serie aus.  
+Liefert ein assoziatives Array bei Erfolg, sonst `false`.
+
+- `$TvShowId`: TvShowId der zu lesenden TV-Serie.
+
+Beispiel:
+
+```php
+$Serie = KODIVIDEOLIB_GetTVShowDetails(12345, 13); // Array mit 27 Feldern
+```
+
+---
+
+```php
+false|array KODIVIDEOLIB_GetInProgressTVShows(integer $InstanzID);
+```
+
+Liest die Eigenschaften aller angefangenen TV-Serien aus.  
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Serien = KODIVIDEOLIB_GetInProgressTVShows(12345); // 294 Einträge
+// $Serien[0]: ['label' => '.hack', 'episode' => 73, ...]
+```
+
+---
+
+```php
+false|array KODIVIDEOLIB_GetSeasons(integer $InstanzID, integer $TvShowId);
+```
+
+Liest die Eigenschaften aller Staffeln einer TV-Serie aus.  
+
+- `$TvShowId`: TvShowId der zu lesenden Serie.
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Staffeln = KODIVIDEOLIB_GetSeasons(12345, 13);
+// [['seasonid' => 41, 'season' => 1, 'label' => 'Staffel 1', 'showtitle' => 'Amazing Nuts!', 'episode' => 4, ...]]
+```
+
+---
+
+```php
+false|array KODIVIDEOLIB_GetSeasonDetails(integer $InstanzID, integer $SeasonId);
+```
+
+Liest die Eigenschaften einer Staffel aus.  
+
+- `$SeasonId`: SeasonId der zu lesenden Staffel (aus GetSeasons, nicht die Staffelnummer).
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Staffel = KODIVIDEOLIB_GetSeasonDetails(12345, 41);
+// ['seasonid' => 41, 'season' => 1, 'label' => 'Staffel 1', 'episode' => 4, ...] (12 Felder)
+```
+
+---
+
+```php
+array|false KODIVIDEOLIB_GetEpisodes(integer $InstanzID);
+```
+
+Liest alle Episoden aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+Hinweis: Der Aufruf lief im Test nicht in einer vertretbaren Zeit durch (Abbruch nach über 60 Sekunden). Bei großen Bibliotheken `GetEpisodesEx` mit Start und Anzahl verwenden.
+
+---
+
+```php
+false|array KODIVIDEOLIB_GetEpisodesEx(integer $InstanzID, integer $Start, integer $Count);
+```
+
+Liest eine Seite der Episoden (für große Bibliotheken).  
+
+- `$Start`: Erster Eintrag (ab 0).
+- `$Count`: Anzahl der Einträge.
+
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Episoden = KODIVIDEOLIB_GetEpisodesEx(12345, 0, 2);
+// ['items' => [['episodeid' => 26, 'title' => 'Reverberation', 'showtitle' => 'Accel World', 'episode' => 1, 'tvshowid' => 4, ...], [...]], ...]
+```
+
+---
+
+```php
+array|false KODIVIDEOLIB_GetEpisodeDetails(integer $InstanzID, integer $EpisodeId);
+```
+
+Liest die Eigenschaften einer Episode aus.  
+Liefert ein assoziatives Array bei Erfolg, sonst `false`.
+
+- `$EpisodeId`: EpisodenID der zu lesenden Episode.
+
+Beispiel:
+
+```php
+$Episode = KODIVIDEOLIB_GetEpisodeDetails(12345, 37); // Array mit 27 Feldern
+```
+
+---
+
+```php
+false|array KODIVIDEOLIB_GetRecentlyAddedEpisodes(integer $InstanzID);
+```
+
+Liest die Eigenschaften der zuletzt hinzugefügten Episoden aus.  
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Episoden = KODIVIDEOLIB_GetRecentlyAddedEpisodes(12345); // 25 Einträge
+// $Episoden[0]: ['episodeid' => 100809, 'label' => '1x05. Infiltration', 'episode' => 5, 'dateadded' => '2026-11-06 17:12:07', ...]
+```
+
+### Musikvideos
+
+```php
+false|array KODIVIDEOLIB_GetMusicVideos(integer $InstanzID);
+```
+
+Liest die Eigenschaften aller Musikvideos.  
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Videos = KODIVIDEOLIB_GetMusicVideos(12345); // 3 Einträge
+// $Videos[0]: ['musicvideoid' => 1, 'label' => 'Alles nur geklaut', 'artist' => ['Die Prinzen'], 'album' => 'Alles nur geklaut', ...]
+```
+
+---
+
+```php
+false|array KODIVIDEOLIB_GetMusicVideosEx(integer $InstanzID, integer $Start, integer $Count);
+```
+
+Liest eine Seite der Musikvideos (für große Bibliotheken).  
+
+- `$Start`: Erster Eintrag (ab 0).
+- `$Count`: Anzahl der Einträge.
+
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Videos = KODIVIDEOLIB_GetMusicVideosEx(12345, 0, 2);
+// ['items' => [['album' => 'Alles nur geklaut', 'artist' => ['Die Prinzen'], ...], [...]], ...]
+```
+
+---
+
+```php
+false|array KODIVIDEOLIB_GetMusicVideoDetails(integer $InstanzID, integer $MusicVideoId);
+```
+
+Liest die Eigenschaften eines Musikvideos aus.  
+
+- `$MusicVideoId`: MusicVideoId des zu lesenden Musikvideos.
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Video = KODIVIDEOLIB_GetMusicVideoDetails(12345, 1); // Array mit 22 Feldern
+```
+
+---
+
+```php
+false|array KODIVIDEOLIB_GetRecentlyAddedMusicVideos(integer $InstanzID);
+```
+
+Liest die Eigenschaften der zuletzt hinzugefügten Filme aus.  
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Videos = KODIVIDEOLIB_GetRecentlyAddedMusicVideos(12345); // 3 Einträge
+// $Videos[0]: ['album' => 'Krone der Schöpfung', 'artist' => ['Die Prinzen'], 'dateadded' => '2021-04-05 11:36:38', ...]
+```
+
+### Genres und Tags
+
+```php
+false|array KODIVIDEOLIB_GetGenres(integer $InstanzID, string $Type);
+```
+
+Liest die Eigenschaften aller Genres aus.  
+enum["movie"=Filme, "tvshow"=Serien, "musicvideo"=Musikvideos]  
+* @return array | bool Array mit den Daten oder false bei Fehlern.  
+
+- `$Type`: Der Typ der zu suchenden Genres.
+
+Hinweis: Gültige Werte für `$Type`: `movie`, `tvshow` und `musicvideo`; ein anderer Wert wird von Kodi mit -32602 ("Received value does not match any of the defined enum values") abgelehnt.
+
+Beispiel:
+
+```php
+$Genres = KODIVIDEOLIB_GetGenres(12345, 'movie'); // 19 Einträge
+// $Genres[0]: ['genreid' => 1, 'label' => 'Animation', 'title' => 'Animation', 'thumbnail' => '']
+```
+
+---
+
+```php
+false|array KODIVIDEOLIB_GetTags(integer $InstanzID, string $Type);
+```
+
+Liest alle Tags eines Medientyps aus.  
+enum["movie"=Filme, "tvshow"=Serien, "musicvideo"=Musikvideos]  
+
+- `$Type`: Der Typ der Medien.
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Hinweis: Gültige Werte für `$Type`: `movie`, `tvshow` und `musicvideo`. Gibt es keine Tags, ist die Rückgabe ein leeres Array (im Test bei `tvshow` und `musicvideo`).
+
+Beispiel:
+
+```php
+$Tags = KODIVIDEOLIB_GetTags(12345, 'movie'); // 1692 Einträge
+// $Tags[0]: ['tagid' => 1, 'label' => 'piloted robot', 'title' => 'piloted robot']
+```
 
 ## 8. Aktionen
 

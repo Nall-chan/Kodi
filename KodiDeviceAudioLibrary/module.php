@@ -28,11 +28,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  */
 class KodiDeviceAudioLibrary extends KodiBase
 {
-    public const PropertyShowDoScan = 'showDoScan';
-    public const PropertyShowDoClean = 'showDoClean';
-    public const PropertyShowScan = 'showScan';
-    public const PropertyShowClean = 'showClean';
-
     /** Eigenschaften von AudioLibrary.GetProperties (Kodi 21). */
     public const LibraryProperties = [
         'missingartistid',
@@ -60,7 +55,6 @@ class KodiDeviceAudioLibrary extends KodiBase
         'mood',
         'displayartist',
         'artist',
-        'genreid',
         'musicbrainzalbumartistid',
         'year',
         'rating',
@@ -137,10 +131,10 @@ class KodiDeviceAudioLibrary extends KodiBase
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterPropertyBoolean(self::PropertyShowDoScan, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowDoClean, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowScan, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowClean, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowDoScan, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowDoClean, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowScan, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowClean, true);
     }
 
     /**
@@ -150,31 +144,31 @@ class KodiDeviceAudioLibrary extends KodiBase
      */
     public function ApplyChanges(): void
     {
-        $this->RegisterProfileIntegerEx('Action.Kodi', '', '', '', [
+        $this->RegisterProfileIntegerEx(KodiProfiles::Action, '', '', '', [
             [0, $this->Translate('Execute'), '', -1]
         ]);
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowDoScan)) {
-            $this->RegisterVariableInteger(KodiVariables::DoScan, $this->Translate('Search for new / changed content'), 'Action.Kodi', 1);
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowDoScan)) {
+            $this->RegisterVariableInteger(KodiVariables::DoScan, $this->Translate('Search for new / changed content'), KodiProfiles::Action, 1);
             $this->EnableAction(KodiVariables::DoScan);
         } else {
             $this->UnregisterVariable(KodiVariables::DoScan);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowScan)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowScan)) {
             $this->RegisterVariableBoolean(KodiVariables::Scan, $this->Translate('Database search in progress'), '~Switch', 2);
         } else {
             $this->UnregisterVariable(KodiVariables::Scan);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowDoClean)) {
-            $this->RegisterVariableInteger(KodiVariables::DoClean, $this->Translate('Clean up the database'), 'Action.Kodi', 3);
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowDoClean)) {
+            $this->RegisterVariableInteger(KodiVariables::DoClean, $this->Translate('Clean up the database'), KodiProfiles::Action, 3);
             $this->EnableAction(KodiVariables::DoClean);
         } else {
             $this->UnregisterVariable(KodiVariables::DoClean);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowClean)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowClean)) {
             $this->RegisterVariableBoolean(KodiVariables::Clean, $this->Translate('Database cleanup in progress'), '~Switch', 4);
         } else {
             $this->UnregisterVariable(KodiVariables::Clean);
@@ -235,7 +229,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      *
      * @access public
      * @param  int $AlbumID AlbumID des zu lesenden Alben.
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetAlbumDetails(int $AlbumID): false|array
     {
@@ -252,7 +246,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetAlbums'. Liest die Eigenschaften aller Alben aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetAlbums(): false|array
     {
@@ -272,9 +266,9 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetAlbumsEx'. Liest eine Seite der Alben (für große Bibliotheken).
      *
      * @access public
-     * @param int $Start Erster Eintrag (ab 0).
-     * @param int $Count Anzahl der Einträge.
-     * @return array|bool Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+     * @param int $Start Index des ersten gelieferten Eintrags (beginnend bei 0).
+     * @param int $Count Maximale Anzahl der gelieferten Einträge.
+     * @return false|array Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
      */
     public function GetAlbumsEx(int $Start, int $Count): false|array
     {
@@ -286,7 +280,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      *
      * @access public
      * @param  int $ArtistID ArtistID des zu lesenden Künstlers.
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetArtistDetails(int $ArtistID): false|array
     {
@@ -303,7 +297,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetArtists'. Liest die Eigenschaften aller Künstler aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetArtists(): false|array
     {
@@ -323,9 +317,9 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetArtistsEx'. Liest eine Seite der Interpreten (für große Bibliotheken).
      *
      * @access public
-     * @param int $Start Erster Eintrag (ab 0).
-     * @param int $Count Anzahl der Einträge.
-     * @return array|bool Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+     * @param int $Start Index des ersten gelieferten Eintrags (beginnend bei 0).
+     * @param int $Count Maximale Anzahl der gelieferten Einträge.
+     * @return false|array Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
      */
     public function GetArtistsEx(int $Start, int $Count): false|array
     {
@@ -336,7 +330,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetGenres'. Liest die Eigenschaften aller Genres aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetGenres(): false|array
     {
@@ -356,7 +350,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetLibraryProperties'. Liest den Zustand der Musikdatenbank aus (letzte Aktualisierung, letzte Bereinigung, zuletzt hinzugefügt usw.).
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetLibraryProperties(): false|array
     {
@@ -373,7 +367,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetRoles'. Liest alle Rollen von Mitwirkenden aus (z.B. Komponist, Dirigent).
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetRoles(): false|array
     {
@@ -393,7 +387,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetSources'. Liest alle Musikquellen aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetSources(): false|array
     {
@@ -413,7 +407,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetRecentlyAddedAlbums'. Liest die Eigenschaften der zuletzt hinzugefügten Alben aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetRecentlyAddedAlbums(): false|array
     {
@@ -433,7 +427,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetRecentlyAddedSongs'. Liest die Eigenschaften der zuletzt hinzugefügten Songs aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetRecentlyAddedSongs(): false|array
     {
@@ -453,7 +447,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetRecentlyPlayedAlbums'. Liest die Eigenschaften der zuletzt abgespielten Alben aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetRecentlyPlayedAlbums(): false|array
     {
@@ -473,7 +467,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetRecentlyPlayedSongs'. Liest die Eigenschaften der zuletzt abgespielten Songs aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetRecentlyPlayedSongs(): false|array
     {
@@ -494,7 +488,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      *
      * @access public
      * @param  int $SongID SongID des zu lesenden Songs.
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetSongDetails(int $SongID): false|array
     {
@@ -511,7 +505,7 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetSongs'. Liest die Eigenschaften aller Songs aus.
      *
      * @access public
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetSongs(): false|array
     {
@@ -531,9 +525,9 @@ class KodiDeviceAudioLibrary extends KodiBase
      * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetSongsEx'. Liest eine Seite der Lieder (für große Bibliotheken).
      *
      * @access public
-     * @param int $Start Erster Eintrag (ab 0).
-     * @param int $Count Anzahl der Einträge.
-     * @return array|bool Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+     * @param int $Start Index des ersten gelieferten Eintrags (beginnend bei 0).
+     * @param int $Count Maximale Anzahl der gelieferten Einträge.
+     * @return false|array Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
      */
     public function GetSongsEx(int $Start, int $Count): false|array
     {
@@ -587,6 +581,7 @@ class KodiDeviceAudioLibrary extends KodiBase
     /**
      * Dekodiert die empfangenen Events.
      *
+     * @access protected
      * @param string $Method RPC-Funktion ohne Namespace
      * @param object $KodiPayload Der zu dekodierende Datensatz als Objekt.
      */

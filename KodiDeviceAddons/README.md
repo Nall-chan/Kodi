@@ -105,6 +105,14 @@ bool KODIADDONS_ExecuteAddon(integer $InstanzID, string $AddonId);
 Startet das in `$AddonId` übergebene Addon.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+Hinweis: Eine unbekannte Addon-ID meldet Kodi als Fehler -32602 "Invalid params".
+
+Beispiel:
+
+```php
+KODIADDONS_ExecuteAddon(12345, 'plugin.audio.shoutcast'); // true
+```
+
 ---
 
 ```php
@@ -114,33 +122,63 @@ bool KODIADDONS_ExecuteAddonWait(integer $InstanzID, string $AddonId);
 Startet das in `$AddonId` übergebene Addon und wartet auf die Ausführung.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+Beispiel:
+
+```php
+KODIADDONS_ExecuteAddonWait(12345, 'plugin.audio.shoutcast'); // true
+```
+
 ---
 
 ```php
-bool KODIADDONS_ExecuteAddonEx(integer $InstanzID, string $AddonId, string $Param);
+bool KODIADDONS_ExecuteAddonEx(integer $InstanzID, string $AddonId, string $Params);
 ```
 
 Startet das in `$AddonId` übergebene Addon mit Parametern.  
-Die zu übergebenden Parameter an das Addon müssen als JSON-String in `$Param` übergeben werden.  
+Die zu übergebenden Parameter an das Addon müssen als JSON-String in `$Params` übergeben werden.  
 Liefert `true` bei Erfolg, sonst `false`.
+
+- `$Params`: Die zu übergebenden Parameter an das AddOn als JSON-String.
+
+Hinweis: Ein leerer String als `$Parameter` lehnt Kodi ab (Fehler -32602 "Received value is null"), die Funktion liefert dann `false`. Gilt auch für `KODIADDONS_ExecuteAddonExWait`.
 
 ---
 
 ```php
-bool KODIADDONS_ExecuteAddonExWait(integer $InstanzID, string $AddonId, string $Param);
+bool KODIADDONS_ExecuteAddonExWait(integer $InstanzID, string $AddonId, string $Params);
 ```
 
 Startet das in `$AddonId` übergebene Addon mit Parametern und wartet auf die Ausführung.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+- `$Params`: Die zu übergebenden Parameter an das AddOn als JSON-String.
+
 ---
 
 ```php
-array|bool KODIADDONS_GetAddonDetails(integer $InstanzID, string $AddonId);
+array|false KODIADDONS_GetAddons(integer $InstanzID);
+```
+
+Liest die Eigenschaften aller Addons aus.  
+Liefert ein Array aller Addons bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+$Addons = KODIADDONS_GetAddons(12345); // 140 Einträge
+// $Addons[0]: ['addonid' => 'audioencoder.kodi.builtin.aac', 'name' => 'AAC encoder', 'type' => 'kodi.audioencoder', 'enabled' => true, 'version' => '1.0.2', ...]
+```
+
+---
+
+```php
+array|false KODIADDONS_GetAddonDetails(integer $InstanzID, string $AddonId);
 ```
 
 Liest die Eigenschaften eines Addons aus.  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
+
+- `$AddonId`: Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
 
 | Index        |  Typ   | Beschreibung                        |
 | :----------- | :----: | :---------------------------------- |
@@ -161,14 +199,14 @@ Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 | summary      | string | Zusammenfassung                     |
 | rating       |  int   | Bewertung                           |
 
----
+Hinweis: Eine unbekannte Addon-ID meldet Kodi als Fehler -32602 "Invalid params".
+
+Beispiel:
 
 ```php
-array|bool KODIADDONS_GetAddons(integer $InstanzID);
+$Addon = KODIADDONS_GetAddonDetails(12345, 'metadata.local');
+// ['addonid' => 'metadata.local', 'name' => 'Local information only', 'type' => 'xbmc.metadata.scraper.albums', 'enabled' => true, 'version' => '1.0.1', ...]
 ```
-
-Liest die Eigenschaften aller Addons aus.  
-Liefert ein Array aller Addons bei Erfolg, sonst `false`.
 
 ---
 
@@ -178,6 +216,11 @@ bool KODIADDONS_SetAddonEnabled(integer $InstanzID, string $AddonId, bool $Value
 
 De-/Aktiviert ein Addon.  
 Liefert `true` bei Erfolg, sonst `false`.
+
+- `$AddonId`: Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
+- `$Value`: True zum aktivieren, false zum deaktivieren des Addon.
+
+Hinweis: Eine unbekannte Addon-ID meldet Kodi als Fehler -32602 "Invalid params". Auch das Deaktivieren des eingebauten Addons `audioencoder.kodi.builtin.wma` wurde von Kodi mit -32602 abgelehnt.
 
 ---
 
@@ -189,7 +232,7 @@ Frage eine oder mehrere Properties eines Namespace ab.
 
 - `$Ident`: Enthält den Names des "properties" welches angefordert werden soll.
 
-Rückgabe: true bei erfolgreicher Ausführung, sonst false.  
+Rückgabe: true bei erfolgreicher Ausführung, sonst false.
 
 ## 8. Aktionen
 

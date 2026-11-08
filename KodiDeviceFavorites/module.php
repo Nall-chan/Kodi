@@ -23,12 +23,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  */
 class KodiDeviceFavorites extends KodiBase
 {
-    public const PropertyShowFavlist = 'showFavlist';
-    public const PropertyThumbSize = 'ThumbSize';
-    public const ActionVisibleFormElementsFavProperties = 'showFavlist';
-    public const Hook = 'KodiFavlist';
-    /** Alte Eigenschaft mit der ID des Konfigurations-Skripts (bis 3.02), nur noch in Migrate vorhanden. */
-    public const LegacyPropertyConfigScript = 'Favlistconfig';
     public const FormPanelDesign = 'HTMLDesign';
 
     /** Spalten der Favoriten-Tabelle: Schlüssel, Überschrift, Breite (em), sichtbar. */
@@ -56,10 +50,10 @@ class KodiDeviceFavorites extends KodiBase
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterPropertyBoolean(self::PropertyShowFavlist, true);
-        $this->RegisterPropertyInteger(self::PropertyThumbSize, 100);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowFavlist, true);
+        $this->RegisterPropertyInteger(KodiProperties::ThumbSize, 100);
         $this->RegisterTableProperties('', $this->GetDefaultTableConfig(self::TableColumns));
-        $this->RegisterTimer('RefreshFavs', 0, 'KODIFAV_RefreshFavoriteList(' . $this->InstanceID . ');');
+        $this->RegisterTimer(KodiTimers::RefreshFavs, 0, 'KODIFAV_RefreshFavoriteList(' . $this->InstanceID . ');');
     }
 
     /**
@@ -67,11 +61,13 @@ class KodiDeviceFavorites extends KodiBase
      * Überträgt das Design aus dem alten Konfigurations-Skript in die Eigenschaften.
      *
      * @access public
+     * @param string $JSONData Die Konfiguration der Instanz als JSON-String.
+     * @return string Die übernommene Konfiguration als JSON-String.
      */
     public function Migrate(string $JSONData): string
     {
         $Data = json_decode($JSONData);
-        if ($this->MigrateTableScript($Data->configuration, self::LegacyPropertyConfigScript, '', $this->GetDefaultTableConfig(self::TableColumns))) {
+        if ($this->MigrateTableScript($Data->configuration, KodiProperties::FavlistConfigScript, '', $this->GetDefaultTableConfig(self::TableColumns))) {
             return json_encode($Data);
         }
         return '';
@@ -86,14 +82,14 @@ class KodiDeviceFavorites extends KodiBase
     {
         $this->UnregisterScript('WebHookFavlist');
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowFavlist)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowFavlist)) {
             $this->RegisterVariableString(KodiVariables::FavList, $this->Translate('Favorites'), '~HTMLBox', 1);
-            $this->RegisterHook(self::Hook . $this->InstanceID);
-            $this->SetTimerInterval('RefreshFavs', 15 * 60 * 1000);
+            $this->RegisterHook(KodiHooks::Favlist . $this->InstanceID);
+            $this->SetTimerInterval(KodiTimers::RefreshFavs, 15 * 60 * 1000);
         } else {
             $this->UnregisterVariable(KodiVariables::FavList);
-            $this->UnregisterHook(self::Hook . $this->InstanceID);
-            $this->SetTimerInterval('RefreshFavs', 0);
+            $this->UnregisterHook(KodiHooks::Favlist . $this->InstanceID);
+            $this->SetTimerInterval(KodiTimers::RefreshFavs, 0);
         }
         parent::ApplyChanges();
     }
@@ -101,12 +97,13 @@ class KodiDeviceFavorites extends KodiBase
     /**
      * GetConfigurationForm
      *
+     * @access public
      * @return string
      */
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
-        $Show = $this->ReadPropertyBoolean(self::PropertyShowFavlist);
+        $Show = $this->ReadPropertyBoolean(KodiProperties::ShowFavlist);
         $this->FillTableFormPanel($Form['elements'], self::FormPanelDesign, '', $Show);
         $Form['elements'][2]['visible'] = $Show;
         return json_encode($Form);
@@ -226,7 +223,7 @@ class KodiDeviceFavorites extends KodiBase
      * @access public
      * @param string $Type Der Typ der zu suchenden Favoriten.
      *   enum["media"=Media, "window"=Fenster, "script"=Skript, "unknown"=Unbekannt]
-     * @return array | bool Array mit den Daten oder false bei Fehlern.
+     * @return false|array | bool Array mit den Daten oder false bei Fehlern.
      */
     public function GetFavorites(string $Type): false|array
     {
@@ -262,7 +259,7 @@ class KodiDeviceFavorites extends KodiBase
      */
     public function RefreshFavoriteList(): bool
     {
-        if (!$this->ReadPropertyBoolean(self::PropertyShowFavlist)) {
+        if (!$this->ReadPropertyBoolean(KodiProperties::ShowFavlist)) {
             return false;
         }
         $Config = $this->GetTableConfig();
@@ -290,7 +287,7 @@ class KodiDeviceFavorites extends KodiBase
                 }
                 if (isset($Config['Columns']['Thumbnail'])) {
                     if (($Line['Thumbnail'] ?? '') != '') {
-                        $CoverRAW = $this->GetThumbnail($Line['Thumbnail'], $this->ReadPropertyInteger(self::PropertyThumbSize), 0);
+                        $CoverRAW = $this->GetThumbnail($Line['Thumbnail'], $this->ReadPropertyInteger(KodiProperties::ThumbSize), 0);
                         if ($CoverRAW === false) {
                             $Line['Thumbnail'] = '';
                         } else {
@@ -319,8 +316,9 @@ class KodiDeviceFavorites extends KodiBase
     /**
      * IPS-Instanz-Funktion 'KODIFAV_LoadFavouriteMedia'.
      *
+     * @access public
+     * @param string $Path Der Pfad des Favoriten.
      * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIFAV_LoadFavoriteMedia.
-     *
      * @return bool true bei Erfolg, sonst false.
      */
     public function LoadFavouriteMedia(string $Path): bool
@@ -332,8 +330,9 @@ class KodiDeviceFavorites extends KodiBase
     /**
      * IPS-Instanz-Funktion 'KODIFAV_LoadFavouriteScript'.
      *
+     * @access public
+     * @param string $Script Das Skript des Favoriten.
      * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIFAV_LoadFavoriteScript.
-     *
      * @return bool true bei Erfolg, sonst false.
      */
     public function LoadFavouriteScript(string $Script): bool
@@ -345,8 +344,10 @@ class KodiDeviceFavorites extends KodiBase
     /**
      * IPS-Instanz-Funktion 'KODIFAV_LoadFavouriteWindow'.
      *
+     * @access public
+     * @param string $Window Der Name des Fensters.
+     * @param string $WindowParameter Der Parameter für das Fenster.
      * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIFAV_LoadFavoriteWindow.
-     *
      * @return bool true bei Erfolg, sonst false.
      */
     public function LoadFavouriteWindow(string $Window, string $WindowParameter): bool
@@ -358,8 +359,9 @@ class KodiDeviceFavorites extends KodiBase
     /**
      * IPS-Instanz-Funktion 'KODIFAV_GetFavourites'.
      *
+     * @access public
+     * @param string $Type Der Typ der Favoriten (media, script oder window).
      * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIFAV_GetFavorites.
-     *
      * @return array|false Liste der Favoriten oder false bei Fehler.
      */
     public function GetFavourites(string $Type): false|array
@@ -371,8 +373,8 @@ class KodiDeviceFavorites extends KodiBase
     /**
      * IPS-Instanz-Funktion 'KODIFAV_RefreshFavouriteList'.
      *
+     * @access public
      * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIFAV_RefreshFavoriteList.
-     *
      * @return bool true bei Erfolg, sonst false.
      */
     public function RefreshFavouriteList(): bool
@@ -391,7 +393,7 @@ class KodiDeviceFavorites extends KodiBase
     protected function ActionHandler(string $Ident, mixed $Value): void
     {
         switch ($Ident) {
-            case self::ActionVisibleFormElementsFavProperties:
+            case KodiProperties::ShowFavlist:
                 $this->UpdateFormField(self::FormPanelDesign, 'visible', (bool) $Value);
                 $this->UpdateFormField('ThumbRow', 'visible', (bool) $Value);
                 return;
@@ -403,16 +405,18 @@ class KodiDeviceFavorites extends KodiBase
 
     /**
      * Wird ausgeführt wenn sich der Status vom Parent ändert.
+     *
      * @access protected
+     * @param int $State Der neue Status der Parent-Instanz.
      */
     protected function IOChangeState(int $State): void
     {
-        $this->SetTimerInterval('RefreshFavs', 0);
+        $this->SetTimerInterval(KodiTimers::RefreshFavs, 0);
         parent::IOChangeState($State);
         if ($State == IS_ACTIVE) {
             $this->RefreshFavoriteList();
-            if ($this->ReadPropertyBoolean(self::PropertyShowFavlist)) {
-                $this->SetTimerInterval('RefreshFavs', 15 * 60 * 1000);
+            if ($this->ReadPropertyBoolean(KodiProperties::ShowFavlist)) {
+                $this->SetTimerInterval(KodiTimers::RefreshFavs, 15 * 60 * 1000);
             }
         }
     }
@@ -421,6 +425,7 @@ class KodiDeviceFavorites extends KodiBase
     /**
      * Dekodiert die empfangenen Events.
      *
+     * @access protected
      * @param string $Method RPC-Funktion ohne Namespace
      * @param object $KodiPayload Der zu dekodierende Datensatz als Objekt.
      */
@@ -431,8 +436,9 @@ class KodiDeviceFavorites extends KodiBase
     /**
      * Filter die aktuell nicht unterstützten Favoriten aus.
      *
+     * @access protected
      * @param array $Fav Array mit allen Favoriten.
-     * @return boolean True für behalten, False für verwerfen.
+     * @return bool True für behalten, False für verwerfen.
      */
     protected function FilterFav(array $Fav): bool
     {
@@ -498,7 +504,9 @@ class KodiDeviceFavorites extends KodiBase
     /**
      * Liefert JS-Code für einen Webhook-Request.
      *
+     * @access private
      * @param array $Data Daten des Favoriten.
+     * @param string $NewSecret Das neue Webhook-Geheimnis; leer lässt es unverändert.
      * @return string JS-Code
      */
     private function GetWebHookLink(array $Data, string $NewSecret): string
@@ -523,6 +531,6 @@ class KodiDeviceFavorites extends KodiBase
                 return '';
         }
         $LineSecret = rawurlencode(base64_encode(sha1($NewSecret . '0' . $Data['Path'], true)));
-        return 'onclick="xhrGet' . $this->InstanceID . '({ url: \'hook/KodiFavlist' . $this->InstanceID . '?Type=' . $Data['Type'] . '&Path=' . rawurlencode($Data['Path']) . '&Secret=' . $LineSecret . $Extra . '\' })"';
+        return 'onclick="xhrGet' . $this->InstanceID . '({ url: \'hook/' . KodiHooks::Favlist . $this->InstanceID . '?Type=' . $Data['Type'] . '&Path=' . rawurlencode($Data['Path']) . '&Secret=' . $LineSecret . $Extra . '\' })"';
     }
 }

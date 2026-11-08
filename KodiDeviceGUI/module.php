@@ -22,13 +22,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  */
 class KodiDeviceGUI extends KodiBase
 {
-    public const PropertyShowCurrentWindow = 'showCurrentWindow';
-    public const PropertyShowCurrentControl = 'showCurrentControl';
-    public const PropertyShowSkin = 'showSkin';
-    public const PropertyShowFullscreen = 'showFullscreen';
-    public const PropertyShowScreensaver = 'showScreensaver';
-    public const PropertyShowDpms = 'showDpms';
-
     protected static $Namespace = 'GUI';
     protected static $Properties = [
         'currentwindow',
@@ -46,12 +39,12 @@ class KodiDeviceGUI extends KodiBase
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterPropertyBoolean(self::PropertyShowCurrentWindow, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowCurrentControl, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowSkin, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowFullscreen, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowScreensaver, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowDpms, false);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowCurrentWindow, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowCurrentControl, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowSkin, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowFullscreen, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowScreensaver, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowDpms, false);
     }
 
     /**
@@ -61,7 +54,7 @@ class KodiDeviceGUI extends KodiBase
      */
     public function ApplyChanges(): void
     {
-        if ($this->ReadPropertyBoolean(self::PropertyShowCurrentWindow)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowCurrentWindow)) {
             $this->RegisterVariableString(KodiVariables::CurrentWindow, $this->Translate('Current window'), '', 0);
             $this->RegisterVariableInteger(KodiVariables::CurrentWindowId, $this->Translate('Current window (id)'), '', 0);
         } else {
@@ -69,13 +62,13 @@ class KodiDeviceGUI extends KodiBase
             $this->UnregisterVariable(KodiVariables::CurrentWindowId);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowCurrentControl)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowCurrentControl)) {
             $this->RegisterVariableString(KodiVariables::CurrentControl, $this->Translate('Current control'), '', 1);
         } else {
             $this->UnregisterVariable(KodiVariables::CurrentControl);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowSkin)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowSkin)) {
             $this->RegisterVariableString(KodiVariables::Skin, $this->Translate('Current skin'), '', 2);
             $this->RegisterVariableString(KodiVariables::SkinId, $this->Translate('Current skin (id)'), '', 2);
         } else {
@@ -83,21 +76,21 @@ class KodiDeviceGUI extends KodiBase
             $this->UnregisterVariable(KodiVariables::SkinId);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowFullscreen)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowFullscreen)) {
             $this->RegisterVariableBoolean(KodiVariables::Fullscreen, $this->Translate('Full screen'), '~Switch', 3);
             $this->EnableAction(KodiVariables::Fullscreen);
         } else {
             $this->UnregisterVariable(KodiVariables::Fullscreen);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowScreensaver)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowScreensaver)) {
             $this->RegisterVariableBoolean(KodiVariables::Screensaver, $this->Translate('Screensaver'), '~Switch', 4);
             $this->EnableAction(KodiVariables::Screensaver);
         } else {
             $this->UnregisterVariable(KodiVariables::Screensaver);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowDpms)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowDpms)) {
             $this->RegisterVariableBoolean(KodiVariables::Dpms, $this->Translate('Display off (DPMS)'), '~Switch', 5);
         } else {
             $this->UnregisterVariable(KodiVariables::Dpms);
@@ -143,6 +136,7 @@ class KodiDeviceGUI extends KodiBase
         }
         return $ret === 'OK';
     }
+
     /**
      * IPS-Instanz-Funktion 'KODIGUI_SetFullscreen'.
      * De-/Aktiviert den Vollbildmodus.
@@ -172,10 +166,10 @@ class KodiDeviceGUI extends KodiBase
      * Erzeugt eine Benachrichtigung
      *
      * @access public
-     * @param string $Title
-     * @param string $Message
-     * @param string $Image
-     * @param int $Timeout
+     * @param string $Title Der Titel der Benachrichtigung.
+     * @param string $Message Der Text der Benachrichtigung.
+     * @param string $Image Symbol: `info`, `warning`, `error` oder der Pfad zu einem Bild; leer für kein Symbol.
+     * @param int $Timeout Anzeigedauer in Millisekunden (mindestens 1500); 0 für den Standard von Kodi (5000).
      * @return bool true bei erfolgreicher Ausführung, sonst false.
      */
     public function ShowNotification(string $Title, string $Message, string $Image, int $Timeout): bool
@@ -246,7 +240,7 @@ class KodiDeviceGUI extends KodiBase
      *
      * @access public
      * @param array $Labels Liste der InfoLabels.
-     * @return array|bool Array InfoLabel => Wert (String) oder false bei Fehler.
+     * @return false|array Array InfoLabel => Wert (String) oder false bei Fehler.
      */
     public function GetInfoLabels(array $Labels): false|array
     {
@@ -259,7 +253,7 @@ class KodiDeviceGUI extends KodiBase
      *
      * @access public
      * @param array $Booleans Liste der Bedingungen.
-     * @return array|bool Array Bedingung => Wert oder false bei Fehler.
+     * @return false|array Array Bedingung => Wert oder false bei Fehler.
      */
     public function GetInfoBooleans(array $Booleans): false|array
     {
@@ -354,10 +348,11 @@ class KodiDeviceGUI extends KodiBase
     /**
      * Fragt InfoLabels oder InfoBooleans über den Namespace XBMC ab.
      *
+     * @access private
      * @param string $Method 'GetInfoLabels' oder 'GetInfoBooleans'.
      * @param string $Param Name des Parameters ('labels' oder 'booleans').
      * @param array $Items Die abzufragenden Einträge.
-     * @return array|bool Array Eintrag => Wert oder false bei Fehler.
+     * @return false|array Array Eintrag => Wert oder false bei Fehler.
      */
     private function GetInfo(string $Method, string $Param, array $Items): false|array
     {

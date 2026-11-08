@@ -21,6 +21,9 @@ Ermöglicht das Senden von Tastendrücken, Aktionen und Texteingaben an Kodi in 
   - [Kachel Visualisierung](#kachel-visualisierung)
   - [WebFront Visualisierung](#webfront-visualisierung)
 - [7. PHP-Befehlsreferenz](#7-php-befehlsreferenz)
+  - [Navigation](#navigation)
+  - [Anzeigen](#anzeigen)
+  - [Aktionen, Tasten und Text](#aktionen-tasten-und-text)
 - [8. Aktionen](#8-aktionen)
 - [9. Anhang](#9-anhang)
   - [1. Changelog](#1-changelog)
@@ -97,6 +100,8 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 Für alle Befehle gilt:  
 Tritt ein Fehler auf, wird eine Warnung erzeugt.
 
+### Navigation
+
 ```php
 bool KODIINPUT_Up(integer $InstanzID);
 bool KODIINPUT_Down(integer $InstanzID);
@@ -106,6 +111,12 @@ bool KODIINPUT_Right(integer $InstanzID);
 
 Sendet Navigationsbefehle (hoch, runter, links, rechts).  
 Liefert `true` bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+KODIINPUT_Up(12345); // true
+```
 
 ---
 
@@ -121,23 +132,14 @@ bool KODIINPUT_ShowCodec(integer $InstanzID);
 Sendet Steuerungsbefehle an Kodi.  
 Liefert `true` bei Erfolg, sonst `false`.
 
----
+Hinweis: `KODIINPUT_ShowCodec` meldet in Kodi 21 den Fehler -32601 "Method not found", Kodi kennt die Methode dort nicht. Alle anderen Tasten-Funktionen dieser Gruppe lieferten im Test `true`.
+
+Beispiel:
 
 ```php
-bool KODIINPUT_ExecuteAction(integer $InstanzID, string $Action);
+KODIINPUT_Select(12345); // true
+KODIINPUT_Home(12345); // true
 ```
-
-Sendet die in `$Action` übergebene Kodi-Aktion (z. B. `back`, `fullscreen`, `playpause`).  
-Liefert `true` bei Erfolg, sonst `false`.
-
----
-
-```php
-bool KODIINPUT_SendText(integer $InstanzID, string $Text, bool $Done);
-```
-
-Sendet den in `$Text` enthaltenen Text an Kodi. Mit `$Done = true` wird die Eingabe abgeschlossen.  
-Liefert `true` bei Erfolg, sonst `false`.
 
 ---
 
@@ -147,9 +149,15 @@ bool KODIINPUT_Back(integer $InstanzID);
 
 Tastendruck 'Zurück' ausführen.  
 
-Rückgabe: true bei erfolgreicher Ausführung, sonst false.  
+Rückgabe: true bei erfolgreicher Ausführung, sonst false.
 
----
+Beispiel:
+
+```php
+KODIINPUT_Back(12345); // true
+```
+
+### Anzeigen
 
 ```php
 bool KODIINPUT_ShowPlayerProcessInfo(integer $InstanzID);
@@ -157,7 +165,30 @@ bool KODIINPUT_ShowPlayerProcessInfo(integer $InstanzID);
 
 Zeigt die Informationen zur Wiedergabe (Decoder, Bildformat usw.) an.  
 
-Rückgabe: true bei erfolgreicher Ausführung, sonst false.  
+Rückgabe: true bei erfolgreicher Ausführung, sonst false.
+
+Beispiel:
+
+```php
+KODIINPUT_ShowPlayerProcessInfo(12345); // true
+```
+
+### Aktionen, Tasten und Text
+
+```php
+bool KODIINPUT_ExecuteAction(integer $InstanzID, string $Action);
+```
+
+Sendet die in `$Action` übergebene Kodi-Aktion (z. B. `back`, `fullscreen`, `playpause`).  
+Liefert `true` bei Erfolg, sonst `false`.
+
+Hinweis: Eine unbekannte Aktion meldet die Funktion mit "Unbekannte Aktion.".
+
+Beispiel:
+
+```php
+KODIINPUT_ExecuteAction(12345, 'back'); // true
+```
 
 ---
 
@@ -172,7 +203,28 @@ Ausgeführt wird die Funktion, welche in der Tastenbelegung (Keymap) von Kodi f�
 - `$Keymap`: Tastenbelegung: 'KB' (Tastatur), 'XG' (Xbox-Gamepad), 'R1' oder 'R2' (Fernbedienungen).
 - `$HoldTime`: Dauer des Tastendrucks in Millisekunden (0 = kurzer Druck).
 
-Rückgabe: true bei erfolgreicher Ausführung, sonst false.  
+Rückgabe: true bei erfolgreicher Ausführung, sonst false.
+
+Beispiel:
+
+```php
+KODIINPUT_ButtonEvent(12345, 'home', 'KB', 0); // true
+```
+
+---
+
+```php
+bool KODIINPUT_SendText(integer $InstanzID, string $Text, bool $Done);
+```
+
+Sendet den in `$Text` enthaltenen Text an Kodi. Mit `$Done = true` wird die Eingabe abgeschlossen.  
+Liefert `true` bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+KODIINPUT_SendText(12345, 'Test', false); // true
+```
 
 ## 8. Aktionen
 

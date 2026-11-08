@@ -109,14 +109,15 @@ bool KODIGUI_SetFullscreen(integer $InstanzID, bool $Value);
 De-/Aktiviert den Vollbildmodus.  
 Liefert `true` bei Erfolg, sonst `false`.
 
----
+- `$Value`: True für Vollbild aktiv, False bei inaktiv.
+
+Hinweis: Im Test lieferte `SetFullscreen(12345, true)` den Fehler "Fehler beim Setzen des Vollbildmodus." (Kodi zeigte das Fenster "Bilder" ohne Wiedergabe), `false` lieferte `true`.
+
+Beispiel:
 
 ```php
-bool KODIGUI_ShowNotification(integer $InstanzID, string $Title, string $Message, string $Image, integer $Timeout);
+KODIGUI_SetFullscreen(12345, false); // true
 ```
-
-Erzeugt eine Benachrichtigung auf dem Kodi-Bildschirm.  
-Liefert `true` bei Erfolg, sonst `false`.
 
 ---
 
@@ -127,36 +128,15 @@ bool KODIGUI_ActivateWindow(integer $InstanzID, string $Window);
 Aktiviert ein bestimmtes Fenster in Kodi.  
 Liefert `true` bei Erfolg, sonst `false`.
 
----
+- `$Window`: Das zu aktivierende Fenster
+
+Hinweis: Ein unbekannter Fenstername wird von Kodi mit -32602 abgelehnt.
+
+Beispiel:
 
 ```php
-bool KODIGUI_RequestState(integer $InstanzID, string $Ident);
+KODIGUI_ActivateWindow(12345, 'home'); // true
 ```
-
-Fordert den Wert einer Statusvariable an.  
-Es ist der Ident der Statusvariable zu übergeben (`CurrentWindow`, `CurrentControl`, `Skin`, `Fullscreen`).  
-Liefert `true` bei Erfolg, sonst `false`.
-
----
-
-```php
-bool KODIGUI_ActivateScreenSaver(integer $InstanzID);
-```
-
-Startet den Bildschirmschoner von Kodi.  
-
-Rückgabe: true bei erfolgreicher Ausführung, sonst false.  
-
----
-
-```php
-bool KODIGUI_DeactivateScreenSaver(integer $InstanzID);
-```
-
-Beendet den Bildschirmschoner von Kodi. Kodi kennt dafür keine eigene Methode,  
-jede Eingabe beendet ihn. Gesendet wird die Eingabeaktion 'noop', welche sonst nichts auslöst.  
-
-Rückgabe: true bei erfolgreicher Ausführung, sonst false.  
 
 ---
 
@@ -169,7 +149,67 @@ Aktiviert ein Fenster mit einem Parameter (z.B. einem Pfad oder einer Datenbank-
 - `$Window`: Das zu aktivierende Fenster
 - `$Parameter`: Der Parameter für das Fenster
 
-Rückgabe: true bei Erfolg, sonst false.  
+Rückgabe: true bei Erfolg, sonst false.
+
+Beispiel:
+
+```php
+KODIGUI_ActivateWindowEx(12345, 'videos', 'movietitles'); // true
+```
+
+---
+
+```php
+bool KODIGUI_ShowNotification(integer $InstanzID, string $Title, string $Message, string $Image, integer $Timeout);
+```
+
+Erzeugt eine Benachrichtigung auf dem Kodi-Bildschirm.  
+Liefert `true` bei Erfolg, sonst `false`.
+
+- `$Title`: Der Titel der Benachrichtigung.
+- `$Message`: Der Text der Benachrichtigung.
+- `$Image`: Symbol: `info`, `warning`, `error` oder der Pfad zu einem Bild; leer für kein Symbol.
+- `$Timeout`: Anzeigedauer in Millisekunden (mindestens 1500); 0 für den Standard von Kodi (5000).
+
+Beispiel:
+
+```php
+KODIGUI_ShowNotification(12345, 'Symcon', 'Testmeldung', '', 3000); // true
+KODIGUI_ShowNotification(12345, 'Symcon', 'Mit Symbol', 'info', 3000); // true
+```
+
+---
+
+```php
+bool KODIGUI_ActivateScreenSaver(integer $InstanzID);
+```
+
+Startet den Bildschirmschoner von Kodi.  
+
+Rückgabe: true bei erfolgreicher Ausführung, sonst false.
+
+Beispiel:
+
+```php
+KODIGUI_ActivateScreenSaver(12345); // true
+```
+
+---
+
+```php
+bool KODIGUI_DeactivateScreenSaver(integer $InstanzID);
+```
+
+Beendet den Bildschirmschoner von Kodi. Kodi kennt dafür keine eigene Methode,  
+jede Eingabe beendet ihn. Gesendet wird die Eingabeaktion 'noop', welche sonst nichts auslöst.  
+
+Rückgabe: true bei erfolgreicher Ausführung, sonst false.
+
+Beispiel:
+
+```php
+KODIGUI_DeactivateScreenSaver(12345); // true
+```
 
 ---
 
@@ -181,7 +221,16 @@ Liest InfoLabels von Kodi aus (z.B. 'System.BuildVersion', 'Player.Title', 'Weat
 
 - `$Labels`: Liste der InfoLabels.
 
-Rückgabe: Array InfoLabel => Wert (String) oder false bei Fehler.  
+Rückgabe: Array InfoLabel => Wert (String) oder false bei Fehler.
+
+Hinweis: Eine leere Liste meldet die Funktion mit "Keine Einträge zum Abfragen angegeben.".
+
+Beispiel:
+
+```php
+$Labels = KODIGUI_GetInfoLabels(12345, ['System.Time', 'System.CurrentWindow', 'System.BuildVersion']);
+// ['System.BuildVersion' => '21.3 (21.3.0) Git:20251031-a3a448d26b', 'System.CurrentWindow' => 'Bilder', 'System.Time' => '16:59']
+```
 
 ---
 
@@ -193,7 +242,26 @@ Liest boolesche Bedingungen von Kodi aus (z.B. 'Player.Playing', 'System.ScreenS
 
 - `$Booleans`: Liste der Bedingungen.
 
-Rückgabe: Array Bedingung => Wert oder false bei Fehler.  
+Rückgabe: Array Bedingung => Wert oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Werte = KODIGUI_GetInfoBooleans(12345, ['System.ScreenSaverActive', 'Player.HasMedia', 'System.IsFullscreen']);
+// ['Player.HasMedia' => false, 'System.IsFullscreen' => false, 'System.ScreenSaverActive' => true]
+```
+
+---
+
+```php
+bool KODIGUI_RequestState(integer $InstanzID, string $Ident);
+```
+
+Fordert den Wert einer Statusvariable an.  
+Es ist der Ident der Statusvariable zu übergeben (`CurrentWindow`, `CurrentControl`, `Skin`, `Fullscreen`).  
+Liefert `true` bei Erfolg, sonst `false`.
+
+- `$Ident`: Enthält den Names des "properties" welches angefordert werden soll.
 
 ## 8. Aktionen
 

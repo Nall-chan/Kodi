@@ -21,6 +21,10 @@ Ermöglicht das Verwalten, Bearbeiten und Darstellen von Kodi-Wiedergabelisten i
   - [Kachel Visualisierung](#kachel-visualisierung)
   - [WebFront Visualisierung](#webfront-visualisierung)
 - [7. PHP-Befehlsreferenz](#7-php-befehlsreferenz)
+  - [Playlist lesen und Eintrag wählen](#playlist-lesen-und-eintrag-wählen)
+  - [Einträge hinzufügen (Add)](#einträge-hinzufügen-add)
+  - [Einträge einfügen (Insert)](#einträge-einfügen-insert)
+  - [Einträge entfernen und tauschen](#einträge-entfernen-und-tauschen)
 - [8. Aktionen](#8-aktionen)
 - [9. Anhang](#9-anhang)
   - [1. Changelog](#1-changelog)
@@ -117,6 +121,97 @@ Tritt ein Fehler auf, wird eine Warnung erzeugt.
 > [!NOTE]
 > Ein Mischen verschiedener Medienarten (Audio, Video, Bilder) in einer Playlist ist nicht möglich.
 
+### Playlist lesen und Eintrag wählen
+
+```php
+array|false KODIPLAYLIST_Get(integer $InstanzID);
+```
+
+Gibt alle Einträge der Playlist als Array zurück.  
+Liefert ein assoziatives Array bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+$Liste = KODIPLAYLIST_Get(12345);
+// [['id' => 224761, 'type' => 'song', 'title' => 'Kibou ni Tsuite (off vocal ver.)', 'artist' => ['NO NAME'], 'album' => 'Kibou ni Tsuite', 'duration' => 245, 'year' => 2012, ...]]
+// Bei leerer Playlist: []
+```
+
+---
+
+```php
+false|array KODIPLAYLIST_GetPlaylists(integer $InstanzID);
+```
+
+Gibt alle Playlisten von Kodi mit ihrer ID und ihrem Typ zurück.  
+
+Rückgabe: Array mit den Playlisten (playlistid, type) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Listen = KODIPLAYLIST_GetPlaylists(12345); // 3 Einträge
+// [['playlistid' => 0, 'type' => 'audio'], ['playlistid' => 1, 'type' => 'video'], ...]
+```
+
+---
+
+```php
+false|array KODIPLAYLIST_GetItem(integer $InstanzID, integer $Index);
+```
+
+Gibt ein Eintrag der Playlist zurück.  
+
+- `$Index`: Index des Items welche gelesen werden soll.
+
+Rückgabe: Das Array mit den Eigenschaften des Item, im Fehlerfall `false`.
+
+Beispiel:
+
+```php
+$Item = KODIPLAYLIST_GetItem(12345, 1);
+// [['id' => 314714, 'type' => 'song', 'title' => 'Kibou ni Tsuite', 'artist' => ['NO NAME'], 'duration' => 246]]
+```
+
+---
+
+```php
+bool KODIPLAYLIST_GoTo(integer $InstanzID, integer $Index);
+```
+
+Springt zu einem Eintrag der Playlist und startet die Wiedergabe.  
+
+- `$Index`: Position des Eintrags in der Playlist (beginnend bei 0).
+
+Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
+
+Beispiel:
+
+```php
+KODIPLAYLIST_GoTo(12345, 1); // true
+```
+
+### Einträge hinzufügen (Add)
+
+```php
+bool KODIPLAYLIST_AddGenre(integer $InstanzID, integer $GenreId);
+```
+
+Fügt der Playlist eine komplettes Genre hinzu.  
+
+- `$GenreId`: Die Id des Genres (`genreid`) aus `KODIAUDIOLIB_GetGenres` bzw. `KODIVIDEOLIB_GetGenres`.
+
+Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
+
+Beispiel:
+
+```php
+KODIPLAYLIST_AddGenre(12345, 2); // true
+```
+
+---
+
 ```php
 bool KODIPLAYLIST_AddSong(integer $InstanzID, integer $SongId);
 bool KODIPLAYLIST_AddAlbum(integer $InstanzID, integer $AlbumId);
@@ -132,6 +227,135 @@ bool KODIPLAYLIST_AddDirectoryRecursive(integer $InstanzID, string $Directory);
 Fügt Einträge ans Ende der Playlist an.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+- `$SongId`: Die Id des Songs (`songid`) aus `KODIAUDIOLIB_GetSongs`.
+- `$AlbumId`: Die Id des Albums (`albumid`) aus `KODIAUDIOLIB_GetAlbums`.
+- `$ArtistId`: Die Id des Künstlers (`artistid`) aus `KODIAUDIOLIB_GetArtists`.
+- `$MovieId`: Die Id des Films (`movieid`) aus `KODIVIDEOLIB_GetMovies`.
+- `$EpisodeId`: Die Id der Episode (`episodeid`) aus `KODIVIDEOLIB_GetEpisodes`.
+- `$MusicvideoId`: Die Id des Musikvideos (`musicvideoid`) aus `KODIVIDEOLIB_GetMusicVideos`.
+- `$File`: Pfad der Datei aus Sicht von Kodi, z.B. aus `KODIFILES_GetDirectory`.
+- `$Directory`: Pfad des Verzeichnisses aus Sicht von Kodi, z.B. aus `KODIFILES_GetSources`.
+
+Hinweis: Bei einem defekten Bibliothekseintrag meldet Kodi -32602 "Invalid params" (im Test bei `AddAlbum` mit einem einzelnen Album).
+
+Beispiel:
+
+```php
+KODIPLAYLIST_AddSong(12345, 224761); // true
+KODIPLAYLIST_AddAlbum(12345, 251); // true
+KODIPLAYLIST_AddArtist(12345, 196); // true
+KODIPLAYLIST_AddFile(12345, 'smb://server/freigabe/Musik/Album/Titel.mp3'); // true
+KODIPLAYLIST_AddDirectory(12345, 'smb://server/freigabe/Musik/Album/'); // true
+KODIPLAYLIST_AddDirectoryRecursive(12345, 'smb://server/freigabe/Musik/'); // true
+```
+
+### Einträge einfügen (Insert)
+
+```php
+bool KODIPLAYLIST_InsertArtist(integer $InstanzID, integer $ArtistId, integer $Position);
+```
+
+Fügt in der Playlist alle Items eines Artist ein.  
+Alle anderen Einträge werden automatisch nach hinten verschoben.  
+
+- `$ArtistId`: Die Id des Künstlers (`artistid`) aus `KODIAUDIOLIB_GetArtists`.
+- `$Position`: Startposition des Album in der Playlist.
+
+Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
+
+Beispiel:
+
+```php
+KODIPLAYLIST_InsertArtist(12345, 196, 0); // true
+KODIPLAYLIST_InsertAlbum(12345, 251, 0); // true
+KODIPLAYLIST_InsertSong(12345, 224761, 1); // true
+KODIPLAYLIST_InsertFile(12345, 'smb://server/freigabe/Musik/Album/Titel.mp3', 0); // true
+```
+
+---
+
+```php
+bool KODIPLAYLIST_InsertDirectory(integer $InstanzID, string $Directory, integer $Position);
+```
+
+Fügt in der Playlist alle Item eines Verzeichnisses ein.  
+Alle anderen Einträge werden automatisch nach hinten verschoben.  
+
+- `$Directory`: Pfad des Verzeichnisses aus Sicht von Kodi, z.B. aus `KODIFILES_GetSources`.
+- `$Position`: Startposition des Album in der Playlist.
+
+Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
+
+---
+
+```php
+bool KODIPLAYLIST_InsertDirectoryRecursive(integer $InstanzID, string $Directory, integer $Position);
+```
+
+Fügt in der Playlist alle Item eines Verzeichnisses, sowie dessen Unterverzeichnisse, ein.  
+Alle anderen Einträge werden automatisch nach hinten verschoben.  
+
+- `$Directory`: Pfad des Verzeichnisses aus Sicht von Kodi, z.B. aus `KODIFILES_GetSources`.
+- `$Position`: Startposition des Album in der Playlist.
+
+Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
+
+---
+
+```php
+bool KODIPLAYLIST_InsertEpisode(integer $InstanzID, integer $EpisodeId, integer $Position);
+```
+
+Fügt in der Playlist eine Episode ein.  
+Alle anderen Einträge werden automatisch nach hinten verschoben.  
+
+- `$EpisodeId`: Die Id der Episode (`episodeid`) aus `KODIVIDEOLIB_GetEpisodes`.
+- `$Position`: Startposition des Album in der Playlist.
+
+Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
+
+---
+
+```php
+bool KODIPLAYLIST_InsertGenre(integer $InstanzID, integer $GenreId, integer $Position);
+```
+
+Fügt in der Playlist eine komplettes Genre ein.  
+Alle anderen Einträge werden automatisch nach hinten verschoben.  
+
+- `$GenreId`: Die Id des Genres (`genreid`) aus `KODIAUDIOLIB_GetGenres` bzw. `KODIVIDEOLIB_GetGenres`.
+- `$Position`: Startposition des Album in der Playlist.
+
+Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
+
+---
+
+```php
+bool KODIPLAYLIST_InsertMovie(integer $InstanzID, integer $MovieId, integer $Position);
+```
+
+Fügt in der Playlist ein Filme ein.  
+Alle anderen Einträge werden automatisch nach hinten verschoben.  
+
+- `$MovieId`: Die Id des Films (`movieid`) aus `KODIVIDEOLIB_GetMovies`.
+- `$Position`: Startposition des Album in der Playlist.
+
+Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
+
+---
+
+```php
+bool KODIPLAYLIST_InsertMusicVideo(integer $InstanzID, integer $MusicvideoId, integer $Position);
+```
+
+Fügt in der Playlist ein Musicvideo ein.  
+Alle anderen Einträge werden automatisch nach hinten verschoben.  
+
+- `$MusicvideoId`: Die Id des Musikvideos (`musicvideoid`) aus `KODIVIDEOLIB_GetMusicVideos`.
+- `$Position`: Startposition des Album in der Playlist.
+
+Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
+
 ---
 
 ```php
@@ -143,7 +367,12 @@ bool KODIPLAYLIST_InsertFile(integer $InstanzID, string $File, integer $Position
 Fügt Einträge an einer bestimmten Position in die Playlist ein.  
 Liefert `true` bei Erfolg, sonst `false`.
 
----
+- `$SongId`: Die Id des Songs (`songid`) aus `KODIAUDIOLIB_GetSongs`.
+- `$Position`: Position in der Playlist, an der eingefügt wird (beginnend bei 0).
+- `$AlbumId`: Die Id des Albums (`albumid`) aus `KODIAUDIOLIB_GetAlbums`.
+- `$File`: Pfad der Datei aus Sicht von Kodi, z.B. aus `KODIFILES_GetDirectory`.
+
+### Einträge entfernen und tauschen
 
 ```php
 bool KODIPLAYLIST_Remove(integer $InstanzID, integer $Position);
@@ -151,6 +380,16 @@ bool KODIPLAYLIST_Remove(integer $InstanzID, integer $Position);
 
 Entfernt einen Eintrag an der angegebenen Position aus der Playlist.  
 Liefert `true` bei Erfolg, sonst `false`.
+
+- `$Position`: Position in der Playlist, an der eingefügt wird (beginnend bei 0).
+
+Hinweis: Der Index wird nicht geprüft: auch `Remove(12345, 99999)` lieferte `true`.
+
+Beispiel:
+
+```php
+KODIPLAYLIST_Remove(12345, 3); // true
+```
 
 ---
 
@@ -161,6 +400,15 @@ bool KODIPLAYLIST_Swap(integer $InstanzID, integer $Position1, integer $Position
 Tauscht zwei Einträge innerhalb der Playlist.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+- `$Position1`: | $Position2 Positionen der Einträge welche untereinander getauscht werden.
+- `$Position2`: Die zweite Position in der Playlist.
+
+Beispiel:
+
+```php
+KODIPLAYLIST_Swap(12345, 1, 2); // true
+```
+
 ---
 
 ```php
@@ -170,158 +418,11 @@ bool KODIPLAYLIST_Clear(integer $InstanzID);
 Leert die gesamte Playlist.  
 Liefert `true` bei Erfolg, sonst `false`.
 
----
+Beispiel:
 
 ```php
-array|bool KODIPLAYLIST_Get(integer $InstanzID);
+KODIPLAYLIST_Clear(12345); // true
 ```
-
-Gibt alle Einträge der Playlist als Array zurück.  
-Liefert ein assoziatives Array bei Erfolg, sonst `false`.
-
----
-
-```php
-bool KODIPLAYLIST_GoTo(integer $InstanzID, integer $Index);
-```
-
-Springt zu einem Eintrag der Playlist und startet die Wiedergabe.  
-
-- `$Index`: Position des Eintrags in der Playlist (beginnend bei 0).
-
-Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.  
-
----
-
-```php
-false|array KODIPLAYLIST_GetPlaylists(integer $InstanzID);
-```
-
-Gibt alle Playlisten von Kodi mit ihrer ID und ihrem Typ zurück.  
-
-Rückgabe: Array mit den Playlisten (playlistid, type) oder false bei Fehler.  
-
----
-
-```php
-false|array KODIPLAYLIST_GetItem(integer $InstanzID, integer $Index);
-```
-
-Gibt ein Eintrag der Playlist zurück.  
-
-- `$Index`: Index des Items welche gelesen werden soll.
-
-Rückgabe: Das Array mit den Eigenschaften des Item, im Fehlerfall ein leeren Array.  
-
----
-
-```php
-bool KODIPLAYLIST_AddGenre(integer $InstanzID, integer $GenreId);
-```
-
-Fügt der Playlist eine komplettes Genre hinzu.  
-
-- `$GenreId`: ID des Genres.
-
-Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.  
-
----
-
-```php
-bool KODIPLAYLIST_InsertArtist(integer $InstanzID, integer $ArtistId, integer $Position);
-```
-
-Fügt in der Playlist alle Items eines Artist ein.  
-Alle anderen Einträge werden automatisch nach hinten verschoben.  
-
-- `$ArtistId`: ID des Artist.
-- `$Position`: Startposition des Album in der Playlist.
-
-Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.  
-
----
-
-```php
-bool KODIPLAYLIST_InsertDirectory(integer $InstanzID, string $Directory, integer $Position);
-```
-
-Fügt in der Playlist alle Item eines Verzeichnisses ein.  
-Alle anderen Einträge werden automatisch nach hinten verschoben.  
-
-- `$Directory`: Pfad welcher hinzugefügt werden soll.
-- `$Position`: Startposition des Album in der Playlist.
-
-Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.  
-
----
-
-```php
-bool KODIPLAYLIST_InsertDirectoryRecursive(integer $InstanzID, string $Directory, integer $Position);
-```
-
-Fügt in der Playlist alle Item eines Verzeichnisses, sowie dessen Unterverzeichnisse, ein.  
-Alle anderen Einträge werden automatisch nach hinten verschoben.  
-
-- `$Directory`: Pfad welcher hinzugefügt werden soll.
-- `$Position`: Startposition des Album in der Playlist.
-
-Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.  
-
----
-
-```php
-bool KODIPLAYLIST_InsertEpisode(integer $InstanzID, integer $EpisodeId, integer $Position);
-```
-
-Fügt in der Playlist eine Episode ein.  
-Alle anderen Einträge werden automatisch nach hinten verschoben.  
-
-- `$EpisodeId`: ID der Episode.
-- `$Position`: Startposition des Album in der Playlist.
-
-Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.  
-
----
-
-```php
-bool KODIPLAYLIST_InsertGenre(integer $InstanzID, integer $GenreId, integer $Position);
-```
-
-Fügt in der Playlist eine komplettes Genre ein.  
-Alle anderen Einträge werden automatisch nach hinten verschoben.  
-
-- `$GenreId`: ID des Genres welches hinzugefügt werden soll.
-- `$Position`: Startposition des Album in der Playlist.
-
-Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.  
-
----
-
-```php
-bool KODIPLAYLIST_InsertMovie(integer $InstanzID, integer $MovieId, integer $Position);
-```
-
-Fügt in der Playlist ein Filme ein.  
-Alle anderen Einträge werden automatisch nach hinten verschoben.  
-
-- `$MovieId`: ID des Filmes.
-- `$Position`: Startposition des Album in der Playlist.
-
-Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.  
-
----
-
-```php
-bool KODIPLAYLIST_InsertMusicVideo(integer $InstanzID, integer $MusicvideoId, integer $Position);
-```
-
-Fügt in der Playlist ein Musicvideo ein.  
-Alle anderen Einträge werden automatisch nach hinten verschoben.  
-
-- `$MusicvideoId`: ID des Musikvideos.
-- `$Position`: Startposition des Album in der Playlist.
-
-Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.  
 
 ## 8. Aktionen
 

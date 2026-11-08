@@ -65,6 +65,7 @@ class HTMLTableLegacy
      * Ausgeführt wird nur der Teil bis zur Marke '### Konfig ENDE', ohne Script-Engine.
      * Damit funktioniert es auch beim Start von Symcon und bei Skripten mit kurzem Open-Tag '<?'.
      *
+     * @access public
      * @param string $Content Inhalt des alten Skripts.
      * @return array|false Das Array $Config oder false, wenn es nicht gelesen werden konnte.
      */
@@ -105,6 +106,7 @@ class HTMLTableLegacy
      * Sichtbar sind danach genau die Spalten aus 'Spalten' in deren Reihenfolge, alle anderen werden ausgeblendet.
      * Spalten, die das Modul nicht kennt, werden übernommen.
      *
+     * @access public
      * @param array $Legacy Das Array $Config aus dem alten Skript.
      * @param array $Default Die Standardkonfiguration des Moduls (Table, Columns, Rows, Buttons).
      * @return array Neue Konfiguration (Table, Columns, Rows, Buttons).
@@ -224,6 +226,7 @@ class HTMLTableLegacy
     /**
      * Zerlegt einen CSS-Style in seine Deklarationen.
      *
+     * @access public
      * @param string $Css Inhalt eines style-Attributes.
      * @return array Liste aus [Name (klein), Wert, Deklaration].
      */
@@ -244,6 +247,7 @@ class HTMLTableLegacy
     /**
      * Wandelt eine CSS-Farbe im Format #rrggbb oder #rgb in einen Integer.
      *
+     * @access public
      * @param string $Color CSS-Farbe.
      * @return int|false Farbe als Integer oder false bei anderen Formaten (rgb(), Farbnamen).
      */
@@ -271,6 +275,7 @@ trait HTMLTable
     /**
      * Erzeugt die Standardkonfiguration einer Tabelle.
      *
+     * @access protected
      * @param array $ColumnDefinitions Liste aus [Schlüssel, Überschrift (englisch), Breite in em, sichtbar].
      * @param bool $WithActiveRow true, wenn die Tabelle eine aktive Zeile kennt (Playlist).
      * @param array $Buttons Liste aus ['class' => CSS-Klasse, 'style' => CSS].
@@ -310,6 +315,7 @@ trait HTMLTable
     /**
      * Registriert die Eigenschaften für das Design einer Tabelle.
      *
+     * @access protected
      * @param string $Prefix Präfix der Eigenschaften (leer bei nur einer Tabelle).
      * @param array $Default Standardkonfiguration aus GetDefaultTableConfig.
      */
@@ -329,6 +335,7 @@ trait HTMLTable
      * Die alte Eigenschaft ist nicht mehr registriert und wird aus der Konfiguration entfernt.
      * Es gibt daher genau einen Versuch: Ist das Skript nicht lesbar, gilt das Standard-Design.
      *
+     * @access protected
      * @param object $Configuration Die Konfiguration aus den Daten von Migrate.
      * @param string $LegacyProperty Name der alten Eigenschaft mit der Skript-ID.
      * @param string $Prefix Präfix der neuen Eigenschaften.
@@ -366,6 +373,7 @@ trait HTMLTable
     /**
      * Liest das Design einer Tabelle aus den Eigenschaften.
      *
+     * @access protected
      * @param string $Prefix Präfix der Eigenschaften.
      * @param bool $WithButtons true, wenn die Tabelle Buttons mit eigenen CSS-Klassen nutzt.
      * @return array Table (tag => style), Columns (nur sichtbare, sortiert, key => Spalte), Rows (row => Zeile), Buttons.
@@ -394,6 +402,7 @@ trait HTMLTable
     /**
      * Liefert den Header der HTML-Tabelle inkl. JS-Rückkanal.
      *
+     * @access protected
      * @param array $Config Design aus GetTableConfig.
      * @return string HTML-String
      */
@@ -476,6 +485,7 @@ sleep(10).then(() => {
      * Liefert eine Zeile der HTML-Tabelle.
      * Fehlende Felder, -1 und (optional) 0 werden leer dargestellt, Arrays kommagetrennt.
      *
+     * @access protected
      * @param array $Config Design aus GetTableConfig.
      * @param string $Row Zeilentyp (TableRow::Even, ::Odd oder ::Active).
      * @param array $Line Die Daten der Zeile (Schlüssel = Spalte).
@@ -514,6 +524,7 @@ sleep(10).then(() => {
     /**
      * Liefert den Footer der HTML-Tabelle.
      *
+     * @access protected
      * @return string HTML-String
      */
     protected function GetTableFooter(): string
@@ -526,6 +537,7 @@ sleep(10).then(() => {
     /**
      * Füllt ein ExpansionPanel im Konfigurationsformular mit den Listen für das Design einer Tabelle.
      *
+     * @access protected
      * @param array $Elements Elemente des Formulars (wird rekursiv durchsucht).
      * @param string $PanelName Name des ExpansionPanel.
      * @param string $Prefix Präfix der Eigenschaften.
@@ -553,6 +565,7 @@ sleep(10).then(() => {
     /**
      * Liefert die Listen für das Design einer Tabelle im Konfigurationsformular.
      *
+     * @access protected
      * @param string $Prefix Präfix der Eigenschaften.
      * @param bool $WithButtons true, wenn auch die Button-Styles angezeigt werden.
      * @return array Formular-Elemente
@@ -739,6 +752,7 @@ sleep(10).then(() => {
     /**
      * Baut ein style-Attribut aus mehreren CSS-Teilen.
      *
+     * @access private
      * @param array $Parts CSS-Teile (leere werden ignoriert).
      * @return string Das Attribut inkl. führendem Leerzeichen oder ein leerer String.
      */

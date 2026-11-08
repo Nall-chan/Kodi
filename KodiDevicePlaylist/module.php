@@ -30,12 +30,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  */
 class KodiDevicePlaylist extends KodiBase
 {
-    public const PropertyPlaylistID = 'PlaylistID';
-    public const PropertyShowPlaylist = 'showPlaylist';
-    public const ActionVisibleFormElementsPlaylist = 'showPlaylist';
-    public const Hook = 'KodiPlaylist';
-    /** Alte Eigenschaft mit der ID des Konfigurations-Skripts (bis 3.02), nur noch in Migrate vorhanden. */
-    public const LegacyPropertyConfigScript = 'Playlistconfig';
     public const FormPanelDesign = 'HTMLDesign';
     /**
      * PlaylistID für Audio
@@ -201,8 +195,8 @@ class KodiDevicePlaylist extends KodiBase
     {
         parent::Create();
         $this->PlaylistId = 0;
-        $this->RegisterPropertyInteger(self::PropertyPlaylistID, 0);
-        $this->RegisterPropertyBoolean(self::PropertyShowPlaylist, true);
+        $this->RegisterPropertyInteger(KodiProperties::PlaylistID, 0);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowPlaylist, true);
         $this->RegisterTableProperties('', $this->GetDefaultTableConfig(self::TableColumns, true));
     }
 
@@ -211,11 +205,13 @@ class KodiDevicePlaylist extends KodiBase
      * Überträgt das Design aus dem alten Konfigurations-Skript in die Eigenschaften.
      *
      * @access public
+     * @param string $JSONData Die Konfiguration der Instanz als JSON-String.
+     * @return string Die übernommene Konfiguration als JSON-String.
      */
     public function Migrate(string $JSONData): string
     {
         $Data = json_decode($JSONData);
-        if ($this->MigrateTableScript($Data->configuration, self::LegacyPropertyConfigScript, '', $this->GetDefaultTableConfig(self::TableColumns, true))) {
+        if ($this->MigrateTableScript($Data->configuration, KodiProperties::PlaylistConfigScript, '', $this->GetDefaultTableConfig(self::TableColumns, true))) {
             return json_encode($Data);
         }
         return '';
@@ -229,7 +225,7 @@ class KodiDevicePlaylist extends KodiBase
     public function Destroy(): void
     {
         if (!IPS_InstanceExists($this->InstanceID)) {
-            $this->UnregisterProfile('Tracklist.' . $this->InstanceID . '.Kodi');
+            $this->UnregisterProfile(KodiProfiles::Tracklist($this->InstanceID));
         }
         parent::Destroy();
     }
@@ -242,16 +238,16 @@ class KodiDevicePlaylist extends KodiBase
     public function ApplyChanges(): void
     {
         $this->UnregisterScript('WebHookPlaylist');
-        $this->PlaylistId = $this->ReadPropertyInteger(self::PropertyPlaylistID);
-        if ($this->ReadPropertyBoolean(self::PropertyShowPlaylist)) {
+        $this->PlaylistId = $this->ReadPropertyInteger(KodiProperties::PlaylistID);
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowPlaylist)) {
             $this->RegisterVariableString(KodiVariables::Playlist, $this->Translate('Playlist'), '~HTMLBox', 2);
-            $this->RegisterHook(self::Hook . $this->InstanceID);
+            $this->RegisterHook(KodiHooks::Playlist . $this->InstanceID);
         } else {
             $this->UnregisterVariable(KodiVariables::Playlist);
-            $this->UnregisterHook(self::Hook . $this->InstanceID);
+            $this->UnregisterHook(KodiHooks::Playlist . $this->InstanceID);
         }
-        $this->RegisterProfileInteger('Tracklist.' . $this->InstanceID . '.Kodi', '', '', '', 1, 1, 1);
-        $this->RegisterVariableInteger(KodiVariables::Position, $this->Translate('Playlist position'), 'Tracklist.' . $this->InstanceID . '.Kodi', 1);
+        $this->RegisterProfileInteger(KodiProfiles::Tracklist($this->InstanceID), '', '', '', 1, 1, 1);
+        $this->RegisterVariableInteger(KodiVariables::Position, $this->Translate('Playlist position'), KodiProfiles::Tracklist($this->InstanceID), 1);
         $this->EnableAction(KodiVariables::Position);
         $this->RegisterVariableString(KodiVariables::CurrentPlaylist, $this->Translate('Playlist'), '~Playlist', 3);
         $this->EnableAction(KodiVariables::CurrentPlaylist);
@@ -260,10 +256,17 @@ class KodiDevicePlaylist extends KodiBase
 
         parent::ApplyChanges();
     }
+
+    /**
+     * Liefert das Konfigurationsformular und blendet das Design-Panel abhängig von der Eigenschaft ein oder aus.
+     *
+     * @access public
+     * @return string Das Konfigurationsformular als JSON-String.
+     */
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
-        $this->FillTableFormPanel($Form['elements'], self::FormPanelDesign, '', $this->ReadPropertyBoolean(self::PropertyShowPlaylist));
+        $this->FillTableFormPanel($Form['elements'], self::FormPanelDesign, '', $this->ReadPropertyBoolean(KodiProperties::ShowPlaylist));
         return json_encode($Form);
     }
 
@@ -296,7 +299,7 @@ class KodiDevicePlaylist extends KodiBase
      * Gibt alle Einträge der Playlist als Array zurück.
      *
      * @access public
-     * @return array Das Array mit den Eigenschaften des Item, im Fehlerfall ein leeren Array.
+     * @return false|array Das Array mit den Eigenschaften des Item, im Fehlerfall ein leeren Array.
      */
     public function Get(): false|array
     {
@@ -316,7 +319,7 @@ class KodiDevicePlaylist extends KodiBase
      * Gibt alle Playlisten von Kodi mit ihrer ID und ihrem Typ zurück.
      *
      * @access public
-     * @return array|bool Array mit den Playlisten (playlistid, type) oder false bei Fehler.
+     * @return false|array Array mit den Playlisten (playlistid, type) oder false bei Fehler.
      */
     public function GetPlaylists(): false|array
     {
@@ -333,8 +336,8 @@ class KodiDevicePlaylist extends KodiBase
      * Gibt ein Eintrag der Playlist zurück.
      *
      * @access public
-     * @param int $Index Index des Items welche gelesen werden soll.
-     * @return array Das Array mit den Eigenschaften des Item, im Fehlerfall ein leeren Array.
+     * @param int $Index Position des Eintrags in der Playlist (beginnend bei 0).
+     * @return false|array Das Array mit den Eigenschaften des Item, im Fehlerfall ein leeren Array.
      */
     public function GetItem(int $Index): false|array
     {
@@ -354,7 +357,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt der Playlist ein Album hinzu.
      *
      * @access public
-     * @param int $AlbumId ID des Album.
+     * @param int $AlbumId Die Id des Albums (`albumid`) aus `KODIAUDIOLIB_GetAlbums`.
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function AddAlbum(int $AlbumId): bool
@@ -367,7 +370,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt der Playlist alle Item eines Artist hinzu.
      *
      * @access public
-     * @param int $ArtistId ID des Artist.
+     * @param int $ArtistId Die Id des Künstlers (`artistid`) aus `KODIAUDIOLIB_GetArtists`.
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function AddArtist(int $ArtistId): bool
@@ -380,7 +383,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt der Playlist alle Item eines Verzeichnisses hinzu.
      *
      * @access public
-     * @param string $Directory Pfad welcher hinzugefügt werden soll.
+     * @param string $Directory Pfad des Verzeichnisses aus Sicht von Kodi, z.B. aus `KODIFILES_GetSources`.
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function AddDirectory(string $Directory): bool
@@ -393,7 +396,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt der Playlist alle Item eines Verzeichnisses, sowie dessen Unterverzeichnisse, hinzu.
      *
      * @access public
-     * @param string $Directory Pfad welcher hinzugefügt werden soll.
+     * @param string $Directory Pfad des Verzeichnisses aus Sicht von Kodi, z.B. aus `KODIFILES_GetSources`.
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function AddDirectoryRecursive(string $Directory): bool
@@ -406,7 +409,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt der Playlist eine Episode hinzu.
      *
      * @access public
-     * @param int $EpisodeId ID der Episode.
+     * @param int $EpisodeId Die Id der Episode (`episodeid`) aus `KODIVIDEOLIB_GetEpisodes`.
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function AddEpisode(int $EpisodeId): bool
@@ -419,7 +422,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt der Playlist eine Datei hinzu.
      *
      * @access public
-     * @param string $File Pfad zu einer Datei.
+     * @param string $File Pfad der Datei aus Sicht von Kodi, z.B. aus `KODIFILES_GetDirectory`.
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function AddFile(string $File): bool
@@ -432,7 +435,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt der Playlist eine komplettes Genre hinzu.
      *
      * @access public
-     * @param int $GenreId ID des Genres.
+     * @param int $GenreId Die Id des Genres (`genreid`) aus `KODIAUDIOLIB_GetGenres` bzw. `KODIVIDEOLIB_GetGenres`.
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function AddGenre(int $GenreId): bool
@@ -445,7 +448,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt der Playlist ein Film hinzu.
      *
      * @access public
-     * @param int $MovieId ID des Filmes.
+     * @param int $MovieId Die Id des Films (`movieid`) aus `KODIVIDEOLIB_GetMovies`.
      * @return bool True bei Erfolg. Sonst false.
      */
     public function AddMovie(int $MovieId): bool
@@ -458,7 +461,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt der Playlist ein Musicvideo hinzu.
      *
      * @access public
-     * @param int $MusicvideoId ID des Musikvideos.
+     * @param int $MusicvideoId Die Id des Musikvideos (`musicvideoid`) aus `KODIVIDEOLIB_GetMusicVideos`.
      * @return bool True bei Erfolg. Sonst false.
      */
     public function AddMusicVideo(int $MusicvideoId): bool
@@ -471,7 +474,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt der Playlist ein Song hinzu.
      *
      * @access public
-     * @param int $SongId ID des Songs.
+     * @param int $SongId Die Id des Songs (`songid`) aus `KODIAUDIOLIB_GetSongs`.
      * @return bool True bei Erfolg. Sonst false.
      */
     public function AddSong(int $SongId): bool
@@ -507,8 +510,8 @@ class KodiDevicePlaylist extends KodiBase
      * Alle anderen Einträge werden automatisch nach hinten verschoben.
      *
      * @access public
-     * @param int $AlbumId ID des Album.
-     * @param int $Position Startposition des Album in der Playlist.
+     * @param int $AlbumId Die Id des Albums (`albumid`) aus `KODIAUDIOLIB_GetAlbums`.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function InsertAlbum(int $AlbumId, int $Position): bool
@@ -522,8 +525,8 @@ class KodiDevicePlaylist extends KodiBase
      * Alle anderen Einträge werden automatisch nach hinten verschoben.
      *
      * @access public
-     * @param int $ArtistId ID des Artist.
-     * @param int $Position Startposition des Album in der Playlist.
+     * @param int $ArtistId Die Id des Künstlers (`artistid`) aus `KODIAUDIOLIB_GetArtists`.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function InsertArtist(int $ArtistId, int $Position): bool
@@ -537,8 +540,8 @@ class KodiDevicePlaylist extends KodiBase
      * Alle anderen Einträge werden automatisch nach hinten verschoben.
      *
      * @access public
-     * @param string $Directory Pfad welcher hinzugefügt werden soll.
-     * @param int $Position Startposition des Album in der Playlist.
+     * @param string $Directory Pfad des Verzeichnisses aus Sicht von Kodi, z.B. aus `KODIFILES_GetSources`.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function InsertDirectory(string $Directory, int $Position): bool
@@ -552,8 +555,8 @@ class KodiDevicePlaylist extends KodiBase
      * Alle anderen Einträge werden automatisch nach hinten verschoben.
      *
      * @access public
-     * @param string $Directory Pfad welcher hinzugefügt werden soll.
-     * @param int $Position Startposition des Album in der Playlist.
+     * @param string $Directory Pfad des Verzeichnisses aus Sicht von Kodi, z.B. aus `KODIFILES_GetSources`.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function InsertDirectoryRecursive(string $Directory, int $Position): bool
@@ -567,8 +570,8 @@ class KodiDevicePlaylist extends KodiBase
      * Alle anderen Einträge werden automatisch nach hinten verschoben.
      *
      * @access public
-     * @param int $EpisodeId ID der Episode.
-     * @param int $Position Startposition des Album in der Playlist.
+     * @param int $EpisodeId Die Id der Episode (`episodeid`) aus `KODIVIDEOLIB_GetEpisodes`.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function InsertEpisode(int $EpisodeId, int $Position): bool
@@ -582,8 +585,8 @@ class KodiDevicePlaylist extends KodiBase
      * Alle anderen Einträge werden automatisch nach hinten verschoben.
      *
      * @access public
-     * @param string $File Pfad zu einer Datei.
-     * @param int $Position Startposition des Album in der Playlist.
+     * @param string $File Pfad der Datei aus Sicht von Kodi, z.B. aus `KODIFILES_GetDirectory`.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function InsertFile(string $File, int $Position): bool
@@ -597,8 +600,8 @@ class KodiDevicePlaylist extends KodiBase
      * Alle anderen Einträge werden automatisch nach hinten verschoben.
      *
      * @access public
-     * @param int $GenreId ID des Genres welches hinzugefügt werden soll.
-     * @param int $Position Startposition des Album in der Playlist.
+     * @param int $GenreId Die Id des Genres (`genreid`) aus `KODIAUDIOLIB_GetGenres` bzw. `KODIVIDEOLIB_GetGenres`.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function InsertGenre(int $GenreId, int $Position): bool
@@ -612,8 +615,8 @@ class KodiDevicePlaylist extends KodiBase
      * Alle anderen Einträge werden automatisch nach hinten verschoben.
      *
      * @access public
-     * @param int $MovieId ID des Filmes.
-     * @param int $Position Startposition des Album in der Playlist.
+     * @param int $MovieId Die Id des Films (`movieid`) aus `KODIVIDEOLIB_GetMovies`.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function InsertMovie(int $MovieId, int $Position): bool
@@ -627,8 +630,8 @@ class KodiDevicePlaylist extends KodiBase
      * Alle anderen Einträge werden automatisch nach hinten verschoben.
      *
      * @access public
-     * @param int $MusicvideoId ID des Musikvideos.
-     * @param int $Position Startposition des Album in der Playlist.
+     * @param int $MusicvideoId Die Id des Musikvideos (`musicvideoid`) aus `KODIVIDEOLIB_GetMusicVideos`.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function InsertMusicVideo(int $MusicvideoId, int $Position): bool
@@ -642,8 +645,8 @@ class KodiDevicePlaylist extends KodiBase
      * Alle anderen Einträge werden automatisch nach hinten verschoben.
      *
      * @access public
-     * @param int $SongId ID des Songs.
-     * @param int $Position Startposition des Album in der Playlist.
+     * @param int $SongId Die Id des Songs (`songid`) aus `KODIAUDIOLIB_GetSongs`.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @return bool TRUE bei erfolgreicher Ausführung, sonst FALSE.
      */
     public function InsertSong(int $SongId, int $Position): bool
@@ -657,7 +660,7 @@ class KodiDevicePlaylist extends KodiBase
      * Alle anderen Einträge werden automatisch nach vorne verschoben.
      *
      * @access public
-     * @param int $Position Eintrag welcher entfernt wird.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @return bool True bei Erfolg. Sonst false.
      */
     public function Remove(int $Position): bool
@@ -680,6 +683,7 @@ class KodiDevicePlaylist extends KodiBase
      *
      * @access public
      * @param int $Position1 | $Position2 Positionen der Einträge welche untereinander getauscht werden.
+     * @param int $Position2 Die zweite Position in der Playlist.
      * @return bool True bei Erfolg. Sonst false.
      */
     public function Swap(int $Position1, int $Position2): bool
@@ -706,7 +710,7 @@ class KodiDevicePlaylist extends KodiBase
     protected function ActionHandler(string $Ident, mixed $Value): void
     {
         switch ($Ident) {
-            case self::ActionVisibleFormElementsPlaylist:
+            case KodiProperties::ShowPlaylist:
                 $this->UpdateFormField(self::FormPanelDesign, 'visible', (bool) $Value);
                 return;
             case 'position':
@@ -941,7 +945,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt ein Item in die PlayList ein.
      *
      * @access private
-     * @param int $Index Der Index des Items.
+     * @param int $Index Position des Eintrags in der Playlist (beginnend bei 0).
      * @param array $item Das einzufügende Item.
      */
     private function AddItemToPlayList(int $Index, array $item): void
@@ -971,7 +975,7 @@ class KodiDevicePlaylist extends KodiBase
             return;
         }
         $this->SendDebug('RefreshPlaylist', $Data, 0);
-        $Name = 'Tracklist.' . $this->InstanceID . '.Kodi';
+        $Name = KodiProfiles::Tracklist($this->InstanceID);
         if (!IPS_VariableProfileExists($Name)) {
             IPS_CreateVariableProfile($Name, 1);
             IPS_SetVariableProfileValues($Name, (count($Data) == 0 ? 0 : 1), count($Data), 1);
@@ -1029,7 +1033,7 @@ class KodiDevicePlaylist extends KodiBase
             ]));
         }
 
-        if (!$this->ReadPropertyBoolean(self::PropertyShowPlaylist)) {
+        if (!$this->ReadPropertyBoolean(KodiProperties::ShowPlaylist)) {
             return;
         }
         $Config = $this->GetTableConfig();
@@ -1068,7 +1072,7 @@ class KodiDevicePlaylist extends KodiBase
                 $Line['Play'] = ($Line['Position'] == $CurrentTrack ? '<div class="iconMediumSpinner ipsIconArrowRight" style="width: 100%; background-position: center center;"></div>' : '');
                 $LineSecret = rawurlencode(base64_encode(sha1($NewSecret . '0' . $Line['Position'], true)));
                 $Row = $Line['Position'] == $CurrentTrack ? \KodiBase\TableRow::Active : ($pos % 2 ? \KodiBase\TableRow::Odd : \KodiBase\TableRow::Even);
-                $OnClick = 'onclick="xhrGet' . $this->InstanceID . '({ url: \'hook/KodiPlaylist' . $this->InstanceID . '?Index=' . $Line['Position'] . '&Secret=' . $LineSecret . '\' })"';
+                $OnClick = 'onclick="xhrGet' . $this->InstanceID . '({ url: \'hook/' . KodiHooks::Playlist . $this->InstanceID . '?Index=' . $Line['Position'] . '&Secret=' . $LineSecret . '\' })"';
                 $HTMLData .= $this->GetTableRow($Config, $Row, $Line, $OnClick, true);
                 $pos++;
             }
@@ -1105,7 +1109,7 @@ class KodiDevicePlaylist extends KodiBase
      * Fügt der Playlist ein Item, an einer bestimmten Position, hinzu.
      *
      * @access private
-     * @param int $Position Position des Item in der Playlist.
+     * @param int $Position Position in der Playlist, an der eingefügt wird (beginnend bei 0).
      * @param string $ItemTyp Der Typ des Item.
      * @param mixed $ItemValue Der Wert des Item.
      * @param array $Ext Zusätzliche Felder des Item, z.B. ['recursive' => true] (optional).

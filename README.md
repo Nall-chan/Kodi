@@ -205,6 +205,11 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 **Fehlerbehebungen**
 
 - Player: Änderungen von `repeat`, `shuffled`, Untertitel und weiteren Eigenschaften, die Kodi per Ereignis meldet (`OnPropertyChanged`), werden jetzt in die Variablen übernommen.  
+- AudioLibrary: `GetAlbumDetails`, `GetRecentlyAddedAlbums` und `GetRecentlyPlayedAlbums` lieferten einen Kodi-Fehler (nicht unterstützte Eigenschaft `genreid`).  
+- PVR: `GetChannelGroups`, `GetChannelGroupDetails`, `GetTimers` und `GetTimerDetails` sendeten ungültige Parameter an Kodi.  
+- Player: `GetItem` brach beim Bilder-Player mit einem Fehler ab und liefert ohne laufende Wiedergabe jetzt `false`.  
+- Einstellungen: `SetSkinSettingValueBoolean` und `SetSkinSettingValueString` meldeten einen Fehler, obwohl Kodi den Wert übernommen hatte.  
+- Splitter: Die Wartezeit auf die Antwort von Kodi beträgt jetzt 10 Sekunden (vorher 5). Dadurch melden Befehle, die Kodi langsam ausführt (z. B. Öffnen von Medien auf Netzwerkfreigaben), seltener „Keine Antwort von Kodi“.  
 - Splitter: Die Zerlegung des Datenstroms von Kodi beachtet Zeichenketten, ein `}{` im Text (z. B. in einem Titel) zerstört keine Nachricht mehr. Ungültige Daten blockieren nachfolgende Nachrichten nicht mehr.  
 - Splitter: Der KeepAlive-Ping wartet bis zu 15 Sekunden und wird einmal wiederholt. Dadurch geht der Splitter bei kurzzeitig ausgelasteten Kodi-Geräten (z. B. langsame Netzwerkfreigaben) nicht mehr fälschlich in den Fehlerstatus.  
   

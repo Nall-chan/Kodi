@@ -99,11 +99,13 @@ Für alle Befehle gilt:
 Tritt ein Fehler auf, wird eine Warnung erzeugt.
 
 ```php
-array|bool KODIFAV_GetFavorites(integer $InstanzID, string $Type);
+array|false KODIFAV_GetFavorites(integer $InstanzID, string $Type);
 ```
 
 Liest die Eigenschaften der Favoriten aus, welche dem übergebenen Typ entsprechen (`all`, `media`, `window`, `script` oder `unknown`).  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
+
+- `$Type`: Der Typ der zu suchenden Favoriten.
 
 | Index           |  Typ   | Beschreibung                        |
 | :-------------- | :----: | :---------------------------------- |
@@ -114,6 +116,17 @@ Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 | windowparameter | string | Parameter für das Ziel-Fenster      |
 | path            | string | Pfad zum Favoriten (Script & Media) |
 
+Hinweis: Getestete Werte für `$Type`: `all`, `media`, `window`, `script` und `unknown`.
+
+Beispiel:
+
+```php
+$Favoriten = KODIFAV_GetFavorites(12345, 'window'); // 5 Einträge
+// $Favoriten[0]: ['title' => 'AKB0048 Complete Vocal Collection', 'type' => 'window', 'window' => 'music', 'windowparameter' => 'musicdb://albums/235/', ...]
+$Favoriten = KODIFAV_GetFavorites(12345, 'script');
+// [['title' => 'Forum Browser', 'type' => 'script', 'path' => 'script.forum.browser', ...]]
+```
+
 ---
 
 ```php
@@ -122,6 +135,10 @@ bool KODIFAV_LoadFavoriteMedia(integer $InstanzID, string $Path);
 
 Lädt einen Favoriten vom Typ Media.  
 Liefert `true` bei Erfolg, sonst `false`.
+
+- `$Path`: Der Pfad des Favoriten.
+
+Hinweis: Ein leerer Pfad wird von Kodi abgelehnt (Fehler -32602 "Invalid params").
 
 ---
 
@@ -132,6 +149,10 @@ bool KODIFAV_LoadFavoriteScript(integer $InstanzID, string $Script);
 Lädt einen Favoriten vom Typ Script.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+- `$Script`: Das Script des Favoriten.
+
+Hinweis: Eine leere Addon-ID wird von Kodi abgelehnt (Fehler -32602 "Invalid params").
+
 ---
 
 ```php
@@ -141,8 +162,17 @@ bool KODIFAV_LoadFavoriteWindow(integer $InstanzID, string $Window, string $Wind
 Lädt einen Favoriten vom Typ Window.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+- `$Window`: Das Ziel-Fenster des Favoriten.
+- `$WindowParameter`: Die Parameter für das Ziel-Fenster des Favoriten.
+
 > [!WARNING]
 > Die Funktionen `KODIFAV_LoadFavouriteMedia`, `KODIFAV_LoadFavouriteScript`, `KODIFAV_LoadFavouriteWindow`, `KODIFAV_GetFavourites` und `KODIFAV_RefreshFavouriteList` (Schreibweise „Favourite“) sind veraltet. Sie funktionieren bis Version 3.20 weiter, schreiben aber bei jedem Aufruf eine Warnung ins Log.
+
+Beispiel:
+
+```php
+KODIFAV_LoadFavoriteWindow(12345, 'home', ''); // true
+```
 
 ---
 
@@ -160,7 +190,15 @@ Achtung: Kodi schaltet um. Existiert der Favorit bereits, wird er entfernt.
 - `$WindowParameter`: Parameter für das Fenster (optional, nur bei window).
 - `$Thumbnail`: Pfad zum Vorschaubild (optional).
 
-Rückgabe: True bei Erfolg, sonst false.  
+Rückgabe: True bei Erfolg, sonst false.
+
+Hinweis: Kodi schaltet den Favoriten um: Ein zweiter Aufruf mit denselben Werten entfernt den Favoriten wieder. Bei `media` mit leerem Pfad meldet die Funktion "Der Pfad darf nicht leer sein.".
+
+Beispiel:
+
+```php
+KODIFAV_AddFavorite(12345, 'Symcon Test', 'window', '', 'videos', 'movietitles', ''); // true
+```
 
 ---
 
@@ -170,7 +208,13 @@ bool KODIFAV_RefreshFavoriteList(integer $InstanzID);
 
 Erzeugt aus der Liste der Favoriten eine HTML-Tabelle für eine ~HTMLBox-Variable (wird auch vom Timer aufgerufen).  
 
-Rückgabe: True bei Erfolg, sonst false.  
+Rückgabe: True bei Erfolg, sonst false.
+
+Beispiel:
+
+```php
+KODIFAV_RefreshFavoriteList(12345); // true
+```
 
 ## 8. Aktionen
 

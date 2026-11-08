@@ -23,14 +23,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  */
 class KodiDeviceInput extends KodiBase
 {
-    public const PropertyShowSVGRemote = 'showSVGRemote';
-    public const PropertyShowNavigationButtons = 'showNavigationButtons';
-    public const PropertyShowControlButtons = 'showControlButtons';
-    public const PropertyShowInputRequested = 'showInputRequested';
-    public const PropertyShowTextInput = 'showTextInput';
-    public const ActionVisibleFormElementsSVGRemoteProperties = 'showSVGRemote';
-    public const Hook = 'KodiRemote';
-
     protected static $Namespace = 'Input';
     protected static $Properties = [];
     /** Aktionen der RPC-Methode Input.ExecuteAction (Kodi 21, aus xbmc/input/actions/ActionTranslator.cpp). */
@@ -260,12 +252,12 @@ class KodiDeviceInput extends KodiBase
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterPropertyBoolean(self::PropertyShowSVGRemote, true);
-        $this->RegisterPropertyInteger('RemoteId', 1);
-        $this->RegisterPropertyBoolean(self::PropertyShowNavigationButtons, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowControlButtons, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowInputRequested, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowTextInput, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowSVGRemote, true);
+        $this->RegisterPropertyInteger(KodiProperties::RemoteId, 1);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowNavigationButtons, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowControlButtons, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowInputRequested, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowTextInput, true);
     }
 
     /**
@@ -277,18 +269,18 @@ class KodiDeviceInput extends KodiBase
     {
         $this->UnregisterScript('WebHookRemote');
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowSVGRemote)) {
-            $this->RegisterHook(self::Hook . $this->InstanceID);
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowSVGRemote)) {
+            $this->RegisterHook(KodiHooks::Remote . $this->InstanceID);
             $this->RegisterVariableString(KodiVariables::Remote, $this->Translate('Remote'), '~HTMLBox', 1);
-            include 'generateRemote' . ($this->ReadPropertyInteger('RemoteId')) . '.php';
+            include 'generateRemote' . ($this->ReadPropertyInteger(KodiProperties::RemoteId)) . '.php';
             $this->SetValue(KodiVariables::Remote, $remote);
         } else {
             $this->UnregisterVariable(KodiVariables::Remote);
-            $this->UnregisterHook(self::Hook . $this->InstanceID);
+            $this->UnregisterHook(KodiHooks::Remote . $this->InstanceID);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowNavigationButtons)) {
-            $this->RegisterProfileIntegerEx('Navigation.Kodi', '', '', '', [
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowNavigationButtons)) {
+            $this->RegisterProfileIntegerEx(KodiProfiles::Navigation, '', '', '', [
                 [1, '<', '', -1],
                 [2, '>', '', -1],
                 [3, '^', '', -1],
@@ -297,14 +289,14 @@ class KodiDeviceInput extends KodiBase
                 [6, $this->Translate('Back'), '', -1],
                 [7, 'Home', '', -1]
             ]);
-            $this->RegisterVariableInteger(KodiVariables::NavRemote, $this->Translate('Navigation'), 'Navigation.Kodi', 2);
+            $this->RegisterVariableInteger(KodiVariables::NavRemote, $this->Translate('Navigation'), KodiProfiles::Navigation, 2);
             $this->EnableAction(KodiVariables::NavRemote);
         } else {
             $this->UnregisterVariable(KodiVariables::NavRemote);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowControlButtons)) {
-            $this->RegisterProfileIntegerEx('Control.Kodi', '', '', '', [
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowControlButtons)) {
+            $this->RegisterProfileIntegerEx(KodiProfiles::Control, '', '', '', [
                 [1, '<<', '', -1],
                 [2, $this->Translate('Menu'), '', -1],
                 [3, 'Play', '', -1],
@@ -312,13 +304,13 @@ class KodiDeviceInput extends KodiBase
                 [5, 'Stop', '', -1],
                 [6, '>>', '', -1]
             ]);
-            $this->RegisterVariableInteger(KodiVariables::CtrlRemote, $this->Translate('Control'), 'Control.Kodi', 3);
+            $this->RegisterVariableInteger(KodiVariables::CtrlRemote, $this->Translate('Control'), KodiProfiles::Control, 3);
             $this->EnableAction(KodiVariables::CtrlRemote);
         } else {
             $this->UnregisterVariable(KodiVariables::CtrlRemote);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowInputRequested)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowInputRequested)) {
             $this->RegisterVariableBoolean(KodiVariables::InputRequested, $this->Translate('Input expected'), '', 4);
             if (IPS_GetKernelRunlevel() == KR_INIT) {
                 $this->SetValueBoolean(KodiVariables::InputRequested, false);
@@ -327,7 +319,7 @@ class KodiDeviceInput extends KodiBase
             $this->UnregisterVariable(KodiVariables::InputRequested);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowTextInput)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowTextInput)) {
             $this->RegisterVariableString(KodiVariables::InputText, $this->Translate('Send input'), '', 5);
             $this->EnableAction(KodiVariables::InputText);
         } else {
@@ -336,10 +328,17 @@ class KodiDeviceInput extends KodiBase
 
         parent::ApplyChanges();
     }
+
+    /**
+     * Liefert das Konfigurationsformular und blendet die SVG-Fernbedienung abhängig von der Eigenschaft ein oder aus.
+     *
+     * @access public
+     * @return string Das Konfigurationsformular als JSON-String.
+     */
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
-        $Form['elements'][1]['visible'] = $this->ReadPropertyBoolean(self::PropertyShowSVGRemote);
+        $Form['elements'][1]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowSVGRemote);
         $this->SendDebug('FORM', json_encode($Form), 0);
         $this->SendDebug('FORM', json_last_error_msg(), 0);
         return json_encode($Form);
@@ -686,8 +685,8 @@ class KodiDeviceInput extends KodiBase
             case 'inputtext':
                 $ret = $this->SendText((string) $Value, true);
                 break;
-            case self::ActionVisibleFormElementsSVGRemoteProperties:
-                $this->UpdateFormField('RemoteId', 'visible', (bool) $Value);
+            case KodiProperties::ShowSVGRemote:
+                $this->UpdateFormField(KodiProperties::RemoteId, 'visible', (bool) $Value);
                 return;
             default:
                 trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);

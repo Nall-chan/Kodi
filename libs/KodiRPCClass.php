@@ -16,6 +16,14 @@ declare(strict_types=1);
  */
 class KodiRPCException extends Exception
 {
+    /**
+     * Erzeugt die Ausnahme für Fehler der Kodi-RPC-Schnittstelle.
+     *
+     * @access public
+     * @param mixed $message Die Fehlermeldung.
+     * @param mixed $code Der Fehlercode.
+     * @param Exception|null $previous Die vorherige Ausnahme.
+     */
     public function __construct($message, $code, ?Exception $previous = null)
     {
         parent::__construct($message, $code, $previous);
@@ -248,9 +256,9 @@ class Kodi_RPC_Data extends stdClass
     {
         return $this->{$name};
     }
+
     /**
      * Führt eine RPC-Methode aus.
-     *
      *
      * @access public
      * @param string $name Auszuführende RPC-Methode
@@ -276,7 +284,8 @@ class Kodi_RPC_Data extends stdClass
     /**
      * GetCalledMethod
      *
-     * @return string
+     * @access public
+     * @return string|null
      */
     public function GetCalledMethod(): ?string
     {
@@ -289,7 +298,6 @@ class Kodi_RPC_Data extends stdClass
 
     /**
      * Gibt die RPC Antwort auf eine Anfrage zurück
-     *
      *
      * @access public
      * @return array|object|mixed|KodiRPCException Enthält die Antwort des RPC-Server. Im Fehlerfall wird ein Objekt vom Typ KodiRPCException zurückgegeben.
@@ -399,6 +407,7 @@ class Kodi_RPC_Data extends stdClass
      *
      * @access public
      * @param string $Data Ein JSON-kodierter RPC-String vom RPC-Server.
+     * @return bool true bei Erfolg, sonst false.
      */
     public function CreateFromJSONString(string $Data): bool
     {

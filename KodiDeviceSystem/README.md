@@ -105,6 +105,14 @@ Schaltet Kodi ein (`true`) oder aus (`false`).
 Das Einschalten erfolgt per konfiguriertem WOL/Aktion, das Ausschalten nach der eingestellten Methode.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+- `$Value`: True für Einschalten, False für Ausschalten.
+
+Beispiel:
+
+```php
+KODISYS_Power(12345, true); // true
+```
+
 ---
 
 ```php
@@ -113,6 +121,12 @@ bool KODISYS_WakeUp(integer $InstanzID);
 
 Führt die konfigurierte Einschalt-Aktion oder WOL aus, um die Hardware einzuschalten.  
 Liefert `true` bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+KODISYS_WakeUp(12345); // true
+```
 
 ---
 
@@ -123,6 +137,8 @@ bool KODISYS_Shutdown(integer $InstanzID);
 Führt ein Herunterfahren auf Betriebssystemebene aus.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
+
 ---
 
 ```php
@@ -131,6 +147,8 @@ bool KODISYS_Hibernate(integer $InstanzID);
 
 Versetzt das System auf Betriebssystemebene in den Ruhezustand (Hibernate).  
 Liefert `true` bei Erfolg, sonst `false`.
+
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
 
 ---
 
@@ -141,6 +159,8 @@ bool KODISYS_Suspend(integer $InstanzID);
 Versetzt das System auf Betriebssystemebene in den Standby (Suspend).  
 Liefert `true` bei Erfolg, sonst `false`.
 
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
+
 ---
 
 ```php
@@ -150,6 +170,8 @@ bool KODISYS_Reboot(integer $InstanzID);
 Führt einen Neustart auf Betriebssystemebene aus.  
 Liefert `true` bei Erfolg, sonst `false`.
 
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
+
 ---
 
 ```php
@@ -158,6 +180,8 @@ bool KODISYS_EjectOpticalDrive(integer $InstanzID);
 
 Öffnet das optische Laufwerk.  
 Liefert `true` bei Erfolg, sonst `false`.
+
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
 
 ---
 

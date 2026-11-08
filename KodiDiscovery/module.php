@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../libs/KodiConstants.php';  // Konstanten
 require_once __DIR__ . '/../libs/DebugHelper.php';  // diverse Klassen
 
 /**
@@ -23,25 +24,23 @@ class KodiDiscovery extends IPSModuleStrict
     public const GUID_Configurator = '{7B4F8B62-7AB4-4877-AD60-F3B294DDB43E}';
     public const GUID_Splitter = '{D2F106B5-4473-4C19-A48F-812E8BAA316C}';
     public const GUID_IO = '{3CFF0FD9-E306-41DB-9B5A-9D06D38576C3}';
-    public const Username = 'Username';
-    public const Password = 'Password';
 
     /**
      * Create
      *
-     * @return void
+     * @access public
      */
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterAttributeString(self::Username, '');
-        $this->RegisterAttributeString(self::Password, '');
+        $this->RegisterAttributeString(KodiAttributes::Username, '');
+        $this->RegisterAttributeString(KodiAttributes::Password, '');
     }
 
     /**
      * ApplyChanges
      *
-     * @return void
+     * @access public
      */
     public function ApplyChanges(): void
     {
@@ -51,16 +50,16 @@ class KodiDiscovery extends IPSModuleStrict
     /**
      * RequestAction
      *
+     * @access public
      * @param  string $Ident
      * @param  mixed $Value
-     * @return void
      */
     public function RequestAction(string $Ident, mixed $Value): void
     {
         if ($Ident == 'Save') {
             $Data = explode(':', $Value);
-            $this->WriteAttributeString(self::Username, urldecode($Data[0]));
-            $this->WriteAttributeString(self::Password, urldecode($Data[1]));
+            $this->WriteAttributeString(KodiAttributes::Username, urldecode($Data[0]));
+            $this->WriteAttributeString(KodiAttributes::Password, urldecode($Data[1]));
             $this->ReloadForm();
             return;
         }
@@ -69,13 +68,14 @@ class KodiDiscovery extends IPSModuleStrict
     /**
      * GetConfigurationForm
      *
+     * @access public
      * @return string
      */
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
-        $Form['actions'][0]['items'][0]['items'][0]['value'] = $this->ReadAttributeString(self::Username);
-        $Form['actions'][0]['items'][0]['items'][1]['value'] = $this->ReadAttributeString(self::Password);
+        $Form['actions'][0]['items'][0]['items'][0]['value'] = $this->ReadAttributeString(KodiAttributes::Username);
+        $Form['actions'][0]['items'][0]['items'][1]['value'] = $this->ReadAttributeString(KodiAttributes::Password);
         if ($this->GetStatus() == IS_CREATING) {
             return json_encode($Form);
         }
@@ -89,8 +89,8 @@ class KodiDiscovery extends IPSModuleStrict
         }
         $Devices = $this->DiscoverKodiDevices();
         $IPSDevices = $this->GetIPSInstances();
-        $Username = $this->ReadAttributeString(self::Username);
-        $Password = $this->ReadAttributeString(self::Password);
+        $Username = $this->ReadAttributeString(KodiAttributes::Username);
+        $Password = $this->ReadAttributeString(KodiAttributes::Password);
         $Values = [];
         foreach ($Devices as $Device) {
             $AddValue = [
@@ -110,19 +110,19 @@ class KodiDiscovery extends IPSModuleStrict
                         'moduleID'      => self::GUID_Splitter,
                         'name'          => $Device['devicename'],
                         'configuration' => [
-                            'Open'      => true,
-                            'Port'      => $Device['RPCPort'],
-                            'Webport'   => $Device['WebPort'],
-                            'BasisAuth' => ($Username != '' && $Password != ''),
-                            'Username'  => $Username,
-                            'Password'  => $Password
+                            KodiProperties::Open      => true,
+                            KodiProperties::Port      => $Device['RPCPort'],
+                            KodiProperties::Webport   => $Device['WebPort'],
+                            KodiProperties::BasisAuth => ($Username != '' && $Password != ''),
+                            KodiProperties::Username  => $Username,
+                            KodiProperties::Password  => $Password
                         ]
                     ],
                     [
                         'moduleID'      => self::GUID_IO,
                         'name'          => $Device['devicename'],
                         'configuration' => [
-                            'Host'      => $Host
+                            KodiProperties::Host => $Host
                         ]
                     ]
                 ];
@@ -161,17 +161,25 @@ class KodiDiscovery extends IPSModuleStrict
     /**
      * Gibt das Formular im Debug aus, das Passwort wird dabei maskiert.
      *
+     * @access private
      * @param array $Form Das Konfigurationsformular.
      */
     private function SendFormDebug(array $Form): void
     {
         $Json = (string) json_encode($Form);
-        $Password = $this->ReadAttributeString(self::Password);
+        $Password = $this->ReadAttributeString(KodiAttributes::Password);
         if ($Password !== '') {
             $Json = str_replace(substr((string) json_encode($Password), 1, -1), '***', $Json);
         }
         $this->SendDebug('FORM', $Json, 0);
     }
+
+    /**
+     * Liest die vorhandenen Konfigurator-Instanzen und die Hosts ihrer Kodi-Verbindung.
+     *
+     * @access private
+     * @return array Die Daten als Array.
+     */
     private function GetIPSInstances(): array
     {
         $InstanceIDList = IPS_GetInstanceListByModuleID(self::GUID_Configurator);
@@ -181,7 +189,7 @@ class KodiDiscovery extends IPSModuleStrict
             if ($Splitter > 0) {
                 $IO = IPS_GetInstance($Splitter)['ConnectionID'];
                 if ($IO > 0) {
-                    $Devices[$InstanceID] = IPS_GetProperty($IO, 'Host');
+                    $Devices[$InstanceID] = IPS_GetProperty($IO, KodiProperties::Host);
                 }
             }
         }
@@ -189,6 +197,12 @@ class KodiDiscovery extends IPSModuleStrict
         return $Devices;
     }
 
+    /**
+     * Sucht Kodi-Geräte im Netzwerk per mDNS (`_xbmc-jsonrpc._tcp`).
+     *
+     * @access private
+     * @return array Die Daten als Array.
+     */
     private function DiscoverKodiDevices(): array
     {
         $Devices = [];

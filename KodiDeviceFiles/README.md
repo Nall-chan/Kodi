@@ -76,7 +76,7 @@ Für alle Befehle gilt:
 Tritt ein Fehler auf, wird eine Warnung erzeugt.
 
 ```php
-array|bool KODIFILES_GetSources(integer $InstanzID, string $Media);
+array|false KODIFILES_GetSources(integer $InstanzID, string $Media);
 ```
 
 Liefert alle bekannten Quellen nach Typ `$Media` (`video`, `music`, `pictures`, `files`, `programs`).  
@@ -87,32 +87,70 @@ Liefert ein Array mit den Quellen bei Erfolg, sonst `false`.
 | file  | string | Pfad/Verzeichnis der Quelle |
 | label | string | Name der Quelle             |
 
+Hinweis: Gültige Werte für `$Media`: `video`, `music`, `pictures`, `files` und `programs`; bei anderen Werten meldet die Funktion "Das Medium muss "video", "music", "pictures", "files" oder "programs" sein.". Für `files` liefert Kodi im Test eine leere Liste.
+
+Beispiel:
+
+```php
+$Quellen = KODIFILES_GetSources(12345, 'music');
+// [['label' => 'Musik', 'file' => 'smb://server/freigabe/'], ['label' => 'Musik-Addons', 'file' => 'addons://sources/audio/']]
+```
+
 ---
 
 ```php
-array|bool KODIFILES_GetFileDetails(integer $InstanzID, string $File, string $Media);
+array|false KODIFILES_GetFileDetails(integer $InstanzID, string $File, string $Media);
 ```
 
 Liefert alle Details einer Datei (`$Media`: `video`, `music`, `pictures`, `files`, `programs`).  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 
+- `$File`: Dateipfad und Name der gesuchten Datei.
+
+Beispiel:
+
+```php
+$Datei = KODIFILES_GetFileDetails(12345, 'smb://server/freigabe/Bilder/bild.jpg', 'pictures');
+// ['file' => 'smb://server/freigabe/Bilder/bild.jpg', 'mimetype' => 'image/jpeg', 'size' => 4018591, 'lastmodified' => '2010-06-17 20:42:23', ...] (10 Felder)
+```
+
 ---
 
 ```php
-array|bool KODIFILES_GetDirectory(integer $InstanzID, string $Directory);
+array|false KODIFILES_GetDirectory(integer $InstanzID, string $Directory);
 ```
 
 Liefert Inhaltsinformationen zu einem Verzeichnis.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
+- `$Directory`: Verzeichnis welches durchsucht werden soll.
+
+Hinweis: Ein nicht erreichbarer oder unbekannter Pfad meldet Kodi als Fehler -32602 "Invalid params".
+
+Beispiel:
+
+```php
+$Eintraege = KODIFILES_GetDirectory(12345, 'smb://server/freigabe/Bilder/'); // 7 Einträge
+// $Eintraege[0]: ['label' => 'Harry', 'file' => 'smb://server/freigabe/Bilder/Harry/', 'filetype' => 'directory', 'type' => 'unknown']
+```
+
 ---
 
 ```php
-array|bool KODIFILES_GetDirectoryDetails(integer $InstanzID, string $Directory, string $Media);
+array|false KODIFILES_GetDirectoryDetails(integer $InstanzID, string $Directory, string $Media);
 ```
 
 Liefert alle Details eines Verzeichnisses nach Medien-Typ `$Media`.  
 Liefert ein Array bei Erfolg, sonst `false`.
+
+- `$Directory`: Verzeichnis welches durchsucht werden soll.
+
+Beispiel:
+
+```php
+$Eintraege = KODIFILES_GetDirectoryDetails(12345, 'smb://server/freigabe/Bilder/', 'pictures'); // 7 Einträge
+// $Eintraege[0]: ['label' => 'Harry', 'file' => 'smb://server/freigabe/Bilder/Harry/', 'filetype' => 'directory', 'thumbnail' => '', 'title' => '', 'type' => 'unknown']
+```
 
 ## 8. Aktionen
 

@@ -22,13 +22,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  */
 class KodiDeviceSystem extends KodiBase
 {
-    public const PropertyPowerOnType = 'PowerOnType';
-    public const PropertyPowerOff = 'PowerOff';
-    public const PropertyMACAddress = 'MACAddress';
-    public const PropertyWOLAction = 'WOLAction';
-    /** Alte Eigenschaft (Einschalt-Skript), nur noch für Migrate(). */
-    public const PropertyPowerScript = 'PowerScript';
-    public const ActionVisibleFormElementsPowerOnType = 'PowerOnType';
     protected static $Namespace = 'System';
     protected static $Properties = [
         'canshutdown',
@@ -45,10 +38,10 @@ class KodiDeviceSystem extends KodiBase
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterPropertyInteger(self::PropertyPowerOnType, 1);
-        $this->RegisterPropertyInteger(self::PropertyPowerOff, 0);
-        $this->RegisterPropertyString(self::PropertyMACAddress, '');
-        $this->RegisterPropertyString(self::PropertyWOLAction, '');
+        $this->RegisterPropertyInteger(KodiProperties::PowerOnType, 1);
+        $this->RegisterPropertyInteger(KodiProperties::PowerOff, 0);
+        $this->RegisterPropertyString(KodiProperties::MACAddress, '');
+        $this->RegisterPropertyString(KodiProperties::WOLAction, '');
     }
 
     /**
@@ -56,15 +49,17 @@ class KodiDeviceSystem extends KodiBase
      * Überträgt das alte Einschalt-Skript (Eigenschaft PowerScript) einmalig in die Aktion WOLAction und entfernt die Eigenschaft.
      *
      * @access public
+     * @param string $JSONData Die Konfiguration der Instanz als JSON-String.
+     * @return string Die übernommene Konfiguration als JSON-String.
      */
     public function Migrate(string $JSONData): string
     {
         $Data = json_decode($JSONData);
-        if (!property_exists($Data->configuration, self::PropertyPowerScript)) {
+        if (!property_exists($Data->configuration, KodiProperties::PowerScript)) {
             return '';
         }
-        $ScriptID = (int) $Data->configuration->{self::PropertyPowerScript};
-        unset($Data->configuration->{self::PropertyPowerScript});
+        $ScriptID = (int) $Data->configuration->{KodiProperties::PowerScript};
+        unset($Data->configuration->{KodiProperties::PowerScript});
         if ($ScriptID > 1) {
             // Aktion 'Skript ausführen' mit dem bisherigen Skript
             $Action = [
@@ -75,8 +70,8 @@ class KodiDeviceSystem extends KodiBase
                     'TARGET'      => $ScriptID
                 ]
             ];
-            $Data->configuration->{self::PropertyWOLAction} = json_encode($Action);
-            $Data->configuration->{self::PropertyPowerOnType} = 1;
+            $Data->configuration->{KodiProperties::WOLAction} = json_encode($Action);
+            $Data->configuration->{KodiProperties::PowerOnType} = 1;
             $this->LogMessage(sprintf($this->Translate('Power-on script %d migrated to the power-on action.'), $ScriptID), KL_NOTIFY);
         }
         return json_encode($Data);
@@ -90,28 +85,35 @@ class KodiDeviceSystem extends KodiBase
     public function ApplyChanges(): void
     {
 
-        $this->RegisterProfileIntegerEx('Action.Kodi', '', '', '', [
+        $this->RegisterProfileIntegerEx(KodiProfiles::Action, '', '', '', [
             [0, $this->Translate('Execute'), '', -1]
         ]);
         $this->RegisterVariableBoolean(KodiVariables::Power, $this->Translate('Power'), '~Switch', 0);
         $this->EnableAction(KodiVariables::Power);
-        $this->RegisterVariableInteger(KodiVariables::Suspend, $this->Translate('Standby'), 'Action.Kodi', 1);
+        $this->RegisterVariableInteger(KodiVariables::Suspend, $this->Translate('Standby'), KodiProfiles::Action, 1);
         $this->EnableAction(KodiVariables::Suspend);
-        $this->RegisterVariableInteger(KodiVariables::Hibernate, $this->Translate('Hibernate'), 'Action.Kodi', 2);
+        $this->RegisterVariableInteger(KodiVariables::Hibernate, $this->Translate('Hibernate'), KodiProfiles::Action, 2);
         $this->EnableAction(KodiVariables::Hibernate);
-        $this->RegisterVariableInteger(KodiVariables::Reboot, $this->Translate('Reboot'), 'Action.Kodi', 3);
+        $this->RegisterVariableInteger(KodiVariables::Reboot, $this->Translate('Reboot'), KodiProfiles::Action, 3);
         $this->EnableAction(KodiVariables::Reboot);
-        $this->RegisterVariableInteger(KodiVariables::Shutdown, $this->Translate('Shutdown'), 'Action.Kodi', 4);
+        $this->RegisterVariableInteger(KodiVariables::Shutdown, $this->Translate('Shutdown'), KodiProfiles::Action, 4);
         $this->EnableAction(KodiVariables::Shutdown);
-        $this->RegisterVariableInteger(KodiVariables::EjectOpticalDrive, $this->Translate('Eject optical drive'), 'Action.Kodi', 5);
+        $this->RegisterVariableInteger(KodiVariables::EjectOpticalDrive, $this->Translate('Eject optical drive'), KodiProfiles::Action, 5);
         $this->EnableAction(KodiVariables::EjectOpticalDrive);
         $this->RegisterVariableBoolean(KodiVariables::LowBatteryEvent, $this->Translate('Low battery event'), '', 6);
         parent::ApplyChanges();
     }
+
+    /**
+     * Liefert das Konfigurationsformular und blendet die Felder abhängig vom Typ des Einschaltens (WOL oder Skript) aus.
+     *
+     * @access public
+     * @return string Das Konfigurationsformular als JSON-String.
+     */
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
-        switch ($this->ReadPropertyInteger(self::PropertyPowerOnType)) {
+        switch ($this->ReadPropertyInteger(KodiProperties::PowerOnType)) {
             case 0:
                 $Form['elements'][0]['items'][1]['visible'] = false;
                 break;
@@ -137,7 +139,7 @@ class KodiDeviceSystem extends KodiBase
         if ($Value) {
             return $this->WakeUp();
         } else {
-            switch ($this->ReadPropertyInteger(self::PropertyPowerOff)) {
+            switch ($this->ReadPropertyInteger(KodiProperties::PowerOff)) {
                 case 0:
                     return $this->Shutdown();
                 case 1:
@@ -157,11 +159,11 @@ class KodiDeviceSystem extends KodiBase
      */
     public function WakeUp(): bool
     {
-        switch ($this->ReadPropertyInteger(self::PropertyPowerOnType)) {
+        switch ($this->ReadPropertyInteger(KodiProperties::PowerOnType)) {
             case 0: // build-in WOL
                 return $this->WOLRequest($this->GetMac());
             case 1: // Selected action
-                $action = json_decode($this->ReadPropertyString(self::PropertyWOLAction), true);
+                $action = json_decode($this->ReadPropertyString(KodiProperties::WOLAction), true);
                 $this->SendDebug('Run WOLAction', $action, 0);
                 if ($action == null) {
                     return false;
@@ -307,8 +309,8 @@ class KodiDeviceSystem extends KodiBase
     protected function ActionHandler(string $Ident, mixed $Value): void
     {
         switch ($Ident) {
-            case self::ActionVisibleFormElementsPowerOnType:
-                $this->UpdateFormField('MACAddress', 'visible', $Value == 0);
+            case KodiProperties::PowerOnType:
+                $this->UpdateFormField(KodiProperties::MACAddress, 'visible', $Value == 0);
                 $this->UpdateFormField('WOLActionPopup', 'visible', $Value == 1);
                 break;
             case 'Power':
@@ -332,6 +334,7 @@ class KodiDeviceSystem extends KodiBase
      * Setzt das Ereignis 'Batterie schwach' bei einer neuen Verbindung zurück.
      *
      * @access protected
+     * @param int $State Der neue Status der Parent-Instanz.
      */
     protected function IOChangeState(int $State): void
     {
@@ -391,7 +394,7 @@ class KodiDeviceSystem extends KodiBase
      */
     private function GetMac(): string
     {
-        $Address = $this->ReadPropertyString(self::PropertyMACAddress);
+        $Address = $this->ReadPropertyString(KodiProperties::MACAddress);
         $Address = str_replace('-', '', $Address);
         $Address = str_replace(':', '', $Address);
         if (strlen($Address) == 12) {
@@ -400,6 +403,13 @@ class KodiDeviceSystem extends KodiBase
         return '';
     }
 
+    /**
+     * Sendet ein Wake-on-LAN-Paket per UDP-Broadcast.
+     *
+     * @access private
+     * @param string $mac Die MAC-Adresse des Geräts.
+     * @return bool true, wenn das Paket gesendet wurde, sonst false.
+     */
     private function WOLRequest(string $mac): bool
     {
         $this->SendDebug('SendWOL', $mac, 0);

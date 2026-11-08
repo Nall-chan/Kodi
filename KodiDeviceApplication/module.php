@@ -22,9 +22,6 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  */
 class KodiDeviceApplication extends KodiBase
 {
-    public const PropertyShowName = 'showName';
-    public const PropertyShowVersion = 'showVersion';
-    public const PropertyShowExit = 'showExit';
     protected static $Namespace = 'Application';
 
     protected static $Properties = [
@@ -42,9 +39,9 @@ class KodiDeviceApplication extends KodiBase
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterPropertyBoolean(self::PropertyShowName, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowVersion, true);
-        $this->RegisterPropertyBoolean(self::PropertyShowExit, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowName, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowVersion, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowExit, true);
     }
 
     /**
@@ -54,24 +51,24 @@ class KodiDeviceApplication extends KodiBase
      */
     public function ApplyChanges(): void
     {
-        $this->RegisterProfileIntegerEx('Action.Kodi', '', '', '', [
+        $this->RegisterProfileIntegerEx(KodiProfiles::Action, '', '', '', [
             [0, $this->Translate('Execute'), '', -1]
         ]);
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowName)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowName)) {
             $this->RegisterVariableString(KodiVariables::Name, $this->Translate('Name'), '', 0);
         } else {
             $this->UnregisterVariable(KodiVariables::Name);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowVersion)) {
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowVersion)) {
             $this->RegisterVariableString(KodiVariables::Version, $this->Translate('Version'), '', 1);
         } else {
             $this->UnregisterVariable(KodiVariables::Version);
         }
 
-        if ($this->ReadPropertyBoolean(self::PropertyShowExit)) {
-            $this->RegisterVariableInteger(KodiVariables::Quit, $this->Translate('Quit Kodi'), 'Action.Kodi', 2);
+        if ($this->ReadPropertyBoolean(KodiProperties::ShowExit)) {
+            $this->RegisterVariableInteger(KodiVariables::Quit, $this->Translate('Quit Kodi'), KodiProfiles::Action, 2);
             $this->EnableAction(KodiVariables::Quit);
         } else {
             $this->UnregisterVariable(KodiVariables::Quit);
@@ -180,7 +177,7 @@ class KodiDeviceApplication extends KodiBase
      * IPS-Instanz-Funktion 'KODIAPP_GetProfiles'. Liefert alle Benutzerprofile von Kodi.
      *
      * @access public
-     * @return array|bool Array mit den Profilen (label, thumbnail, lockmode) oder false bei Fehler.
+     * @return false|array Array mit den Profilen (label, thumbnail, lockmode) oder false bei Fehler.
      */
     public function GetProfiles(): false|array
     {
@@ -200,7 +197,7 @@ class KodiDeviceApplication extends KodiBase
      * IPS-Instanz-Funktion 'KODIAPP_GetCurrentProfile'. Liefert das aktive Benutzerprofil von Kodi.
      *
      * @access public
-     * @return array|bool Array mit dem Profil (label, thumbnail, lockmode) oder false bei Fehler.
+     * @return false|array Array mit dem Profil (label, thumbnail, lockmode) oder false bei Fehler.
      */
     public function GetCurrentProfile(): false|array
     {
@@ -254,6 +251,7 @@ class KodiDeviceApplication extends KodiBase
     /**
      * Dekodiert die empfangenen Events und Antworten auf 'GetProperties'.
      *
+     * @access protected
      * @param string $Method RPC-Funktion ohne Namespace
      * @param object $KodiPayload Der zu dekodierende Datensatz als Objekt.
      */
@@ -281,6 +279,7 @@ class KodiDeviceApplication extends KodiBase
     /**
      * Ändert die Lautstärke um eine Stufe.
      *
+     * @access private
      * @param string $Direction 'increment' oder 'decrement'.
      * @return bool true bei erfolgreicher Ausführung, sonst false.
      */

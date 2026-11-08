@@ -97,10 +97,17 @@ Für alle Befehle gilt:
 Tritt ein Fehler auf, wird eine Warnung erzeugt.
 
 ```php
-array KODISETTINGS_GetSettings(integer $InstanzID);
+array|false KODISETTINGS_GetSettings(integer $InstanzID);
 ```
 
 Liefert alle Einstellungen als Array.
+
+Beispiel:
+
+```php
+$Settings = KODISETTINGS_GetSettings(12345); // 175 Einträge
+// $Settings[0]: ['id' => 'gamesgeneral.enableautosave', 'label' => 'Autosave aktivieren (falls unterstützt)', 'enabled' => true, 'control' => ['type' => 'toggle', 'format' => 'boolean', ...], ...]
+```
 
 ---
 
@@ -110,6 +117,16 @@ bool|integer|string|array KODISETTINGS_GetSettingValue(integer $InstanzID, strin
 
 Liefert den Wert der übergebenen Einstellung (z. B. `services.devicename`).
 
+- `$Setting`: Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
+
+Hinweis: Eine unbekannte Einstellung meldet Kodi als Fehler -32602 "Invalid params".
+
+Beispiel:
+
+```php
+$Wert = KODISETTINGS_GetSettingValue(12345, 'slideshow.staytime'); // 3
+```
+
 ---
 
 ```php
@@ -118,6 +135,10 @@ bool KODISETTINGS_ResetSettingValue(integer $InstanzID, string $Setting);
 
 Setzt eine Einstellung (z. B. `services.devicename`) auf Werkseinstellung zurück.  
 Liefert `true` bei Erfolg, sonst `false`.
+
+- `$Setting`: Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
+
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
 
 ---
 
@@ -130,6 +151,17 @@ bool KODISETTINGS_SetSettingValueString(integer $InstanzID, string $Setting, str
 Schreibt den Wert in die angegebene Einstellung (`$Setting`).  
 Liefert `true` bei Erfolg, sonst `false`.
 
+- `$Value`: Der Wert der zu schreibenden Einstellung.
+
+Hinweis: Der Typ muss zur Einstellung passen: `slideshow.staytime` ist eine Ganzzahl, `SetSettingValueBoolean`, `SetSettingValueString` und `SetSettingValueFloat` wurden von Kodi mit -32602 "Invalid params" abgelehnt. Ein Wert außerhalb des erlaubten Bereichs (getestet: 9999) meldet die Funktion mit "Fehler beim setzen der Einstellung.".
+
+Beispiel:
+
+```php
+KODISETTINGS_SetSettingValueInteger(12345, 'slideshow.staytime', 5); // true
+// KODISETTINGS_GetSettingValue(12345, 'slideshow.staytime') liefert danach 5
+```
+
 ---
 
 ```php
@@ -138,10 +170,10 @@ bool KODISETTINGS_SetSettingValueFloat(integer $InstanzID, string $Setting, floa
 
 Setzt eine Einstellung vom Typ number (Kommazahl).  
 
-- `$Setting`: Der Name der zu schreibenden Einstellung.
+- `$Setting`: Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
 - `$Value`: Der Wert der zu schreibenden Einstellung.
 
-Rückgabe: True bei Erfolg, false bei Fehler.  
+Rückgabe: True bei Erfolg, false bei Fehler.
 
 ---
 
@@ -151,7 +183,14 @@ false|array KODISETTINGS_GetSkinSettings(integer $InstanzID);
 
 Liefert den aktiven Skin und dessen Einstellungen.  
 
-Rückgabe: Array mit 'skin' und 'settings' (id, type, value) oder false bei Fehler.  
+Rückgabe: Array mit 'skin' und 'settings' (id, type, value) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Skin = KODISETTINGS_GetSkinSettings(12345);
+// ['skin' => 'skin.estuary', 'settings' => [['id' => 'MovieGenreFanart.path', 'type' => 'string', 'value' => ''], ...]] (53 Einstellungen)
+```
 
 ---
 
@@ -163,7 +202,15 @@ Liefert den Wert einer Einstellung des aktiven Skins.
 
 - `$Setting`: Die Id der Skin-Einstellung (aus GetSkinSettings).
 
-Rückgabe: Wert (bool oder string) oder NULL bei Fehler.  
+Rückgabe: Wert (bool oder string) oder NULL bei Fehler.
+
+Hinweis: Eine unbekannte Skin-Einstellung meldet Kodi als Fehler -32602 "Invalid params".
+
+Beispiel:
+
+```php
+$Wert = KODISETTINGS_GetSkinSettingValue(12345, 'AutoScroll'); // false
+```
 
 ---
 
@@ -176,7 +223,7 @@ Setzt eine boolesche Einstellung des aktiven Skins.
 - `$Setting`: Die Id der Skin-Einstellung (aus GetSkinSettings).
 - `$Value`: Der neue Wert.
 
-Rückgabe: True bei Erfolg, false bei Fehler.  
+Rückgabe: True bei Erfolg, false bei Fehler.
 
 ---
 
@@ -189,7 +236,7 @@ Setzt eine Text-Einstellung des aktiven Skins.
 - `$Setting`: Die Id der Skin-Einstellung (aus GetSkinSettings).
 - `$Value`: Der neue Wert.
 
-Rückgabe: True bei Erfolg, false bei Fehler.  
+Rückgabe: True bei Erfolg, false bei Fehler.
 
 ## 8. Aktionen
 
