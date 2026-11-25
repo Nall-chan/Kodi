@@ -2,9 +2,8 @@
     "translations": {
         "de": {
             "Active": "Aktiv",
-            "Enter Address of Kodi in the parent Client-Socket.": "Adresse von Kodi im übergeordneten Client-Socket einstellen.",
+            "Enter address and JSON-RPC port (default 9090) of Kodi in the parent Client-Socket.": "Adresse und JSON-RPC-Port (Standard 9090) von Kodi im übergeordneten Client-Socket einstellen.",
             "Open Client-Socket": "Öffne Client-Socket",
-            "JSON-RPC TCP-Port": "JSON-RPC TCP-Port",
             "Kodi-Webserver is needed for image download.": "Kodi-Webserver wird für Bilder download benötigt.",
             "Webserver-Port": "Webserver-Port",
             "Optional HTTP Basic-Authentication": "Optionale HTTP Basis-Authentifizierung",

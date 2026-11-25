@@ -58,7 +58,7 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 | :---------------------- | :---------------- | :-----: | :----------: | :---------------------------------------------------------------------------------------------------------------------------- |
 | Verbindung öffnen       | Open              | boolean |    false     | Verbindung zu Kodi herstellen                                                                                                 |
 | Host (Client Socket)    | Host              | string  |              | Hostname oder IP-Adresse von Kodi; Eigenschaft des übergeordneten Client Sockets, die der Splitter verwaltet                  |
-| JSON-RPC Port           | Port              | integer |     9090     | Ziel-Port in Kodi für die RPC-JSON-API via TCP                                                                                |
+| JSON-RPC Port (Client Socket) | Port        | integer |     9090     | Ziel-Port in Kodi für die RPC-JSON-API via TCP; Eigenschaft des übergeordneten Client Sockets, der Splitter liest sie nur      |
 | Webserver Port          | Webport           | integer |      80      | Webfront-Port von Kodi (wird für Downloads genutzt)                                                                           |
 | Basis-Authentifizierung | BasisAuth         | boolean |    false     | HTTP Basic-Authentifizierung für den Webserver von Kodi (Bilder-Download) verwenden                                           |
 | Benutzername            | Username          | string  |              | Benutzername des Kodi-Webservers                                                                                              |

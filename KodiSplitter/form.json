@@ -6,18 +6,12 @@
             "caption": "Active"
         },
         {
-            "name": "Port",
-            "type": "NumberSpinner",
-            "width": "300px",
-            "caption": "JSON-RPC TCP-Port"
-        },
-        {
             "type": "RowLayout",
             "items": [
                 {
                     "type": "Label",
                     "width": "300px",
-                    "caption": "Enter Address of Kodi in the parent Client-Socket."
+                    "caption": "Enter address and JSON-RPC port (default 9090) of Kodi in the parent Client-Socket."
                 },
                 {
                     "type": "OpenObjectButton",

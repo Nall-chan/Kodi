@@ -25,7 +25,8 @@ require_once __DIR__ . '/../libs/KodiRPCClass.php';  // diverse Klassen
  * @property int $ParentID
  * @property array $ReplyJSONData
  * @property string $BufferIN
- * @property string $Host
+ * @property string $Host Host des Client Sockets (wird bei Änderungen am Client Socket neu gelesen)
+ * @property int $Port JSON-RPC TCP-Port des Client Sockets (wird bei Änderungen am Client Socket neu gelesen)
  * @property string $Namespace RPC-Namespace
  * @property bool $StatusIsChanging
  * @method bool lock(string $ident)
@@ -53,7 +54,6 @@ class KodiSplitter extends IPSModuleStrict
     {
         parent::Create();
         $this->RegisterPropertyBoolean(KodiProperties::Open, false);
-        $this->RegisterPropertyInteger(KodiProperties::Port, 9090);
         $this->RegisterPropertyInteger(KodiProperties::Webport, 80);
         $this->RegisterPropertyBoolean(KodiProperties::BasisAuth, false);
         $this->RegisterPropertyString(KodiProperties::Username, '');
@@ -68,6 +68,7 @@ class KodiSplitter extends IPSModuleStrict
         $this->ReplyJSONData = [];
         $this->BufferIN = '';
         $this->Host = '';
+        $this->Port = 0;
         $this->StatusIsChanging = false;
     }
 
@@ -147,10 +148,6 @@ class KodiSplitter extends IPSModuleStrict
             return;
         }
 
-        if (IPS_GetProperty($ParentID, KodiProperties::Port) != $this->ReadPropertyInteger(KodiProperties::Port)) {
-            IPS_SetProperty($ParentID, KodiProperties::Port, $this->ReadPropertyInteger(KodiProperties::Port));
-        }
-
         if (IPS_GetProperty($ParentID, KodiProperties::Open) != true) {
             IPS_SetProperty($ParentID, KodiProperties::Open, true);
         }
@@ -174,6 +171,11 @@ class KodiSplitter extends IPSModuleStrict
         switch ($Message) {
             case IPS_KERNELSTARTED:
                 $this->KernelReady();
+                break;
+            case IM_CHANGESETTINGS:
+                if (($SenderID == $this->ParentID) && ($SenderID > 0)) {
+                    $this->ReadParentSettings($SenderID);
+                }
                 break;
             case IM_CHANGESTATUS:
                 if ($SenderID == $this->InstanceID) {
@@ -217,13 +219,13 @@ class KodiSplitter extends IPSModuleStrict
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
-        $Form['elements'][2]['items'][1]['objectID'] = $this->ParentID;
-        $Form['elements'][4]['expanded'] = $this->ReadPropertyBoolean(KodiProperties::BasisAuth);
-        $Form['elements'][5]['expanded'] = $this->ReadPropertyBoolean(KodiProperties::Watchdog);
-        $Form['elements'][5]['items'][0]['items'][1]['visible'] = $this->ReadPropertyBoolean(KodiProperties::Watchdog);
-        $Form['elements'][5]['items'][1]['items'][0]['visible'] = $this->ReadPropertyBoolean(KodiProperties::Watchdog);
+        $Form['elements'][1]['items'][1]['objectID'] = $this->ParentID;
+        $Form['elements'][3]['expanded'] = $this->ReadPropertyBoolean(KodiProperties::BasisAuth);
+        $Form['elements'][4]['expanded'] = $this->ReadPropertyBoolean(KodiProperties::Watchdog);
+        $Form['elements'][4]['items'][0]['items'][1]['visible'] = $this->ReadPropertyBoolean(KodiProperties::Watchdog);
+        $Form['elements'][4]['items'][1]['items'][0]['visible'] = $this->ReadPropertyBoolean(KodiProperties::Watchdog);
         if ($this->ReadPropertyBoolean(KodiProperties::Watchdog)) {
-            $Form['elements'][5]['items'][1]['items'][1]['visible'] = ($this->ReadPropertyInteger(KodiProperties::ConditionType) == 1);
+            $Form['elements'][4]['items'][1]['items'][1]['visible'] = ($this->ReadPropertyInteger(KodiProperties::ConditionType) == 1);
         }
         $this->SendDebug('FORM', json_encode($Form), 0);
         $this->SendDebug('FORM', json_last_error_msg(), 0);
@@ -271,7 +273,6 @@ class KodiSplitter extends IPSModuleStrict
         if ($this->ReadPropertyBoolean(KodiProperties::Open)) {
             $Config[KodiProperties::Open] = ($this->GetStatus() == IS_ACTIVE);
         }
-        $Config[KodiProperties::Port] = $this->ReadPropertyInteger(KodiProperties::Port);
         return json_encode($Config);
     }
 
@@ -439,21 +440,44 @@ class KodiSplitter extends IPSModuleStrict
     }
 
     /**
-     * Verbindet sich mit dem Parent (Client Socket) und merkt sich dessen Host.
+     * Verbindet sich mit dem Parent (Client Socket), überwacht dessen Einstellungen und merkt sich Host und Port.
      *
      * @access protected
-     * @return int Der Rückgabewert als Integer.
+     * @return int Die ID des Parent oder 0.
      */
     protected function RegisterParent(): int
     {
+        $OldParentID = $this->ParentID;
         $ParentID = $this->IORegisterParent();
+        if ($OldParentID != $ParentID) {
+            if ($OldParentID > 0) {
+                $this->UnregisterMessage($OldParentID, IM_CHANGESETTINGS);
+            }
+            if ($ParentID > 0) {
+                $this->RegisterMessage($ParentID, IM_CHANGESETTINGS);
+            }
+        }
+        $this->ReadParentSettings($ParentID);
+        return $ParentID;
+    }
+
+    /**
+     * Liest Host und Port aus dem Client Socket (nur lesend) und setzt die Zusammenfassung.
+     *
+     * @access protected
+     * @param int $ParentID Die ID des Client Sockets oder 0.
+     */
+    protected function ReadParentSettings(int $ParentID): void
+    {
         if ($ParentID > 0) {
-            $this->Host = IPS_GetProperty($ParentID, KodiProperties::Host);
+            $this->Host = (string) IPS_GetProperty($ParentID, KodiProperties::Host);
+            $this->Port = (int) IPS_GetProperty($ParentID, KodiProperties::Port);
         } else {
             $this->Host = '';
+            $this->Port = 0;
         }
+        $this->SendDebug('Parent settings', $this->Host . ':' . $this->Port, 0);
         $this->SetSummary($this->Host);
-        return $ParentID;
     }
 
     /**
@@ -583,13 +607,18 @@ class KodiSplitter extends IPSModuleStrict
 
     /**
      * Prüft, ob der TCP-Port von Kodi erreichbar ist und auf einen Ping antwortet.
+     * Host und Port sind Eigenschaften des übergeordneten Client Sockets (siehe ReadParentSettings).
      *
      * @access private
      * @return bool true, wenn Kodi auf den Ping antwortet, sonst false.
      */
     private function CheckPort(): bool
     {
-        $Socket = @stream_socket_client('tcp://' . $this->Host . ':' . $this->ReadPropertyInteger(KodiProperties::Port), $errno, $errstr, 2);
+        if (($this->Host == '') || ($this->Port == 0)) {
+            $this->SendDebug('CheckPort', 'no host or port', 0);
+            return false;
+        }
+        $Socket = @stream_socket_client('tcp://' . $this->Host . ':' . $this->Port, $errno, $errstr, 2);
         if (!$Socket) {
             $this->SendDebug('CheckPort', false, 0);
             return false;

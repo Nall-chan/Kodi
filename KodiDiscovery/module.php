@@ -111,7 +111,6 @@ class KodiDiscovery extends IPSModuleStrict
                         'name'          => $Device['devicename'],
                         'configuration' => [
                             KodiProperties::Open      => true,
-                            KodiProperties::Port      => $Device['RPCPort'],
                             KodiProperties::Webport   => $Device['WebPort'],
                             KodiProperties::BasisAuth => ($Username != '' && $Password != ''),
                             KodiProperties::Username  => $Username,
@@ -122,7 +121,8 @@ class KodiDiscovery extends IPSModuleStrict
                         'moduleID'      => self::GUID_IO,
                         'name'          => $Device['devicename'],
                         'configuration' => [
-                            KodiProperties::Host => $Host
+                            KodiProperties::Host => $Host,
+                            KodiProperties::Port => $Device['RPCPort']
                         ]
                     ]
                 ];

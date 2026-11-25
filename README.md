@@ -201,6 +201,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 - Neu angelegte Statusvariablen des Players, der Anwendung, des Inputs, des Systems, der Addons und der Playlist haben übersetzte Namen (Bestehende Variablen werden nicht umbenannt).  
 - Player: `KODIPLAYER_GetItemInternal` ist nicht mehr öffentlich (interne Funktion).  
 - GUI: Optionale Statusvariable „Bildschirm aus (DPMS)“ (Anzeige, im Formular einschaltbar).  
+- Splitter: Die Eigenschaft „JSON-RPC TCP-Port“ entfällt. Der Port wird nur noch im übergeordneten Client Socket eingestellt und vom Splitter nicht mehr überschrieben (bei bestehenden Instanzen steht er dort bereits).  
 
 **Fehlerbehebungen**
 
