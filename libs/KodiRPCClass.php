@@ -528,7 +528,7 @@ class Kodi_RPC_Data extends stdClass
  * Bytes zwischen den Objekten, die nicht zu einem Objekt gehören, werden verworfen.
  *
  * @package       Kodi
- * @author        Michael Tröger <micha@nall-chan.net>
+ * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       https://creativecommons.org/licenses/by-nc-sa/4.0/ CC BY-NC-SA 4.0
  * @version       3.12
