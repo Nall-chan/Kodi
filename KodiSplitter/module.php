@@ -46,6 +46,14 @@ class KodiSplitter extends IPSModuleStrict
     protected static $Namespace = 'JSONRPC';
 
     /**
+     * true, solange ApplyChanges vom Kernelstart (KernelReady) ausgeführt wird.
+     * Dann gibt es keinen Aufrufer, an den eine Fehlerausgabe gehen könnte (siehe ReportConnectionError).
+     *
+     * @var bool
+     */
+    private bool $SilentApply = false;
+
+    /**
      * Create
      *
      * @access public
@@ -132,7 +140,7 @@ class KodiSplitter extends IPSModuleStrict
         $Open = $this->CheckCondition();
         if ($Open) {
             if (!$this->CheckPort()) {
-                echo $this->Translate('Could not connect to JSON-RPC TCP-Server.');
+                $this->ReportConnectionError($this->Translate('Could not connect to JSON-RPC TCP-Server.'));
                 $Open = false;
             }
         }
@@ -482,13 +490,19 @@ class KodiSplitter extends IPSModuleStrict
 
     /**
      * Wird ausgeführt wenn der Kernel hochgefahren wurde.
+     * Ein beim Start nicht erreichbares Kodi ist kein Fehler: Verbindungsfehler werden hier nur protokolliert.
      *
      * @access protected
      */
     protected function KernelReady(): void
     {
         $this->UnregisterMessage(0, IPS_KERNELSTARTED);
-        $this->ApplyChanges();
+        $this->SilentApply = true;
+        try {
+            $this->ApplyChanges();
+        } finally {
+            $this->SilentApply = false;
+        }
     }
 
     /**
@@ -673,11 +687,28 @@ class KodiSplitter extends IPSModuleStrict
             }
         }
         if ($http_response_code == 401) {
-            echo $this->Translate('Unauthorized! Check username and password.');
+            $this->ReportConnectionError($this->Translate('Unauthorized! Check username and password.'));
         } else {
-            echo $this->Translate('Could not connect to webserver.');
+            $this->ReportConnectionError($this->Translate('Could not connect to webserver.'));
         }
         return false;
+    }
+
+    /**
+     * Meldet einen Verbindungsfehler an den Aufrufer (z. B. „Übernehmen“ in der Konsole).
+     * Beim Kernelstart gibt es keinen Aufrufer, die Ausgabe stünde als Fehler im Log. Dort wird die Meldung
+     * nur protokolliert: als Hinweis, wenn der Watchdog die Verbindung später selbst aufbaut, sonst als Warnung.
+     *
+     * @access private
+     * @param string $Message Die bereits übersetzte Meldung.
+     */
+    private function ReportConnectionError(string $Message): void
+    {
+        if ($this->SilentApply) {
+            $this->LogMessage($Message, $this->ReadPropertyBoolean(KodiProperties::Watchdog) ? KL_NOTIFY : KL_WARNING);
+            return;
+        }
+        echo $Message . PHP_EOL;
     }
 
     /**

@@ -507,6 +507,11 @@ class KodiDevicePlayer extends KodiBase
 
         parent::ApplyChanges();
 
+        // Vor KR_READY gibt es keinen aktiven Parent; KernelReady führt ApplyChanges später erneut vollständig aus
+        if (IPS_GetKernelRunlevel() != KR_READY) {
+            return;
+        }
+
         $this->getActivePlayer();
 
         if ($this->isActive) {

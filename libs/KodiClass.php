@@ -481,11 +481,14 @@ abstract class KodiBase extends IPSModuleStrict
      */
     protected function SendDirect(Kodi_RPC_Data $KodiData): mixed
     {
+        // Normaler Betriebszustand (Kodi aus, Splitter getrennt): einzeilige Debug-Meldung ohne Stacktrace
+        if (!$this->HasActiveParent()) {
+            $Message = $this->Translate('Instance has no active parent.');
+            $this->SendDebug('Send Direct', $Message, 0);
+            trigger_error($Message, E_USER_NOTICE);
+            return null;
+        }
         try {
-            if (!$this->HasActiveParent()) {
-                throw new Exception($this->Translate('Instance has no active parent.'), E_USER_NOTICE);
-            }
-
             $SplitterInstance = IPS_GetInstance($this->ParentID);
 
             $Data = $KodiData->ToRawRPCJSONString();
