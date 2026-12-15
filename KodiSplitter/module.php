@@ -29,6 +29,7 @@ require_once __DIR__ . '/../libs/KodiRPCClass.php';  // diverse Klassen
  * @property int $Port JSON-RPC TCP-Port des Client Sockets (wird bei Änderungen am Client Socket neu gelesen)
  * @property string $Namespace RPC-Namespace
  * @property bool $StatusIsChanging
+ * @property bool $FirstApply Create wurde ausgeführt, die Konfiguration aber noch nicht übernommen
  * @method bool lock(string $ident)
  * @method void unlock(string $ident)
  */
@@ -52,6 +53,14 @@ class KodiSplitter extends IPSModuleStrict
      * @var bool
      */
     private bool $SilentApply = false;
+
+    /**
+     * true, solange ApplyChanges nach dem Neuladen des Moduls ausgeführt wird und vorher keine Verbindung bestand.
+     * Der Verbindungsaufbau ist dann nur ein Versuch, ein Fehlschlag wird nicht gemeldet (siehe ReportConnectionError).
+     *
+     * @var bool
+     */
+    private bool $QuietApply = false;
 
     /**
      * Create
@@ -78,6 +87,7 @@ class KodiSplitter extends IPSModuleStrict
         $this->Host = '';
         $this->Port = 0;
         $this->StatusIsChanging = false;
+        $this->FirstApply = true;
     }
 
     /**
@@ -98,6 +108,18 @@ class KodiSplitter extends IPSModuleStrict
      */
     public function ApplyChanges(): void
     {
+        if ($this->FirstApply) {
+            // Modul neu geladen: Der Client Socket behält dabei seinen Status und zeigt, ob vorher eine Verbindung bestand
+            $this->FirstApply = false;
+            $this->QuietApply = (IPS_GetKernelRunlevel() == KR_READY) && !$this->HasActiveSocket();
+            try {
+                $this->ApplyChanges();
+            } finally {
+                $this->QuietApply = false;
+            }
+            return;
+        }
+
         $this->SetStatus(IS_INACTIVE);
         $this->RegisterMessage($this->InstanceID, FM_CONNECT);
         $this->RegisterMessage($this->InstanceID, FM_DISCONNECT);
@@ -695,15 +717,32 @@ class KodiSplitter extends IPSModuleStrict
     }
 
     /**
+     * Prüft, ob der Client Socket verbunden ist.
+     *
+     * @access private
+     * @return bool true bei bestehender Verbindung.
+     */
+    private function HasActiveSocket(): bool
+    {
+        $SocketID = IPS_GetInstance($this->InstanceID)['ConnectionID'];
+        return ($SocketID > 0) && (IPS_GetInstance($SocketID)['InstanceStatus'] == IS_ACTIVE);
+    }
+
+    /**
      * Meldet einen Verbindungsfehler an den Aufrufer (z. B. „Übernehmen“ in der Konsole).
      * Beim Kernelstart gibt es keinen Aufrufer, die Ausgabe stünde als Fehler im Log. Dort wird die Meldung
      * nur protokolliert: als Hinweis, wenn der Watchdog die Verbindung später selbst aufbaut, sonst als Warnung.
+     * Bestand vor dem Neuladen des Moduls keine Verbindung, steht sie nur im Debug.
      *
      * @access private
      * @param string $Message Die bereits übersetzte Meldung.
      */
     private function ReportConnectionError(string $Message): void
     {
+        if ($this->QuietApply) {
+            $this->SendDebug('Reload', $Message, 0);
+            return;
+        }
         if ($this->SilentApply) {
             $this->LogMessage($Message, $this->ReadPropertyBoolean(KodiProperties::Watchdog) ? KL_NOTIFY : KL_WARNING);
             return;

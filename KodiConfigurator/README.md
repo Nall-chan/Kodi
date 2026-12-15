@@ -56,6 +56,11 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 
 Keine spezifischen Eigenschaften vorhanden.
 
+Für die Instanz [Kodi Fernbedienung](../KodiInput/README.md) gibt der Konfigurator die Instanz [Kodi System](../KodiSystem/README.md) am gleichen Splitter zum Einschalten vor. Ist in einer vorhandenen Fernbedienung eine andere oder keine Instanz ausgewählt, erscheint ihre Zeile grau.
+
+> [!TIP]  
+> Bei einer neuen Einrichtung zuerst `Kodi System` anlegen und den Konfigurator danach neu öffnen. Erst dann kann er die Instanz für die Fernbedienung vorgeben.
+
 ## 5. Statusvariablen
 
 Keine Statusvariablen vorhanden.

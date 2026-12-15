@@ -55,6 +55,29 @@ class SplitterKernelStartTest extends TestCase
         $this->assertSame([KL_NOTIFY], $this->logged());
     }
 
+    /**
+     * Modul neu geladen, vorher keine Verbindung: Der Fehlschlag ist in Ordnung und wird nirgends gemeldet.
+     */
+    public function testReloadWithoutConnectionIsQuiet(): void
+    {
+        $this->expectOutputString(self::NoConnection . PHP_EOL);
+        IPS\InstanceManager::setStatus(IPS_GetInstance($this->Id)['ConnectionID'], IS_INACTIVE);
+        $this->reloaded();
+        $this->assertSame([], $this->logged());
+        // Danach erhält der Aufrufer die Meldung wieder
+        IPS_ApplyChanges($this->Id);
+    }
+
+    /**
+     * Modul neu geladen, vorher verbunden: Ein Fehlschlag ist ein echter Fehler.
+     */
+    public function testReloadWithLostConnectionReportsError(): void
+    {
+        IPS\InstanceManager::setStatus(IPS_GetInstance($this->Id)['ConnectionID'], IS_ACTIVE);
+        $this->expectOutputString(self::NoConnection . PHP_EOL);
+        $this->reloaded();
+    }
+
     public function testApplyChangesAfterKernelStartReportsAgain(): void
     {
         $this->kernelStarted();
@@ -68,6 +91,16 @@ class SplitterKernelStartTest extends TestCase
     private function kernelStarted(): void
     {
         $this->Instance->MessageSink(time(), 0, IPS_KERNELSTARTED, []);
+    }
+
+    /**
+     * Übernimmt die Konfiguration wie nach dem Neuladen des Moduls.
+     * Den Merker setzt Create, die Stubs erlauben aber keinen zweiten Aufruf davon.
+     */
+    private function reloaded(): void
+    {
+        $this->Instance->__set('FirstApply', true);
+        $this->Instance->ApplyChanges();
     }
 
     /**

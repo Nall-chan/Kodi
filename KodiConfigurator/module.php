@@ -194,6 +194,12 @@ class KodiConfigurator extends IPSModuleStrict
                 $Value['location'] = stristr(IPS_GetLocation($InstanzID), IPS_GetName($InstanzID), true);
                 $Value['instanceID'] = $InstanzID;
             }
+            if ($Name == 'Input') {
+                $SystemID = $this->SearchSystemInstance($SplitterID, (int) $InstanzID);
+                if ($SystemID > 0) {
+                    $Value['create']['configuration'] = [KodiProperties::SystemInstanceID => $SystemID];
+                }
+            }
             $Values[] = $Value;
         }
 
@@ -233,6 +239,26 @@ class KodiConfigurator extends IPSModuleStrict
             }
         }
         return false;
+    }
+
+    /**
+     * Sucht die Instanz 'Kodi System', über welche die Fernbedienung einschaltet.
+     * Gibt es mehrere am Splitter, gilt die in der Fernbedienung bereits ausgewählte als richtig.
+     *
+     * @access private
+     * @param int $SplitterID ID des Splitter
+     * @param int $InputID ID der Fernbedienung, 0 wenn noch keine vorhanden ist
+     * @return int 0 wenn keine Instanz gefunden, sonst die ID der Instanz.
+     */
+    private function SearchSystemInstance(int $SplitterID, int $InputID): int
+    {
+        if ($InputID > 0) {
+            $SelectedID = IPS_GetProperty($InputID, KodiProperties::SystemInstanceID);
+            if (in_array($SelectedID, IPS_GetInstanceListByModuleID(static::$Name['System'])) && (IPS_GetInstance($SelectedID)['ConnectionID'] == $SplitterID)) {
+                return $SelectedID;
+            }
+        }
+        return (int) $this->SearchInstance($SplitterID, static::$Name['System']);
     }
 
     /**
