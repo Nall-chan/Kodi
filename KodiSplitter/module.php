@@ -779,7 +779,7 @@ class KodiSplitter extends IPSModuleStrict
 
     /**
      * Sendet ein PowerEvent an die Children.
-     * Ermöglicht es dass der Children vom Typ KodiDeviceSystem den aktuellen an/aus Zustand von Kodi kennt.
+     * Ermöglicht es dass der Children vom Typ KodiSystem den aktuellen an/aus Zustand von Kodi kennt.
      * Beim Ausschalten werden zusätzlich die Playlists geleert.
      *
      * @access private

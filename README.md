@@ -23,17 +23,17 @@ Implementierung der Kodi JSON-RPC API in IP-Symcon.
   - [Kodi Discovery:](#kodi-discovery)
   - [Kodi Konfigurator:](#kodi-konfigurator)
   - [Kodi Splitter:](#kodi-splitter)
-  - [Kodi Addons:](#kodi-addons)
-  - [Kodi Application:](#kodi-application)
+  - [Kodi Erweiterungen:](#kodi-erweiterungen)
+  - [Kodi Anwendung:](#kodi-anwendung)
   - [Kodi Audio Datenbank:](#kodi-audio-datenbank)
   - [Kodi Favoriten:](#kodi-favoriten)
-  - [Kodi Files:](#kodi-files)
-  - [Kodi GUI:](#kodi-gui)
-  - [Kodi Input:](#kodi-input)
+  - [Kodi Dateien:](#kodi-dateien)
+  - [Kodi Benutzeroberfläche:](#kodi-benutzeroberfläche)
+  - [Kodi Fernbedienung:](#kodi-fernbedienung)
+  - [Kodi TV/Radio:](#kodi-tvradio)
   - [Kodi Player:](#kodi-player)
   - [Kodi Playlist:](#kodi-playlist)
-  - [Kodi PVR:](#kodi-pvr)
-  - [Kodi Settings:](#kodi-settings)
+  - [Kodi Einstellungen:](#kodi-einstellungen)
   - [Kodi System:](#kodi-system)
   - [Kodi Video Datenbank:](#kodi-video-datenbank)
 - [5. Anhang](#5-anhang)
@@ -55,7 +55,7 @@ Abbilden fast der gesamten Kodi-API im vollen Funktionsumfang in PHP-Befehlen f�
 Die Kodi Library implementiert die Kodi JSON-RPC API in IP-Symcon. Sie ermöglicht die Steuerung und Überwachung von Kodi-Medienzentren über das Netzwerk. Die Bibliothek ist modular aufgebaut und besteht aus folgenden Komponenten:
 
 - **KodiSplitter** – Zentrale Kommunikationsinstanz für die JSON-RPC-Verbindung zu Kodi
-- **KodiDevice-Module** – Jeweils eine Instanz pro Funktionsbereich der Kodi-API (z. B. Player, Playlist, System)
+- **Geräte-Module** – Jeweils eine Instanz pro Funktionsbereich der Kodi-API (z. B. Player, Playlist, System)
 - **KodiDiscovery** – Automatische Erkennung von Kodi-Geräten im Netzwerk per mDNS
 - **KodiConfigurator** – Unterstützung bei der Einrichtung der Geräte-Instanzen
 
@@ -112,55 +112,55 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 - Zentrale Kommunikationsinstanz für die JSON-RPC-Verbindung zu Kodi.
 - Verwaltung der TCP-Verbindung, KeepAlive und Watchdog.
 
-### [Kodi Addons:](KodiDeviceAddons/)
+### [Kodi Erweiterungen:](KodiAddons/)
 
 - Addons de-/aktivieren, lesen, visualisieren und ausführen.
 
-### [Kodi Application:](KodiDeviceApplication/)
+### [Kodi Anwendung:](KodiApplication/)
 
 - Steuerung der Lautstärke, Stummschaltung, Software beenden und Statusanzeige.
 
-### [Kodi Audio Datenbank:](KodiDeviceAudioLibrary/)
+### [Kodi Audio Datenbank:](KodiAudioLibrary/)
 
 - Audio-Datenbank lesen, Künstler/Alben/Songs abfragen, Scannen und Bereinigen.
 
-### [Kodi Favoriten:](KodiDeviceFavorites/)
+### [Kodi Favoriten:](KodiFavorites/)
 
 - Favoriten lesen, visualisieren und ausführen.
 
-### [Kodi Files:](KodiDeviceFiles/)
+### [Kodi Dateien:](KodiFiles/)
 
 - Medienquellen, Verzeichnisse und Datei-Eigenschaften auslesen.
 
-### [Kodi GUI:](KodiDeviceGUI/)
+### [Kodi Benutzeroberfläche:](KodiGUI/)
 
 - Aktuelles Fenster, Steuerung, Skin, Vollbildmodus und Benachrichtigungen verwalten.
 
-### [Kodi Input:](KodiDeviceInput/)
+### [Kodi Fernbedienung:](KodiInput/)
 
 - Tastendrücke, Aktionen und Texteingaben an Kodi senden.
 
-### [Kodi Player:](KodiDevicePlayer/)
+### [Kodi Player:](KodiPlayer/)
 
 - Playerstatus und aktuelle Wiedergabe steuern und visualisieren.
 
-### [Kodi Playlist:](KodiDevicePlaylist/)
+### [Kodi Playlist:](KodiPlaylist/)
 
 - Playlists beschreiben, lesen, bearbeiten und visualisieren.
 
-### [Kodi PVR:](KodiDevicePVR/)
+### [Kodi TV/Radio:](KodiPVR/)
 
 - PVR-Kanäle, Aufnahmen und Timer verwalten sowie Kanalsuche ausführen.
 
-### [Kodi Settings:](KodiDeviceSettings/)
+### [Kodi Einstellungen:](KodiSettings/)
 
 - Einstellungen von Kodi lesen, schreiben und verwalten.
 
-### [Kodi System:](KodiDeviceSystem/)
+### [Kodi System:](KodiSystem/)
 
 - Systemzustand steuern (Ein/Aus, Neustart, Standby) und optische Laufwerke verwalten.
 
-### [Kodi Video Datenbank:](KodiDeviceVideoLibrary/)
+### [Kodi Video Datenbank:](KodiVideoLibrary/)
 
 - Video-Datenbank lesen, Filme/Serien/Musikvideos abfragen, Scannen und Bereinigen.
 
@@ -173,19 +173,19 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 |     KodiDiscovery      |  Discovery   |   KODI   | {28AC8A6C-4E03-43BE-9C3E-B8FEF78D374C} |
 |      KodiSplitter      |   Splitter   |   KODI   | {D2F106B5-4473-4C19-A48F-812E8BAA316C} |
 |    KodiConfigurator    | Konfigurator |   KODI   | {7B4F8B62-7AB4-4877-AD60-F3B294DDB43E} |
-|    KodiDeviceAddons    |    Device    | KODIADD  | {0731DD94-99E6-43D8-9BE3-2854B0C6EF24} |
-| KodiDeviceApplication  |    Device    | KODIAPP  | {3AF936C4-9B31-48EC-84D8-A30F0BEF104C} |
-| KodiDeviceAudioLibrary |    Device    | KODIAUD  | {AA078FB4-30C1-4EF1-A2DE-5F957F58BDDC} |
-|  KodiDeviceFavorites   |    Device    | KODIFAV  | {DA2C90A2-3863-4454-9B07-FBD083420E10} |
-|    KodiDeviceFiles     |    Device    | KODIFIL  | {54827867-BB3B-4ACC-A453-7A8D4DC78130} |
-|     KodiDeviceGUI      |    Device    | KODIGUI  | {E15F2C11-0B28-4CFB-AEE6-463BD313A964} |
-|    KodiDeviceInput     |    Device    | KODIINP  | {9F3BE8BB-4610-49F4-A41A-40E14F641F43} |
-|    KodiDevicePlayer    |    Device    | KODIPLA  | {BA014AD9-9568-4F12-BE31-17D37BFED06D} |
-|   KodiDevicePlaylist   |    Device    | KODIlist | {7D73D0FF-0CC7-43D0-A196-0D6143E52756} |
-|     KodiDevicePVR      |    Device    | KODIPVR  | {9D73D46E-7B80-4814-A7B2-31768DC6AB7E} |
-|   KodiDeviceSettings   |    Device    | KODISET  | {310E1F8B-D1B2-460C-9DBB-C7C500B28658} |
-|    KodiDeviceSystem    |    Device    | KODISYS  | {03E18A60-02FD-45E8-8A2C-1F8E247C92D0} |
-| KodiDeviceVideoLibrary |    Device    | KODIVID  | {07943DF4-FAB9-454F-AA9E-702A5F9C9D57} |
+|       KodiAddons       |    Device    | KODIADD  | {0731DD94-99E6-43D8-9BE3-2854B0C6EF24} |
+|    KodiApplication     |    Device    | KODIAPP  | {3AF936C4-9B31-48EC-84D8-A30F0BEF104C} |
+|    KodiAudioLibrary    |    Device    | KODIAUD  | {AA078FB4-30C1-4EF1-A2DE-5F957F58BDDC} |
+|     KodiFavorites      |    Device    | KODIFAV  | {DA2C90A2-3863-4454-9B07-FBD083420E10} |
+|       KodiFiles        |    Device    | KODIFIL  | {54827867-BB3B-4ACC-A453-7A8D4DC78130} |
+|        KodiGUI         |    Device    | KODIGUI  | {E15F2C11-0B28-4CFB-AEE6-463BD313A964} |
+|       KodiInput        |    Device    | KODIINP  | {9F3BE8BB-4610-49F4-A41A-40E14F641F43} |
+|       KodiPlayer       |    Device    | KODIPLA  | {BA014AD9-9568-4F12-BE31-17D37BFED06D} |
+|      KodiPlaylist      |    Device    | KODIlist | {7D73D0FF-0CC7-43D0-A196-0D6143E52756} |
+|        KodiPVR         |    Device    | KODIPVR  | {9D73D46E-7B80-4814-A7B2-31768DC6AB7E} |
+|      KodiSettings      |    Device    | KODISET  | {310E1F8B-D1B2-460C-9DBB-C7C500B28658} |
+|       KodiSystem       |    Device    | KODISYS  | {03E18A60-02FD-45E8-8A2C-1F8E247C92D0} |
+|    KodiVideoLibrary    |    Device    | KODIVID  | {07943DF4-FAB9-454F-AA9E-702A5F9C9D57} |
 
 ### 2. Changelog
 

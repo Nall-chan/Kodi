@@ -212,7 +212,7 @@ class TileTest extends TestCase
     public function testRemoteKeys(): void
     {
         $this->createInstance('{9F3BE8BB-4610-49F4-A41A-40E14F641F43}');
-        preg_match_all("/\\bkey\\(d, '([a-z]+)'/", file_get_contents(__DIR__ . '/../KodiDeviceInput/tile.js'), $Matches);
+        preg_match_all("/\\bkey\\(d, '([a-z]+)'/", file_get_contents(__DIR__ . '/../KodiInput/tile.js'), $Matches);
         $Keys = array_unique($Matches[1]);
         $this->assertGreaterThan(20, count($Keys));
         $this->expectOutputString(str_repeat($this->Instance->Translate('Instance has no active parent.') . PHP_EOL, count($Keys)) .
@@ -242,7 +242,7 @@ class TileTest extends TestCase
         IPS_ApplyChanges($this->Id);
         $this->assertTrue($this->call('GetTileData')['power']);
 
-        $Form = json_decode(file_get_contents(__DIR__ . '/../KodiDeviceInput/form.json'), true);
+        $Form = json_decode(file_get_contents(__DIR__ . '/../KodiInput/form.json'), true);
         $Field = array_column($Form['elements'], null, 'name')['SystemInstanceID'];
         $this->assertSame(['{03E18A60-02FD-45E8-8A2C-1F8E247C92D0}'], $Field['validModules']);
     }
@@ -252,7 +252,7 @@ class TileTest extends TestCase
      */
     public function testSystemFormPowerOff(): void
     {
-        $Form = file_get_contents(__DIR__ . '/../KodiDeviceSystem/form.json');
+        $Form = file_get_contents(__DIR__ . '/../KodiSystem/form.json');
         $this->assertSame(1, substr_count($Form, 'KODISYS_Power($id,true);'));
         $this->assertSame(1, substr_count($Form, 'KODISYS_Power($id,false);'));
     }

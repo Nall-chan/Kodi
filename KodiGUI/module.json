@@ -1,0 +1,16 @@
+{
+    "id": "{E15F2C11-0B28-4CFB-AEE6-463BD313A964}",
+    "name": "Kodi GUI",
+    "type": 3,
+    "vendor": "Kodi",
+    "aliases": [],
+    "parentRequirements": [
+        "{0222A902-A6FA-4E94-94D3-D54AA4666321}"
+    ],
+    "childRequirements": [],
+    "implemented": [
+        "{73249F91-710A-4D24-B1F1-A72F216C2BDC}"
+    ],
+    "prefix": "KODIGUI",
+    "url": "https://github.com/Nall-chan/Kodi/blob/master/KodiGUI"
+}

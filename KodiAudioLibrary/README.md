@@ -1,0 +1,481 @@
+[![SDK](https://img.shields.io/badge/Symcon-PHPModul-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![Module Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FNall-chan%2FKodi%2Frefs%2Fheads%2Fmaster%2Flibrary.json&query=%24.version&label=Modul%20Version&color=blue)](https://community.symcon.de/t/modul-kodi/41646)
+[![Symcon Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FNall-chan%2FKodi%2Frefs%2Fheads%2Fmaster%2Flibrary.json&query=%24.compatibility.version&suffix=%3E&label=Symcon%20Version&color=green)](https://www.symcon.de/de/service/dokumentation/installation/migrationen/v80-v81-q3-2025/)  
+[![License](https://img.shields.io/badge/License-Custom--NC--SA-green.svg)](#10-lizenz)
+[![Check Style](https://github.com/Nall-chan/Kodi/workflows/Check%20Style/badge.svg)](https://github.com/Nall-chan/Kodi/actions)
+[![Run Tests](https://github.com/Nall-chan/Kodi/workflows/Run%20Tests/badge.svg)](https://github.com/Nall-chan/Kodi/actions)  
+[![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](#2-spenden)
+[![Wunschliste](https://img.shields.io/badge/Wunschliste-Amazon-ff69fb.svg)](#2-spenden)
+# Kodi Audio Datenbank (KodiAudioLibrary)  <!-- omit in toc -->
+
+Ermöglicht das Auslesen, Scannen, Bereinigen und Exportieren der Audio-Datenbank von Kodi in IP-Symcon.
+
+## Inhaltsverzeichnis  <!-- omit in toc -->
+
+- [1. Funktionsumfang](#1-funktionsumfang)
+- [2. Voraussetzungen](#2-voraussetzungen)
+- [3. Software-Installation](#3-software-installation)
+- [4. Einrichten der Instanzen in IP-Symcon](#4-einrichten-der-instanzen-in-ip-symcon)
+- [5. Statusvariablen](#5-statusvariablen)
+- [6. Visualisierung](#6-visualisierung)
+  - [Kachel Visualisierung](#kachel-visualisierung)
+  - [WebFront Visualisierung](#webfront-visualisierung)
+- [7. PHP-Befehlsreferenz](#7-php-befehlsreferenz)
+  - [Bibliothek pflegen](#bibliothek-pflegen)
+  - [Alben](#alben)
+  - [Künstler](#künstler)
+  - [Songs](#songs)
+  - [Genres, Rollen, Quellen und Eigenschaften](#genres-rollen-quellen-und-eigenschaften)
+- [8. Aktionen](#8-aktionen)
+- [9. Anhang](#9-anhang)
+  - [1. Changelog](#1-changelog)
+  - [2. Spenden](#2-spenden)
+- [10. Lizenz](#10-lizenz)
+
+## 1. Funktionsumfang
+
+- Zugriff auf die Kodi-Audio-Datenbank.
+- Auslesen von Künstlern, Alben, Songs und Genres.
+- Ausführen von Scannen und Bereinigen der Datenbank.
+- Exportieren der Datenbank.
+
+## 2. Voraussetzungen
+
+- Symcon ab Version 9.0
+- Verbundener [Kodi-Splitter](../KodiSplitter/README.md)
+- Eingerichtete Musikbibliothek in Kodi
+
+## 3. Software-Installation
+
+Dieses Modul ist Bestandteil der [Kodi-Library](../README.md#3-software-installation).
+
+## 4. Einrichten der Instanzen in IP-Symcon
+
+Eine einfache Einrichtung ist über den Konfigurator [Kodi Konfigurator](../KodiConfigurator/README.md) möglich.  
+Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` unter dem Hersteller `Kodi` zu finden.  
+
+![Instanz hinzufügen](../imgs/create.png)  
+
+**Konfigurationsseite:**
+
+![Konfigurationsseite](imgs/config.png)
+
+| Eigenschaft        | Name        |   Typ   | Standardwert | Beschreibung                                         |
+| :----------------- | :---------- | :-----: | :----------: | :--------------------------------------------------- |
+| Zeige Scan-Status  | showScan    | boolean |     true     | Statusvariable für DB-Scan anzeigen                  |
+| Zeige Clean-Status | showClean   | boolean |     true     | Statusvariable für DB-Bereinigung anzeigen           |
+| Zeige Scan-Aktion  | showDoScan  | boolean |     true     | Aktions-Variable zum Starten des Scans anlegen       |
+| Zeige Clean-Aktion | showDoClean | boolean |     true     | Aktions-Variable zum Starten der Bereinigung anlegen |
+
+Beispiel:
+
+```php
+IPS_SetProperty(12345, 'showScan', false);
+IPS_ApplyChanges(12345);
+```
+
+## 5. Statusvariablen
+
+Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
+
+| Name                                    | Ident   |   Typ   | Beschreibung                         |
+| :-------------------------------------- | :------ | :-----: | :----------------------------------- |
+| Suche nach neuen / veränderten Inhalten | doscan  | integer | Schaltfläche: Datenbanksuche starten |
+| Datenbanksuche läuft                    | scan    | boolean | Datenbanksuche aktiv                 |
+| Bereinigen der Datenbank                | doclean | integer | Schaltfläche: Datenbank bereinigen   |
+| Bereinigung der Datenbank läuft         | clean   | boolean | Bereinigung aktiv                    |
+
+## 6. Visualisierung
+
+### Kachel Visualisierung
+
+![Kachel Liste](imgs/tile_list.png)  
+
+### WebFront Visualisierung
+
+![AudioLibrary WebFront](imgs/webfront.png)
+
+## 7. PHP-Befehlsreferenz
+
+Für alle Befehle gilt:  
+Tritt ein Fehler auf, wird eine Warnung erzeugt.
+
+### Bibliothek pflegen
+
+```php
+bool KODIAUDIOLIB_Scan(integer $InstanzID);
+```
+
+Startet das Scannen der Audio-Datenbank.  
+Liefert `true` bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+KODIAUDIOLIB_Scan(12345); // true
+```
+
+---
+
+```php
+bool KODIAUDIOLIB_Clean(integer $InstanzID);
+```
+
+Startet das Bereinigen der Audio-Datenbank.  
+Liefert `true` bei Erfolg, sonst `false`.
+
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
+
+---
+
+```php
+bool KODIAUDIOLIB_Export(integer $InstanzID, string $Path, bool $Overwrite, bool $includeImages);
+```
+
+Exportiert die Audio-Datenbank.  
+Liefert `true` bei Erfolg, sonst `false`.
+
+- `$Path`: Ziel-Verzeichnis für den Export in eine Datei. Leer = Export in einzelne Dateien bei den Medien.
+- `$Overwrite`: Vorhandene Dateien überschreiben (nur bei leerem $Path).
+- `$includeImages`: Bilder mit exportieren (nur bei leerem $Path).
+
+Hinweis: Diese Funktion wurde bei den Tests nicht ausgeführt.
+
+### Alben
+
+```php
+array|false KODIAUDIOLIB_GetAlbums(integer $InstanzID);
+```
+
+Liest alle Alben aus der Datenbank aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+Hinweis: Bei 1806 Alben liefert die Funktion rund 760 KB. Bei deutlich größeren Bibliotheken wird das Limit von 1 MB für die Rückgabe von Instanz-Funktionen überschritten, dann `GetAlbumsEx` mit Start und Anzahl verwenden.
+
+Beispiel:
+
+```php
+$Alben = KODIAUDIOLIB_GetAlbums(12345); // 1806 Einträge
+// $Alben[0]: ['albumid' => 251, 'label' => 'Kibou ni Tsuite', 'displayartist' => 'NO NAME', 'year' => 2012, ...]
+```
+
+---
+
+```php
+false|array KODIAUDIOLIB_GetAlbumsEx(integer $InstanzID, integer $Start, integer $Count);
+```
+
+Liest eine Seite der Alben (für große Bibliotheken).  
+
+- `$Start`: Erster Eintrag (ab 0).
+- `$Count`: Anzahl der Einträge.
+
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Alben = KODIAUDIOLIB_GetAlbumsEx(12345, 0, 2);
+// ['items' => [['albumid' => 251, 'label' => 'Kibou ni Tsuite', 'year' => 2012, ...], [...]], ...]
+```
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetAlbumDetails(integer $InstanzID, integer $AlbumID);
+```
+
+Liest die Eigenschaften eines Albums aus.  
+Liefert ein assoziatives Array bei Erfolg, sonst `false`.
+
+- `$AlbumID`: AlbumID des zu lesenden Alben.
+
+| Index                    |   Typ    | Beschreibung              |
+| :----------------------- | :------: | :------------------------ |
+| theme                    | string[] | Themen                    |
+| description              |  string  | Beschreibung              |
+| type                     |  string  | Typ                       |
+| style                    | string[] | Stilrichtungen            |
+| albumid                  |   int    | ID des Albums             |
+| playcount                |   int    | Anzahl der Wiedergaben    |
+| albumlabel               |  string  | Plattenlabel              |
+| mood                     | string[] | Stimmungen                |
+| displayartist            |  string  | Angezeigter Künstler      |
+| artist                   | string[] | Künstler                  |
+| genreid                  |  int[]   | Genre-IDs                 |
+| musicbrainzalbumartistid |  string  | MusicBrainz AlbumArtistID |
+| year                     |   int    | Erscheinungsjahr          |
+| rating                   |   int    | Bewertung                 |
+| artistid                 |  int[]   | Künstler-IDs              |
+| title                    |  string  | Titel des Albums          |
+| musicbrainzalbumid       |  string  | MusicBrainz AlbumID       |
+| genre                    | string[] | Genres                    |
+| fanart                   |  string  | Pfad zum Fanart           |
+| thumbnail                |  string  | Pfad zum Cover            |
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetRecentlyAddedAlbums(integer $InstanzID);
+```
+
+Liest die zuletzt hinzugefügten Alben aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetRecentlyPlayedAlbums(integer $InstanzID);
+```
+
+Liest die zuletzt abgespielten Alben aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+### Künstler
+
+```php
+array|false KODIAUDIOLIB_GetArtists(integer $InstanzID);
+```
+
+Liest alle Künstler aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+$Interpreten = KODIAUDIOLIB_GetArtists(12345); // 1450 Einträge
+// $Interpreten[0]: ['artist' => '[Missing Tag]', 'artistid' => 1, ...]
+```
+
+---
+
+```php
+false|array KODIAUDIOLIB_GetArtistsEx(integer $InstanzID, integer $Start, integer $Count);
+```
+
+Liest eine Seite der Interpreten (für große Bibliotheken).  
+
+- `$Start`: Erster Eintrag (ab 0).
+- `$Count`: Anzahl der Einträge.
+
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Interpreten = KODIAUDIOLIB_GetArtistsEx(12345, 0, 2);
+// ['items' => [['artist' => '[Missing Tag]', 'artistid' => 1, ...], [...]], ...]
+```
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetArtistDetails(integer $InstanzID, integer $ArtistID);
+```
+
+Liest die Eigenschaften eines Künstlers aus.  
+Liefert ein assoziatives Array bei Erfolg, sonst `false`.
+
+- `$ArtistID`: ArtistID des zu lesenden Künstlers.
+
+| Index               |   Typ    | Beschreibung         |
+| :------------------ | :------: | :------------------- |
+| born                |  string  | Geburtsdatum         |
+| formed              |  string  | Gründungsdatum       |
+| died                |  string  | Todesdatum           |
+| style               | string[] | Stilrichtungen       |
+| yearsactive         | string[] | Aktive Jahre         |
+| mood                | string[] | Stimmungen           |
+| musicbrainzartistid | string[] | MusicBrainz ArtistID |
+| disbanded           |  string  | Auflösungsdatum      |
+| description         |  string  | Beschreibung         |
+| artist              |  string  | Name des Künstlers   |
+| instrument          | string[] | Instrumente          |
+| artistid            |   int    | ID des Künstlers     |
+| genre               | string[] | Genres               |
+| fanart              |  string  | Pfad zum Fanart      |
+| thumbnail           |  string  | Pfad zum Cover       |
+
+Beispiel:
+
+```php
+$Interpret = KODIAUDIOLIB_GetArtistDetails(12345, 196);
+// ['artist' => 'AKB48', 'artistid' => 196, 'label' => 'AKB48', ...] (16 Felder)
+```
+
+### Songs
+
+```php
+array|false KODIAUDIOLIB_GetSongs(integer $InstanzID);
+```
+
+Liest alle Songs aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+Hinweis: Bei der Testbibliothek (über 1800 Alben) bricht die Funktion mit einem Speicherfehler ab (Limit von 128 MB). Dort `GetSongsEx` mit Start und Anzahl verwenden.
+
+---
+
+```php
+false|array KODIAUDIOLIB_GetSongsEx(integer $InstanzID, integer $Start, integer $Count);
+```
+
+Liest eine Seite der Lieder (für große Bibliotheken).  
+
+- `$Start`: Erster Eintrag (ab 0).
+- `$Count`: Anzahl der Einträge.
+
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Titel = KODIAUDIOLIB_GetSongsEx(12345, 0, 2);
+// ['items' => [['label' => 'Kagami no Naka no Actress', 'artist' => ['中原めいこ', 'Various'], 'duration' => 216, ...], [...]], ...]
+```
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetSongDetails(integer $InstanzID, integer $SongID);
+```
+
+Liest die Eigenschaften eines Songs aus.  
+Liefert ein assoziatives Array bei Erfolg, sonst `false`.
+
+- `$SongID`: SongID des zu lesenden Songs.
+
+Beispiel:
+
+```php
+$Titel = KODIAUDIOLIB_GetSongDetails(12345, 224761);
+// ['label' => 'Kibou ni Tsuite (off vocal ver.)', 'artist' => ['NO NAME'], 'album' => 'Kibou ni Tsuite', 'duration' => 245, ...] (28 Felder)
+```
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetRecentlyAddedSongs(integer $InstanzID);
+```
+
+Liest die zuletzt hinzugefügten Songs aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+Beispiel:
+
+```php
+$Titel = KODIAUDIOLIB_GetRecentlyAddedSongs(12345); // 403 Einträge
+// $Titel[0]: ['artist' => ['Jim Butcher'], 'album' => 'Die dunklen Fälle des Harry Dresden 17: Titanenkampf', ...]
+```
+
+---
+
+```php
+array|false KODIAUDIOLIB_GetRecentlyPlayedSongs(integer $InstanzID);
+```
+
+Liest die zuletzt abgespielten Songs aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+Hinweis: Bei dieser Bibliothek überschritt die Rückgabe das Limit von 1 MB für Instanz-Funktionen ("Output-Buffer exceeds Limit"), die Funktion lieferte `false`.
+
+### Genres, Rollen, Quellen und Eigenschaften
+
+```php
+array|false KODIAUDIOLIB_GetGenres(integer $InstanzID);
+```
+
+Liest alle Genres aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
+
+| Index     |  Typ   | Beschreibung    |
+| :-------- | :----: | :-------------- |
+| genreid   |  int   | ID des Genres   |
+| fanart    | string | Pfad zum Fanart |
+| thumbnail | string | Pfad zum Cover  |
+
+Beispiel:
+
+```php
+$Genres = KODIAUDIOLIB_GetGenres(12345); // 84 Einträge
+// $Genres[0]: ['genreid' => 2, 'label' => 'Blues', 'title' => 'Blues', 'thumbnail' => '']
+```
+
+---
+
+```php
+false|array KODIAUDIOLIB_GetRoles(integer $InstanzID);
+```
+
+Liest alle Rollen von Mitwirkenden aus (z.B. Komponist, Dirigent).  
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Rollen = KODIAUDIOLIB_GetRoles(12345); // 72 Einträge
+// $Rollen[0]: ['roleid' => 1, 'label' => 'Artist', 'title' => 'Artist']
+```
+
+---
+
+```php
+false|array KODIAUDIOLIB_GetSources(integer $InstanzID);
+```
+
+Liest alle Musikquellen aus.  
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Quellen = KODIAUDIOLIB_GetSources(12345);
+// [['sourceid' => 53, 'label' => 'Musik', 'file' => 'smb://server/freigabe/', 'paths' => ['smb://server/freigabe/']]]
+```
+
+---
+
+```php
+false|array KODIAUDIOLIB_GetLibraryProperties(integer $InstanzID);
+```
+
+Liest den Zustand der Musikdatenbank aus (letzte Aktualisierung, letzte Bereinigung, zuletzt hinzugefügt usw.).  
+
+Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+
+Beispiel:
+
+```php
+$Properties = KODIAUDIOLIB_GetLibraryProperties(12345);
+// ['librarylastupdated' => '2026-11-06 20:54:09', 'songsmodified' => '2026-11-08 13:50:21', 'missingartistid' => 1, ...] (11 Felder)
+```
+
+## 8. Aktionen
+
+**Grundsätzlich können alle bedienbaren Statusvariablen als Ziel einer [`Aktion`](https://www.symcon.de/service/dokumentation/konzepte/automationen/ablaufplaene/aktionen/) mit `Auf Wert schalten` angesteuert werden, so dass hier keine speziellen Aktionen benutzt werden müssen.**
+
+- Scan und Clean über Buttons startbar
+- Export über PHP-Befehl möglich
+
+## 9. Anhang
+
+### 1. Changelog
+
+[Changelog der Library](../README.md#2-changelog)
+
+### 2. Spenden
+
+Die Library ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
+
+PayPal:  
+[![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://paypal.me/Nall4chan)
+
+Wunschliste:  
+[![Wunschliste](https://img.shields.io/badge/Wunschliste-Amazon-ff69fb.svg)](https://www.amazon.de/hz/wishlist/ls/YU4AI9AQT9F?ref_=wl_share)
+
+## 10. Lizenz
+
+IPS-Modul:  
+[Custom NC-SA](../LICENSE)

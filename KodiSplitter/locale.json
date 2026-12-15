@@ -1,6 +1,7 @@
 {
     "translations": {
         "de": {
+            "Kodi Splitter": "Kodi Splitter",
             "Active": "Aktiv",
             "Enter address and JSON-RPC port (default 9090) of Kodi in the parent Client-Socket.": "Adresse und JSON-RPC-Port (Standard 9090) von Kodi im übergeordneten Client-Socket einstellen.",
             "Open Client-Socket": "Öffne Client-Socket",

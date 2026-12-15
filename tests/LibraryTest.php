@@ -26,56 +26,74 @@ class LibraryTest extends TestCaseSymconValidation
         $this->validateModule(__DIR__ . '/../KodiSplitter');
     }
 
-    public function testValidateKodiDeviceAddons(): void
+    public function testValidateKodiAddons(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDeviceAddons');
+        $this->validateModule(__DIR__ . '/../KodiAddons');
     }
-    public function testValidateKodiDeviceApplication(): void
+    public function testValidateKodiApplication(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDeviceApplication');
+        $this->validateModule(__DIR__ . '/../KodiApplication');
     }
-    public function testValidateKodiDeviceAudioLibrary(): void
+    public function testValidateKodiAudioLibrary(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDeviceAudioLibrary');
+        $this->validateModule(__DIR__ . '/../KodiAudioLibrary');
     }
-    public function testValidateKodiDeviceFavorites(): void
+    public function testValidateKodiFavorites(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDeviceFavorites');
+        $this->validateModule(__DIR__ . '/../KodiFavorites');
     }
-    public function testValidateKodiDeviceFiles(): void
+    public function testValidateKodiFiles(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDeviceFiles');
+        $this->validateModule(__DIR__ . '/../KodiFiles');
     }
-    public function testValidateKodiDeviceGUI(): void
+    public function testValidateKodiGUI(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDeviceGUI');
+        $this->validateModule(__DIR__ . '/../KodiGUI');
     }
-    public function testValidateKodiDeviceInput(): void
+    public function testValidateKodiInput(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDeviceInput');
+        $this->validateModule(__DIR__ . '/../KodiInput');
     }
-    public function testValidateKodiDevicePlayer(): void
+    public function testValidateKodiPlayer(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDevicePlayer');
+        $this->validateModule(__DIR__ . '/../KodiPlayer');
     }
-    public function testValidateKodiDevicePlaylist(): void
+    public function testValidateKodiPlaylist(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDevicePlaylist');
+        $this->validateModule(__DIR__ . '/../KodiPlaylist');
     }
-    public function testValidateKodiDevicePVR(): void
+    public function testValidateKodiPVR(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDevicePVR');
+        $this->validateModule(__DIR__ . '/../KodiPVR');
     }
-    public function testValidateKodiDeviceSystem(): void
+    public function testValidateKodiSystem(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDeviceSystem');
+        $this->validateModule(__DIR__ . '/../KodiSystem');
     }
-    public function testValidateKodiDeviceSettings(): void
+    public function testValidateKodiSettings(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDeviceSettings');
+        $this->validateModule(__DIR__ . '/../KodiSettings');
     }
-    public function testValidateKodiDeviceVideoLibrary(): void
+    public function testValidateKodiVideoLibrary(): void
     {
-        $this->validateModule(__DIR__ . '/../KodiDeviceVideoLibrary');
+        $this->validateModule(__DIR__ . '/../KodiVideoLibrary');
+    }
+
+    /**
+     * Der Modulname ist übersetzt, Klasse und Ordner heißen gleich, ein Alias ist nicht nötig.
+     */
+    public function testModuleNames(): void
+    {
+        $Files = glob(__DIR__ . '/../*/module.json');
+        $this->assertCount(16, $Files);
+        foreach ($Files as $File) {
+            $Folder = basename(dirname($File));
+            $Module = json_decode(file_get_contents($File), true);
+            $Locale = json_decode(file_get_contents(dirname($File) . '/locale.json'), true);
+            $this->assertArrayHasKey($Module['name'], $Locale['translations']['de'], $Folder);
+            $this->assertSame([], $Module['aliases'], $Folder);
+            $this->assertSame($Folder, str_replace(' ', '', $Module['name']));
+            $this->assertStringContainsString('class ' . $Folder . ' extends', file_get_contents(dirname($File) . '/module.php'));
+        }
     }
 }
