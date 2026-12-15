@@ -196,6 +196,7 @@ class KodiDevicePlaylist extends KodiBase
     {
         parent::Create();
         $this->PlaylistId = 0;
+        $this->Multi_Playlist = [];
         $this->RegisterPropertyInteger(KodiProperties::PlaylistID, 0);
         $this->RegisterPropertyBoolean(KodiProperties::ShowPlaylist, true);
         $this->RegisterTableProperties('', $this->GetDefaultTableConfig(self::TableColumns, true));
@@ -800,7 +801,6 @@ class KodiDevicePlaylist extends KodiBase
             'kind'     => $this->PlaylistId,
             'position' => $this->GetValue(KodiVariables::Position),
             'action'   => $this->IsTileVariableSwitchable(KodiVariables::Position),
-            'time'     => date('H:i'),
             'items'    => $Items
         ];
     }
@@ -813,7 +813,7 @@ class KodiDevicePlaylist extends KodiBase
      */
     protected function GetTileTextKeys(): array
     {
-        return ['Playlist is empty', 'No matches', 'Reload playlist', 'As of', 'Kodi unreachable', 'Titles', 'Nothing is playing'];
+        return ['Playlist is empty', 'No matches', 'Reload playlist', 'Kodi unreachable', 'Titles', 'Nothing is playing'];
     }
 
     /**

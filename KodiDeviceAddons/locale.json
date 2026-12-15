@@ -67,7 +67,17 @@
             "Instance inactive.": "Instanz ist inaktiv.",
             "Kodi unreachable.": "Kodi ist nicht erreichbar.",
             "Error (%d) on %s: %s": "Fehler (%d) bei %s: %s",
-            "Addons": "Addons"
+            "Addons": "Addons",
+            "Entries": "Einträge",
+            "All": "Alle",
+            "Search": "Suchen",
+            "Cancel": "Abbrechen",
+            "OK": "OK",
+            "No matches": "Keine Treffer",
+            "Kodi unreachable": "Kodi nicht erreichbar",
+            "Inactive": "Inaktiv",
+            "No addons": "Keine Addons",
+            "Reload addons": "Addons neu laden"
         }
     }
 }

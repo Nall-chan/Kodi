@@ -20,9 +20,12 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @property string $Namespace RPC-Namespace
  * @property array $Properties Alle Properties des RPC-Namespace
  * @property array $AddOnItemList Alle Properties eines Item
+ * @property array $Multi_Addons Startbare Addons für die Kachel
  */
 class KodiDeviceAddons extends KodiBase
 {
+    use \KodiBase\Tile;
+
     public const FormPanelDesign = 'HTMLDesign';
 
     /** Spalten der Addon-Tabelle: Schlüssel, Überschrift, Breite (em), sichtbar. */
@@ -83,6 +86,7 @@ class KodiDeviceAddons extends KodiBase
     public function Create(): void
     {
         parent::Create();
+        $this->Multi_Addons = [];
         $this->RegisterPropertyBoolean(KodiProperties::ShowAddonlist, true);
         $this->RegisterPropertyInteger(KodiProperties::ThumbSize, 100);
         $this->RegisterTableProperties('', $this->GetDefaultAddonTable());
@@ -119,6 +123,7 @@ class KodiDeviceAddons extends KodiBase
             $this->UnregisterVariable(KodiVariables::AddonList);
             $this->UnregisterHook(KodiHooks::Addonlist . $this->InstanceID);
         }
+        $this->RegisterTile();
         parent::ApplyChanges();
     }
 
@@ -315,6 +320,27 @@ class KodiDeviceAddons extends KodiBase
                 $this->UpdateFormField(self::FormPanelDesign, 'visible', (bool) $Value);
                 $this->UpdateFormField('ThumbRow', 'visible', (bool) $Value);
                 return;
+            case KodiActions::TileReload:
+                $this->PushTile();
+                return;
+            case KodiActions::TileImage:
+                $this->SendTileImage($Value);
+                return;
+            case KodiActions::TileRefresh:
+                $this->RefreshAddonlist();
+                return;
+            case KodiActions::TileStart:
+                if ($this->IsTileAddon($Value)) {
+                    $this->ExecuteAddon($Value);
+                }
+                return;
+            case KodiActions::TileEnable:
+                // JSON-Text [Addon-ID, Aktiv], RequestAction nimmt nur einfache Werte an
+                $Request = is_string($Value) ? json_decode($Value, true) : null;
+                if ($this->IsTileAddon($Request[0] ?? null)) {
+                    $this->SetAddonEnabled($Request[0], (bool) ($Request[1] ?? false));
+                }
+                return;
             default:
                 trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
         }
@@ -332,9 +358,55 @@ class KodiDeviceAddons extends KodiBase
     protected function IOChangeState(int $State): void
     {
         parent::IOChangeState($State);
-        if ($State == IS_ACTIVE) {
-            $this->RefreshAddonlist();
+        if (($State != IS_ACTIVE) || !$this->RefreshAddonlist()) {
+            $this->PushTile();
         }
+    }
+
+    /**
+     * Liefert die Daten für die Kachel (Aufbau siehe tile.js des Moduls).
+     *
+     * @access protected
+     * @return array Die Daten der Kachel.
+     */
+    protected function GetTileData(): array
+    {
+        $Items = [];
+        foreach ($this->Multi_Addons ?: [] as $Addon) {
+            $Items[] = [
+                'id'      => $Addon['addonid'],
+                'name'    => $Addon['name'],
+                'info'    => implode(' · ', array_filter([$Addon['version'], $Addon['summary']])),
+                'enabled' => $Addon['enabled'],
+                'img'     => $Addon['thumbnail'] == '' ? '' : $this->GetTileImageId($Addon['thumbnail'])
+            ];
+        }
+        return [
+            'online' => $this->HasActiveParent(),
+            'items'  => $Items
+        ];
+    }
+
+    /**
+     * Englische Texte der Kachel.
+     *
+     * @access protected
+     * @return string[]
+     */
+    protected function GetTileTextKeys(): array
+    {
+        return ['Addons', 'Active', 'Inactive', 'Execute', 'No addons', 'No matches', 'Reload addons', 'Kodi unreachable'];
+    }
+
+    /**
+     * Pfade der Bilder, welche die Kachel anfordern darf: nur die der angezeigten Addons.
+     *
+     * @access protected
+     * @return string[]
+     */
+    protected function GetTileImagePaths(): array
+    {
+        return array_values(array_filter(array_column($this->Multi_Addons ?: [], 'thumbnail')));
     }
 
     /**
@@ -412,16 +484,31 @@ class KodiDeviceAddons extends KodiBase
      */
     private function RefreshAddonlist(): bool
     {
-        if (!$this->ReadPropertyBoolean(KodiProperties::ShowAddonlist)) {
-            return true;
-        }
-        $Config = $this->GetTableConfig('', true);
         $AllAddons = $this->GetAddons();
         $Result = ($AllAddons !== false);
         if ($AllAddons === false) {
             $AllAddons = [];
         }
         $Data = array_filter($AllAddons, [$this, 'FilterAddons'], ARRAY_FILTER_USE_BOTH);
+        if ($Result) {
+            $Addons = [];
+            foreach ($Data as $Addon) {
+                $Addons[] = [
+                    'addonid'   => (string) $Addon['addonid'],
+                    'name'      => trim((string) ($Addon['name'] ?? '')) ?: (string) $Addon['addonid'],
+                    'version'   => (string) ($Addon['version'] ?? ''),
+                    'summary'   => trim((string) ($Addon['summary'] ?? '')),
+                    'thumbnail' => (string) ($Addon['thumbnail'] ?? ''),
+                    'enabled'   => (bool) ($Addon['enabled'] ?? false)
+                ];
+            }
+            $this->Multi_Addons = $Addons;
+            $this->PushTile();
+        }
+        if (!$this->ReadPropertyBoolean(KodiProperties::ShowAddonlist)) {
+            return $Result;
+        }
+        $Config = $this->GetTableConfig('', true);
 
         $NewSecret = base64_encode(openssl_random_pseudo_bytes(12));
         $this->WebHookSecret = $NewSecret;
@@ -468,6 +555,22 @@ class KodiDeviceAddons extends KodiBase
         $HTMLData .= $this->GetTableFooter();
         $this->SetValueString(KodiVariables::AddonList, $HTMLData);
         return $Result;
+    }
+
+    /**
+     * Prüft, ob das Addon in der Kachel steht, sonst wird ein Fehler gemeldet.
+     *
+     * @access private
+     * @param mixed $AddonId Die ID des Addons.
+     * @return bool true, wenn das Addon bekannt ist.
+     */
+    private function IsTileAddon(mixed $AddonId): bool
+    {
+        if (is_string($AddonId) && in_array($AddonId, array_column($this->Multi_Addons ?: [], 'addonid'), true)) {
+            return true;
+        }
+        trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+        return false;
     }
 
     /**

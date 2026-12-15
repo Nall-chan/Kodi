@@ -180,7 +180,7 @@ trait Tile
         // Ein fehlendes Bild ist kein Fehler: Der Fehler-Handler aus RequestAction würde sonst trotz @ eine Meldung ausgeben
         set_error_handler(static fn (): bool => true);
         try {
-            $Data = $this->GetThumbnail($Path, \KodiTileTypes::ImageLarge, \KodiTileTypes::ImageLarge);
+            $Data = $this->GetThumbnail($Path, \KodiTileTypes::ImageSize, \KodiTileTypes::ImageSize);
             $Image = is_string($Data) ? imagecreatefromstring($Data) : false;
             if ($Image === false) {
                 return '';

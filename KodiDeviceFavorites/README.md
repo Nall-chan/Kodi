@@ -31,7 +31,8 @@ Ermöglicht das Auslesen, Ausführen und Darstellen von Kodi-Favoriten in IP-Sym
 
 - Anzeige aller Kodi-Favoriten.
 - Ausführen von Favoriten (Medien, Skripte, Fenster).
-- Visualisierung der Favoritenliste im WebFront und in der Kachel-Visualisierung.
+- Eigene Instanz-Kachel mit Bildern, Auswahl und Suche für die Kachel-Visualisierung.
+- HTML-Tabelle mit den Favoriten für das WebFront.
 
 ## 2. Voraussetzungen
 
@@ -86,6 +87,20 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 ## 6. Visualisierung
 
 ### Kachel Visualisierung
+
+Die Instanz hat eine eigene Kachel mit Bild und Name der Favoriten. Ein Klick startet den Favoriten in Kodi.
+
+- In der kleinsten Größe (1 × 1) zeigt sie nur die Anzahl der Favoriten.
+- Mit genug Platz kommen die Auswahl `Alle`, `Medien`, `Fenster` und `Skripte`, die Suche und `↻` dazu.
+- Kodi meldet Änderungen an den Favoriten nicht. Die Instanz liest sie deshalb alle 15 Minuten, `↻` liest sie sofort neu ein.
+- Favoriten vom Typ `unknown` erscheinen nicht, weil Kodi für sie kein Ziel liefert.
+- Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
+- Die eigene Kachel hängt nicht von der Eigenschaft `Zeige Favoritenliste` ab.
+
+> [!NOTE]  
+> Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+**HTML-Box:**
 
 ![Kachel HTML-Box](imgs/tile_html.png)  
 
@@ -206,7 +221,7 @@ KODIFAV_AddFavorite(12345, 'Symcon Test', 'window', '', 'videos', 'movietitles',
 bool KODIFAV_RefreshFavoriteList(integer $InstanzID);
 ```
 
-Erzeugt aus der Liste der Favoriten eine HTML-Tabelle für eine ~HTMLBox-Variable (wird auch vom Timer aufgerufen).  
+Liest die Favoriten aus Kodi und aktualisiert die eigene Kachel sowie, falls aktiviert, die HTML-Tabelle (wird auch vom Timer aufgerufen).  
 
 Rückgabe: True bei Erfolg, sonst false.
 
@@ -220,7 +235,7 @@ KODIFAV_RefreshFavoriteList(12345); // true
 
 **Grundsätzlich können alle bedienbaren Statusvariablen als Ziel einer [`Aktion`](https://www.symcon.de/service/dokumentation/konzepte/automationen/ablaufplaene/aktionen/) mit `Auf Wert schalten` angesteuert werden, so dass hier keine speziellen Aktionen benutzt werden müssen.**
 
-- Favoriten können direkt über die HTML-Tabelle ausgeführt werden
+- Favoriten können direkt über die eigene Kachel und die HTML-Tabelle ausgeführt werden
 
 ## 9. Anhang
 

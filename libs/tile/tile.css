@@ -71,8 +71,8 @@ select option { background: var(--card); color: var(--text); }
 .ghead input[type=search] { margin-left: auto; width: 150px; font-size: 12px; text-transform: none; letter-spacing: 0; }
 .ghead select { font-size: 12px; text-transform: none; letter-spacing: 0; }
 
-/* Listen */
-.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; overflow: auto; min-height: 0; flex: 1; }
+/* Listen; der Platz für den Rollbalken bleibt immer frei (auch in .grid und .meta), sonst ändert sich die Breite des Inhalts, sobald er erscheint */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; overflow: auto; scrollbar-gutter: stable; min-height: 0; flex: 1; }
 .list > * { flex: none; }
 .row { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 10px; background: var(--surface); min-height: 38px; width: 100%; text-align: left; }
 button.row:hover:not(:disabled) { background: var(--line); }
@@ -97,11 +97,28 @@ button.row:hover:not(:disabled) { background: var(--line); }
 .list.offline .row.now .l1, .list.offline .row.now .l2, .list.offline .row .side { color: var(--disabled); }
 .plain .row.busy { background: color-mix(in srgb, var(--accent) 25%, transparent); }
 
-/* Großes Bild aus Kodi; ohne Bild eine Fläche mit Symbol */
-.cover { display: grid; place-items: center; overflow: hidden; width: 100%; flex: 1; min-height: 0; border-radius: 12px; background: var(--surface); color: var(--muted); font-size: 48px; }
+/* Bild aus Kodi; ohne Bild eine Fläche mit Symbol */
+.cover { display: grid; place-items: center; overflow: hidden; width: 40px; height: 40px; flex: none; border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 18px; }
 .cover.loaded { background: none; }
 .cover img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .offline .cover img { opacity: .4; }
+
+/* Raster mit Bildern */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); align-content: start; gap: 8px; overflow: auto; scrollbar-gutter: stable; min-height: 0; flex: 1; }
+.grid .empty { grid-column: 1 / -1; }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 10px; text-align: center; min-width: 0; }
+.card:hover:not(:disabled) { background: var(--surface); }
+.card.busy { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.card .cover { width: 100%; height: auto; aspect-ratio: 1; font-size: 32px; }
+.card .l1 { font-size: 13px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+
+/* Schalter */
+.toggle { position: relative; flex: none; width: 40px; height: 22px; border-radius: 999px; background: var(--line); transition: background .15s; }
+.toggle::after { content: ''; position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px #0004; transition: left .15s; }
+.toggle.on { background: var(--accent); }
+.toggle.on::after { left: 20px; }
+.toggle:disabled { opacity: .4; }
+.toggle.busy { opacity: .6; }
 
 /* Balken */
 .bar { position: relative; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; flex: none; }
@@ -123,7 +140,7 @@ button.row:hover:not(:disabled) { background: var(--line); }
 .info { text-align: center; }
 .info .l1 { font-weight: 500; font-size: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .info .l2 { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.meta { display: flex; flex: none; overflow: hidden; scrollbar-gutter: stable; padding: 0 10px; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
 
 /* Sehr kleine Kachel (1 × 1 im feinen Raster, ca. 100 px): alles enger */
 @media (max-width: 130px), (max-height: 130px) {

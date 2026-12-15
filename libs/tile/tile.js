@@ -61,28 +61,68 @@
     const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
     return h > 0 ? h + ':' + p(m) + ':' + p(s % 60) : m + ':' + p(s % 60);
   };
-  // Großes Bild aus Kodi (Kennung in data.images). Die Kachel fordert es einmal bei der Instanz an (TileImage) und
-  // behält es, solange sie geöffnet ist. Ein leeres Bild heißt: Kodi liefert keines, es bleibt beim Symbol.
-  const IMAGES = 30;
-  const images = new Map(), requested = new Map();
-  KODI.cover = (index, icon) => {
-    const id = (KODI.data.images || [])[index];
-    let data;
-    if (id) {
-      data = images.get(id);
-      // Ohne Antwort frühestens nach 15 s erneut anfordern
-      if (data === undefined && KODI.data.online && !(Date.now() - requested.get(id) < 15000)) {
-        requested.set(id, Date.now());
-        KODI.act('TileImage', id);
-      }
-    }
-    return '<span class="cover' + (data ? ' loaded' : '') + '">' + (data ? '<img alt="" src="' + KODI.esc(data) + '">' : KODI.icon(icon)) + '</span>';
+  // Bild aus Kodi (id = Kennung des Moduls, leer = kein Bild). Die Kachel fordert ein Bild erst an, wenn es sichtbar ist
+  // (TileImage), höchstens zwei gleichzeitig, und behält es, solange sie geöffnet ist. Ein leeres Bild heißt:
+  // Kodi liefert keines, es bleibt beim Symbol.
+  const IMAGES = 300, PARALLEL = 2, IMAGE_TIMEOUT = 15000;
+  const images = new Map(), loading = new Map();
+  let wanted = [];
+  const coverInner = (data, icon) => data ? '<img alt="" src="' + KODI.esc(data) + '">' : KODI.icon(icon);
+  KODI.cover = (id, icon) => {
+    const data = id ? images.get(id) : '';
+    return '<span class="cover' + (data ? ' loaded' : '') + '"' + (data === undefined ? ' data-img="' + KODI.esc(id) + '"' : '') + '>' + coverInner(data, icon) + '</span>';
   };
   function storeImage(id, data) {
+    const value = typeof data === 'string' && data.startsWith('data:image/') ? data : '';
+    clearTimeout(loading.get(id));
+    loading.delete(id);
     images.delete(id);
-    images.set(id, typeof data === 'string' && data.startsWith('data:image/') ? data : '');
+    images.set(id, value);
     if (images.size > IMAGES) images.delete(images.keys().next().value);
+    if (value !== '') {
+      app.querySelectorAll('[data-img]').forEach(el => {
+        if (el.dataset.img !== id) return;
+        el.removeAttribute('data-img');
+        el.classList.add('loaded');
+        el.innerHTML = coverInner(value);
+      });
+    }
+    loadImages();
   }
+  function loadImages() {
+    while (KODI.data.online && loading.size < PARALLEL && wanted.length > 0) {
+      const id = wanted.shift();
+      if (images.has(id) || loading.has(id)) continue;
+      loading.set(id, setTimeout(() => storeImage(id, ''), IMAGE_TIMEOUT));
+      KODI.act('TileImage', id);
+    }
+  }
+  const visible = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      const id = e.target.dataset.img;
+      if (e.isIntersecting && id && !wanted.includes(id)) wanted.push(id);
+    });
+    loadImages();
+  });
+  function observeImages() {
+    visible.disconnect();
+    wanted = [];
+    app.querySelectorAll('[data-img]').forEach(el => visible.observe(el));
+  }
+
+  // Auswahl-Chips einer Liste: options = [[Wert, Text], …], der leere Wert zeigt alles. Einträge tragen data-group.
+  const groupKey = list => 'kodi.' + cfg.instance + '.' + list + '.group';
+  KODI.group = list => {
+    try {
+      return localStorage.getItem(groupKey(list)) || '';
+    } catch (e) { /* ohne Speicher */ }
+    return '';
+  };
+  KODI.chips = (list, options) => {
+    const saved = KODI.group(list), cur = options.some(o => o[0] === saved) ? saved : options[0][0];
+    return '<div class="seg" data-chips="' + KODI.esc(list) + '" data-cur="' + KODI.esc(cur) + '">' + options.map(o =>
+      '<button data-chip="' + KODI.esc(o[0]) + '"' + (o[0] === cur ? ' class="on"' : '') + '>' + KODI.esc(o[1]) + '</button>').join('') + '</div>';
+  };
 
   // Anzahl der angezeigten Einträge (0 = alle) und Suchtext je Liste
   const limitKey = list => 'kodi.' + cfg.instance + '.' + list;
@@ -106,17 +146,19 @@
   // Eintrag (.now), sonst wäre er bei langen Listen nicht zu sehen.
   function applyFilter() {
     app.querySelectorAll('[data-list]').forEach(el => {
-      // Ohne sichtbares Suchfeld (Kachel verkleinert) gilt die Suche nicht, sie wäre weder erkennbar noch zu löschen.
+      // Ohne sichtbares Suchfeld bzw. Anzahl-Auswahl (Kachel verkleinert) gelten sie nicht, sie wären weder erkennbar noch zu löschen.
       const list = el.dataset.list, search = app.querySelector('[data-search="' + list + '"]');
-      const text = search ? (query[list] || '').trim().toLowerCase() : '', limit = KODI.limit(list);
+      const text = search ? (query[list] || '').trim().toLowerCase() : '', limit = app.querySelector('[data-limit="' + list + '"]') ? KODI.limit(list) : 0;
+      // Ebenso gilt die Auswahl der Chips nur, solange sie zu sehen sind.
+      const chips = app.querySelector('[data-chips="' + list + '"]'), group = chips ? chips.dataset.cur : '';
       const rows = Array.from(el.children).filter(r => r.dataset.text !== undefined);
       let start = 0;
-      if (limit > 0 && text === '') {
+      if (limit > 0 && text === '' && group === '') {
         start = Math.max(0, Math.min(rows.findIndex(r => r.classList.contains('now')), rows.length - limit));
       }
       let shown = 0;
       rows.forEach((r, i) => {
-        const hit = i >= start && (text === '' || r.dataset.text.includes(text)) && (limit === 0 || shown < limit);
+        const hit = i >= start && (group === '' || r.dataset.group === group) && (text === '' || r.dataset.text.includes(text)) && (limit === 0 || shown < limit);
         r.hidden = !hit;
         if (hit) shown++;
       });
@@ -167,7 +209,7 @@
     // Dialog und Hinweis bleiben beim Neuzeichnen erhalten
     const keep = Array.from(app.querySelectorAll('.dialog, .notice'));
     // Scrollposition der Listen merken, sonst springt die Kachel bei neuen Daten nach oben
-    const SCROLLERS = '.list, .col';
+    const SCROLLERS = '.list, .grid, .col';
     const scroll = Array.from(app.querySelectorAll(SCROLLERS)).map(el => [el.scrollTop, el.scrollLeft]);
     // Suchfeld: Fokus und Cursor bleiben, wenn während der Eingabe neue Daten eintreffen
     const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.search : undefined;
@@ -197,6 +239,7 @@
     }
     keep.forEach(k => app.appendChild(k));
     applyFlash();
+    observeImages();
     if (KODI.afterRender) KODI.afterRender(app);
   };
   // Optisches Feedback: ein bedientes Element (data-act) leuchtet kurz auf, auch wenn die Kachel inzwischen neu gezeichnet hat
@@ -231,6 +274,15 @@
   }).observe(document.documentElement);
 
   app.addEventListener('click', e => {
+    const chip = e.target.closest('[data-chip]');
+    if (chip) {
+      const seg = chip.parentNode;
+      try { localStorage.setItem(groupKey(seg.dataset.chips), chip.dataset.chip); } catch (x) { /* ohne Speicher */ }
+      seg.dataset.cur = chip.dataset.chip;
+      Array.from(seg.children).forEach(b => b.classList.toggle('on', b === chip));
+      applyFilter();
+      return;
+    }
     const a = e.target.closest('[data-act]');
     if (a && !a.disabled) {
       const run = () => {
@@ -266,11 +318,10 @@
     if (msg.type === 'state') {
       KODI.data = msg.data || {};
       // Fehlende Bilder mit neuen Daten noch einmal versuchen (z.B. Kodi war nicht erreichbar)
-      images.forEach((data, id) => { if (data === '') { images.delete(id); requested.delete(id); } });
+      images.forEach((data, id) => { if (data === '') images.delete(id); });
       if (ready) KODI.draw(); else firstDraw();
     } else if (msg.type === 'image') {
       storeImage(msg.id, msg.data);
-      if (ready) KODI.draw();
     } else if (msg.type === 'notice') {
       KODI.notice(msg.text);
     } else if (KODI.onMessage) {

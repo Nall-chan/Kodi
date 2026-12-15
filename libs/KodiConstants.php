@@ -131,6 +131,8 @@ class KodiActions
     public const TileRefresh = 'TileRefresh';
     public const TileGoTo = 'TileGoTo';
     public const TileImage = 'TileImage';
+    public const TileStart = 'TileStart';
+    public const TileEnable = 'TileEnable';
 }
 
 /**
@@ -159,8 +161,8 @@ class KodiTileTypes
     public const HTMLFullscreen = 2;
     /** Wert von VariableCustomAction, wenn der Nutzer die Aktion einer Variable deaktiviert hat */
     public const ActionDisabled = 1;
-    /** Größte Breite und Höhe des großen Bildes in Pixel */
-    public const ImageLarge = 640;
+    /** Größte Breite und Höhe der Bilder in Pixel */
+    public const ImageSize = 240;
 }
 
 /**

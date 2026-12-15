@@ -58,7 +58,19 @@
             "Instance has no active parent.": "Instanz hat keinen aktiven Parent.",
             "Instance inactive.": "Instanz ist inaktiv.",
             "Kodi unreachable.": "Kodi ist nicht erreichbar.",
-            "Error (%d) on %s: %s": "Fehler (%d) bei %s: %s"
+            "Error (%d) on %s: %s": "Fehler (%d) bei %s: %s",
+            "Entries": "Einträge",
+            "All": "Alle",
+            "Search": "Suchen",
+            "Cancel": "Abbrechen",
+            "OK": "OK",
+            "No matches": "Keine Treffer",
+            "Kodi unreachable": "Kodi nicht erreichbar",
+            "Media": "Medien",
+            "Windows": "Fenster",
+            "Scripts": "Skripte",
+            "No favorites": "Keine Favoriten",
+            "Reload favorites": "Favoriten neu laden"
         }
     }
 }

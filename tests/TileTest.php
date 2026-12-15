@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests der Instanz-Kacheln (HTML-SDK): gemeinsamer Unterbau und Kachel der Playlist.
+ * Tests der Instanz-Kacheln (HTML-SDK): gemeinsamer Unterbau und Kacheln der Module.
  * Die Instanzen haben keinen Parent, es gibt daher keinen Netzwerkzugriff.
  */
 class TileTest extends TestCase
@@ -27,8 +27,7 @@ class TileTest extends TestCase
     {
         IPS\Kernel::reset();
         IPS\ModuleLoader::loadLibrary(__DIR__ . '/../library.json');
-        $this->Id = IPS_CreateInstance(self::PlaylistGUID);
-        $this->Instance = IPS\InstanceManager::getInstanceInterface($this->Id);
+        $this->createInstance(self::PlaylistGUID);
     }
 
     public function testPlaylistData(): void
@@ -141,6 +140,55 @@ class TileTest extends TestCase
         $this->assertSame('', $Tile->Messages[1]['data'], 'Fehlendes Bild ohne Fehlermeldung');
     }
 
+    public function testFavorites(): void
+    {
+        $Favorites = [
+            ['type' => 'window', 'title' => 'Serie', 'window' => 'videos', 'windowparameter' => 'videodb://tvshows/titles/1/', 'thumbnail' => 'smb://user:geheim@server/bild.jpg'],
+            ['type' => 'media', 'title' => 'Radio', 'path' => 'plugin://radio/?id=1', 'thumbnail' => '']
+        ];
+        $this->createInstance('{DA2C90A2-3863-4454-9B07-FBD083420E10}');
+        $this->Instance->Multi_Favorites = $Favorites;
+        $Data = $this->call('GetTileData');
+        $this->assertSame(['Serie', 'Radio'], array_column($Data['items'], 'name'));
+        $this->assertSame(['window', 'media'], array_column($Data['items'], 'type'));
+        $this->assertSame('', $Data['items'][1]['img']);
+        $Html = $this->Instance->GetVisualizationTile();
+        foreach (['geheim', 'videodb://', 'plugin://'] as $Path) {
+            $this->assertStringNotContainsString($Path, $Html, 'Pfade bleiben im Modul');
+        }
+
+        // Die Kennung hängt nicht an der Position, damit eine ältere Kachel nichts Falsches startet
+        $this->Instance->Multi_Favorites = array_reverse($Favorites);
+        $this->assertSame(array_reverse(array_column($Data['items'], 'id')), array_column($this->call('GetTileData')['items'], 'id'));
+
+        $Message = $this->Instance->Translate('Invalid Value.') . PHP_EOL;
+        $this->expectOutputString($Message . $Message);
+        foreach (['unbekannt', 0] as $Value) {
+            $this->Instance->RequestAction('TileStart', $Value);
+        }
+    }
+
+    public function testAddons(): void
+    {
+        $this->createInstance('{0731DD94-99E6-43D8-9BE3-2854B0C6EF24}');
+        $this->Instance->Multi_Addons = [
+            ['addonid' => 'plugin.a', 'name' => 'A', 'version' => '1.0', 'summary' => 'Text', 'thumbnail' => 'image://a/', 'enabled' => true],
+            ['addonid' => 'plugin.b', 'name' => 'B', 'version' => '2.0', 'summary' => '', 'thumbnail' => '', 'enabled' => false]
+        ];
+        $Items = $this->call('GetTileData')['items'];
+        $this->assertSame(['1.0 · Text', '2.0'], array_column($Items, 'info'));
+        $this->assertSame([true, false], array_column($Items, 'enabled'));
+        $this->assertSame(['image://a/'], $this->call('GetTileImagePaths'));
+
+        // Nur Addons aus der Liste lassen sich starten und schalten
+        $Message = $this->Instance->Translate('Invalid Value.') . PHP_EOL;
+        $this->expectOutputString(str_repeat($Message, 5));
+        $this->Instance->RequestAction('TileStart', 'plugin.c');
+        foreach (['["plugin.c",true]', 'plugin.a', '[]', true] as $Value) {
+            $this->Instance->RequestAction('TileEnable', $Value);
+        }
+    }
+
     #[DataProvider('tileModules')]
     public function testTextsAreTranslated(string $Dir): void
     {
@@ -175,6 +223,12 @@ class TileTest extends TestCase
             $Modules[basename(dirname($File))] = [dirname($File)];
         }
         return $Modules;
+    }
+
+    private function createInstance(string $GUID): void
+    {
+        $this->Id = IPS_CreateInstance($GUID);
+        $this->Instance = IPS\InstanceManager::getInstanceInterface($this->Id);
     }
 
     /**

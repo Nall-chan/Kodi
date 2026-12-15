@@ -31,7 +31,8 @@ Ermöglicht das Verwalten, Ausführen und Darstellen von Kodi-Addons in IP-Symco
 
 - Verwaltung von Kodi-Addons (Anzeige, Aktivierung/Deaktivierung).
 - Ausführen von Addons mit optionalen Parametern.
-- Visualisierung der Addon-Liste im WebFront und in der Kachel-Visualisierung.
+- Eigene Instanz-Kachel mit Schaltern, Auswahl und Suche für die Kachel-Visualisierung.
+- HTML-Tabelle mit den Addons für das WebFront.
 
 ## 2. Voraussetzungen
 
@@ -86,6 +87,19 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 ## 6. Visualisierung
 
 ### Kachel Visualisierung
+
+Die Instanz hat eine eigene Kachel mit den startbaren Addons (Plugins und Skripte). Der Schalter aktiviert oder deaktiviert ein Addon, `Ausführen` startet es. Deaktivierte Addons lassen sich nicht starten.
+
+- In der kleinsten Größe (1 × 1) zeigt sie nur die Anzahl der aktiven und aller Addons.
+- Mit genug Platz kommen die Auswahl `Alle`, `Aktiv` und `Inaktiv`, die Suche und `↻` dazu.
+- Werden Addons in Kodi selbst geändert, liest `↻` die Liste neu ein.
+- Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
+- Die eigene Kachel hängt nicht von der Eigenschaft `Zeige Addonliste` ab.
+
+> [!NOTE]  
+> Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+**HTML-Box:**
 
 ![Kachel HTML-Box](imgs/tile_html.png)  
 

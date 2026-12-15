@@ -20,9 +20,12 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @property string $Namespace RPC-Namespace
  * @property array $Properties Alle Properties des RPC-Namespace
  * @property array $FavouriteItemList Alle Properties eines Favoriten
+ * @property array $Multi_Favorites Favoriten für die Kachel
  */
 class KodiDeviceFavorites extends KodiBase
 {
+    use \KodiBase\Tile;
+
     public const FormPanelDesign = 'HTMLDesign';
 
     /** Spalten der Favoriten-Tabelle: Schlüssel, Überschrift, Breite (em), sichtbar. */
@@ -50,6 +53,7 @@ class KodiDeviceFavorites extends KodiBase
     public function Create(): void
     {
         parent::Create();
+        $this->Multi_Favorites = [];
         $this->RegisterPropertyBoolean(KodiProperties::ShowFavlist, true);
         $this->RegisterPropertyInteger(KodiProperties::ThumbSize, 100);
         $this->RegisterTableProperties('', $this->GetDefaultTableConfig(self::TableColumns));
@@ -85,12 +89,12 @@ class KodiDeviceFavorites extends KodiBase
         if ($this->ReadPropertyBoolean(KodiProperties::ShowFavlist)) {
             $this->RegisterVariableString(KodiVariables::FavList, $this->Translate('Favorites'), '~HTMLBox', 1);
             $this->RegisterHook(KodiHooks::Favlist . $this->InstanceID);
-            $this->SetTimerInterval(KodiTimers::RefreshFavs, 15 * 60 * 1000);
         } else {
             $this->UnregisterVariable(KodiVariables::FavList);
             $this->UnregisterHook(KodiHooks::Favlist . $this->InstanceID);
-            $this->SetTimerInterval(KodiTimers::RefreshFavs, 0);
         }
+        $this->SetTimerInterval(KodiTimers::RefreshFavs, 15 * 60 * 1000);
+        $this->RegisterTile();
         parent::ApplyChanges();
     }
 
@@ -252,22 +256,24 @@ class KodiDeviceFavorites extends KodiBase
 
     /**
      * IPS-Instanz-Funktion 'KODIFAV_RefreshFavoriteList'.
-     * Erzeugt aus der Liste der Favoriten eine HTML-Tabelle für eine ~HTMLBox-Variable (wird auch vom Timer aufgerufen).
+     * Liest die Favoriten aus Kodi und aktualisiert die Kachel sowie, falls aktiviert, die HTML-Tabelle (wird auch vom Timer aufgerufen).
      *
      * @access public
      * @return bool True bei Erfolg, sonst false.
      */
     public function RefreshFavoriteList(): bool
     {
-        if (!$this->ReadPropertyBoolean(KodiProperties::ShowFavlist)) {
-            return false;
-        }
-        $Config = $this->GetTableConfig();
         $AllFavs = $this->GetFavorites('all');
         if ($AllFavs === false) {
             return false;
         }
         $Data = array_filter($AllFavs, [$this, 'FilterFav'], ARRAY_FILTER_USE_BOTH);
+        $this->Multi_Favorites = array_values($Data);
+        $this->PushTile();
+        if (!$this->ReadPropertyBoolean(KodiProperties::ShowFavlist)) {
+            return true;
+        }
+        $Config = $this->GetTableConfig();
 
         $NewSecret = base64_encode(openssl_random_pseudo_bytes(12));
         $this->WebHookSecret = $NewSecret;
@@ -397,6 +403,18 @@ class KodiDeviceFavorites extends KodiBase
                 $this->UpdateFormField(self::FormPanelDesign, 'visible', (bool) $Value);
                 $this->UpdateFormField('ThumbRow', 'visible', (bool) $Value);
                 return;
+            case KodiActions::TileReload:
+                $this->PushTile();
+                return;
+            case KodiActions::TileImage:
+                $this->SendTileImage($Value);
+                return;
+            case KodiActions::TileRefresh:
+                $this->RefreshFavoriteList();
+                return;
+            case KodiActions::TileStart:
+                $this->StartTileFavorite($Value);
+                return;
             default:
                 trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
                 return;
@@ -414,11 +432,58 @@ class KodiDeviceFavorites extends KodiBase
         $this->SetTimerInterval(KodiTimers::RefreshFavs, 0);
         parent::IOChangeState($State);
         if ($State == IS_ACTIVE) {
-            $this->RefreshFavoriteList();
-            if ($this->ReadPropertyBoolean(KodiProperties::ShowFavlist)) {
-                $this->SetTimerInterval(KodiTimers::RefreshFavs, 15 * 60 * 1000);
+            $this->SetTimerInterval(KodiTimers::RefreshFavs, 15 * 60 * 1000);
+            if ($this->RefreshFavoriteList()) {
+                return;
             }
         }
+        $this->PushTile();
+    }
+
+    /**
+     * Liefert die Daten für die Kachel (Aufbau siehe tile.js des Moduls).
+     *
+     * @access protected
+     * @return array Die Daten der Kachel.
+     */
+    protected function GetTileData(): array
+    {
+        $Items = [];
+        foreach ($this->Multi_Favorites ?: [] as $Favorite) {
+            $Thumbnail = (string) ($Favorite['thumbnail'] ?? '');
+            $Items[] = [
+                'id'   => $this->GetTileFavoriteId($Favorite),
+                'name' => (string) ($Favorite['title'] ?? ''),
+                'type' => $Favorite['type'],
+                'img'  => $Thumbnail == '' ? '' : $this->GetTileImageId($Thumbnail)
+            ];
+        }
+        return [
+            'online' => $this->HasActiveParent(),
+            'items'  => $Items
+        ];
+    }
+
+    /**
+     * Englische Texte der Kachel.
+     *
+     * @access protected
+     * @return string[]
+     */
+    protected function GetTileTextKeys(): array
+    {
+        return ['Favorites', 'Media', 'Windows', 'Scripts', 'No favorites', 'No matches', 'Reload favorites', 'Kodi unreachable'];
+    }
+
+    /**
+     * Pfade der Bilder, welche die Kachel anfordern darf: nur die der Favoriten.
+     *
+     * @access protected
+     * @return string[]
+     */
+    protected function GetTileImagePaths(): array
+    {
+        return array_values(array_filter(array_map('strval', array_column($this->Multi_Favorites ?: [], 'thumbnail'))));
     }
 
     ################## PRIVATE
@@ -499,6 +564,52 @@ class KodiDeviceFavorites extends KodiBase
                 echo $this->Translate('Bad Request');
                 break;
         }
+    }
+
+    /**
+     * Kennung eines Favoriten für die Kachel. Sie hängt am Inhalt und nicht an der Position in der Liste,
+     * damit eine Kachel mit älterer Liste keinen falschen Favoriten startet.
+     *
+     * @access private
+     * @param array $Favorite Der Favorit aus Kodi.
+     * @return string Die Kennung.
+     */
+    private function GetTileFavoriteId(array $Favorite): string
+    {
+        return substr(sha1(serialize([
+            $Favorite['type'],
+            $Favorite['title'] ?? '',
+            $Favorite['path'] ?? '',
+            $Favorite['window'] ?? '',
+            $Favorite['windowparameter'] ?? ''
+        ])), 0, 16);
+    }
+
+    /**
+     * Startet einen Favoriten aus der Kachel.
+     *
+     * @access private
+     * @param mixed $Id Kennung des Favoriten.
+     */
+    private function StartTileFavorite(mixed $Id): void
+    {
+        foreach ($this->Multi_Favorites ?: [] as $Favorite) {
+            if ($this->GetTileFavoriteId($Favorite) !== $Id) {
+                continue;
+            }
+            switch ($Favorite['type']) {
+                case 'media':
+                    $this->LoadFavoriteMedia((string) ($Favorite['path'] ?? ''));
+                    return;
+                case 'window':
+                    $this->LoadFavoriteWindow((string) ($Favorite['window'] ?? ''), (string) ($Favorite['windowparameter'] ?? ''));
+                    return;
+                case 'script':
+                    $this->LoadFavoriteScript((string) ($Favorite['path'] ?? ''));
+                    return;
+            }
+        }
+        trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
     }
 
     /**
