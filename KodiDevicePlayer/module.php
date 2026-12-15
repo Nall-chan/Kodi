@@ -1723,6 +1723,11 @@ class KodiDevicePlayer extends KodiBase
                                 $this->SetValueInteger(KodiVariables::Status, 3);
                             } else {
                                 $this->SetValueInteger(KodiVariables::Status, 2);
+                                // Läuft beim Verbinden schon eine Wiedergabe, meldet Kodi kein OnPlay. Angehalten wird der Timer nur
+                                // durch OnPause und OnStop, weil Kodi beim Puffern am Anfang kurz die Geschwindigkeit 0 liefert.
+                                if ($this->GetTimerInterval(KodiTimers::PlayerStatus) == 0) {
+                                    $this->SetTimerInterval(KodiTimers::PlayerStatus, 2000);
+                                }
                             }
                             break;
                         case 'percentage':

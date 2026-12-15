@@ -780,6 +780,7 @@ class KodiSplitter extends IPSModuleStrict
     /**
      * Sendet ein PowerEvent an die Children.
      * Ermöglicht es dass der Children vom Typ KodiDeviceSystem den aktuellen an/aus Zustand von Kodi kennt.
+     * Beim Ausschalten werden zusätzlich die Playlists geleert.
      *
      * @access private
      * @param bool $value true für an, false für aus.
@@ -788,12 +789,14 @@ class KodiSplitter extends IPSModuleStrict
     {
         $KodiData = new Kodi_RPC_Data('System', 'Power', ['data' => $value], 0);
         $this->SendDataToDevice($KodiData);
-        $KodiData = new Kodi_RPC_Data('Playlist', 'OnClear', ['data' => ['playlistid' => 0]], 0);
-        $this->SendDataToDevice($KodiData);
-        $KodiData = new Kodi_RPC_Data('Playlist', 'OnClear', ['data' => ['playlistid' => 1]], 0);
-        $this->SendDataToDevice($KodiData);
-        $KodiData = new Kodi_RPC_Data('Playlist', 'OnClear', ['data' => ['playlistid' => 2]], 0);
-        $this->SendDataToDevice($KodiData);
+        if ($value) {
+            // Die Playlists lesen beim Verbinden ihren Inhalt selbst neu ein, ein OnClear käme dazwischen und würde ihn wieder löschen
+            return;
+        }
+        foreach ([0, 1, 2] as $PlaylistId) {
+            $KodiData = new Kodi_RPC_Data('Playlist', 'OnClear', ['data' => ['playlistid' => $PlaylistId]], 0);
+            $this->SendDataToDevice($KodiData);
+        }
     }
 
     /**

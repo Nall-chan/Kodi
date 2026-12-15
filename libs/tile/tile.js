@@ -325,8 +325,8 @@
     } else if (msg.type === 'notice') {
       KODI.notice(msg.text);
     } else if (KODI.onMessage) {
-      KODI.onMessage(msg);
-      if (ready) KODI.draw();
+      // Liefert das Modulskript false, hat sich an der Anzeige nichts geändert
+      if (KODI.onMessage(msg) !== false && ready) KODI.draw();
     }
   };
   // Erstes Zeichnen: Die Visu übersetzt beim ersten Laden einmal das ganze Dokument (translateHTML), also auch Daten,

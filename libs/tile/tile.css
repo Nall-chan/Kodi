@@ -120,6 +120,37 @@ button.row:hover:not(:disabled) { background: var(--line); }
 .toggle:disabled { opacity: .4; }
 .toggle.busy { opacity: .6; }
 
+/* Fernbedienung */
+.remote { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+/* Tasten bleiben als Block zusammen, überschüssiger Platz kommt außen herum */
+.remote.tall { width: 100%; max-width: 440px; margin: 0 auto; justify-content: center; }
+.remote.tall .pad { flex: 0 1 min(320px, 100vw); }
+.remote > .badge { align-self: center; }
+.flanks { display: flex; justify-content: center; gap: 12px; flex: 1; min-height: 0; max-height: 320px; margin: auto 0; }
+.flanks .pad { flex: 0 1 auto; aspect-ratio: 1; }
+.flank { display: flex; flex-direction: column; gap: 6px; width: clamp(40px, 14vw, 72px); flex: none; }
+.keys { display: flex; gap: 6px; flex: none; height: 38px; }
+.key { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-width: 0; min-height: 0; overflow: hidden; border-radius: 10px; background: var(--surface); font-size: 16px; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.key:hover:not(:disabled) { background: var(--line); }
+.key:active:not(:disabled) { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.key.ok { background: var(--accent); color: var(--on-accent); font-weight: 500; }
+.key.ok:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 85%, var(--text)); }
+.key.ok:disabled { background: var(--surface); color: var(--disabled); }
+.key.plain { background: none; color: var(--muted); }
+.key.plain:hover:not(:disabled) { background: var(--surface); }
+.key.plain:disabled { color: var(--disabled); }
+.key.power:not(:disabled) { color: var(--error); }
+.quick .key { font-size: 12.5px; }
+.quick .key span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 380px) { .quick .key i { display: none; } }
+/* Steuerkreuz: quadratisch, so groß wie der Platz es zulässt */
+.pad { flex: 1; min-width: 0; min-height: 0; container-type: size; display: grid; place-items: center; }
+.cross { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 4%; width: min(100cqw, 100cqh, 320px); height: min(100cqw, 100cqh, 320px); }
+.cross .key { border-radius: 22%; font-size: clamp(11px, min(11cqw, 11cqh), 30px); }
+.cross .key.ok { border-radius: 50%; font-size: clamp(10px, min(9cqw, 9cqh), 22px); }
+.textrow { display: flex; gap: 6px; flex: none; }
+.textrow input { flex: 1; min-width: 0; padding: 5px 10px; }
+
 /* Balken */
 .bar { position: relative; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; flex: none; }
 .bar > i { position: absolute; inset: 0 auto 0 0; background: var(--chart); border-radius: 3px; }

@@ -189,6 +189,96 @@ class TileTest extends TestCase
         }
     }
 
+    public function testRemote(): void
+    {
+        $this->createInstance('{9F3BE8BB-4610-49F4-A41A-40E14F641F43}');
+        $this->assertSame(['online' => false, 'pvr' => false, 'power' => false, 'input' => null], $this->call('GetTileData'));
+
+        $this->call('Decode', 'OnInputRequested', (object) ['type' => 'keyboard', 'title' => 'Suche', 'value' => 'Alt']);
+        $this->assertSame(['title' => 'Suche', 'type' => 'keyboard', 'value' => 'Alt'], $this->call('GetTileData')['input']);
+        $this->assertTrue(GetValue(IPS_GetObjectIDByIdent('inputrequested', $this->Id)));
+        $this->call('Decode', 'OnInputFinished', null);
+        $this->assertNull($this->call('GetTileData')['input']);
+        $this->assertFalse(GetValue(IPS_GetObjectIDByIdent('inputrequested', $this->Id)), 'Nach der Eingabe erwartet Kodi nichts mehr');
+
+        // Ein vorhandenes Passwort erreicht die Kachel nicht
+        $this->call('Decode', 'OnInputRequested', (object) ['type' => 'password', 'title' => 'Passwort', 'value' => 'geheim']);
+        $this->assertSame('', $this->call('GetTileData')['input']['value']);
+    }
+
+    /**
+     * Jede Taste der Kachel kennt das Modul; ohne Verbindung scheitert sie am fehlenden Parent und nicht am Wert.
+     */
+    public function testRemoteKeys(): void
+    {
+        $this->createInstance('{9F3BE8BB-4610-49F4-A41A-40E14F641F43}');
+        preg_match_all("/\\bkey\\(d, '([a-z]+)'/", file_get_contents(__DIR__ . '/../KodiDeviceInput/tile.js'), $Matches);
+        $Keys = array_unique($Matches[1]);
+        $this->assertGreaterThan(20, count($Keys));
+        $this->expectOutputString(str_repeat($this->Instance->Translate('Instance has no active parent.') . PHP_EOL, count($Keys)) .
+            str_repeat($this->Instance->Translate('Invalid Value.') . PHP_EOL, 3) .
+            $this->Instance->Translate('No Kodi System instance selected.') . PHP_EOL);
+        $this->assertContains('power', $Keys);
+        foreach ($Keys as $Key) {
+            $this->Instance->RequestAction('TileKey', $Key);
+        }
+        $this->Instance->RequestAction('TileKey', 'reloadkeymaps');
+        $this->Instance->RequestAction('TileKey', 1);
+        $this->Instance->RequestAction('TileText', true);
+        $this->Instance->RequestAction('TilePower', true);
+    }
+
+    /**
+     * Zum Einschalten gilt nur eine Instanz vom Typ 'Kodi System'.
+     */
+    public function testRemotePowerInstance(): void
+    {
+        $SystemID = IPS_CreateInstance('{03E18A60-02FD-45E8-8A2C-1F8E247C92D0}');
+        $this->createInstance('{9F3BE8BB-4610-49F4-A41A-40E14F641F43}');
+        IPS_SetProperty($this->Id, 'SystemInstanceID', $this->Id);
+        IPS_ApplyChanges($this->Id);
+        $this->assertFalse($this->call('GetTileData')['power']);
+        IPS_SetProperty($this->Id, 'SystemInstanceID', $SystemID);
+        IPS_ApplyChanges($this->Id);
+        $this->assertTrue($this->call('GetTileData')['power']);
+
+        $Form = json_decode(file_get_contents(__DIR__ . '/../KodiDeviceInput/form.json'), true);
+        $Field = array_column($Form['elements'], null, 'name')['SystemInstanceID'];
+        $this->assertSame(['{03E18A60-02FD-45E8-8A2C-1F8E247C92D0}'], $Field['validModules']);
+    }
+
+    /**
+     * Der Knopf zum Ausschalten der Instanz 'Kodi System' hat eingeschaltet.
+     */
+    public function testSystemFormPowerOff(): void
+    {
+        $Form = file_get_contents(__DIR__ . '/../KodiDeviceSystem/form.json');
+        $this->assertSame(1, substr_count($Form, 'KODISYS_Power($id,true);'));
+        $this->assertSame(1, substr_count($Form, 'KODISYS_Power($id,false);'));
+    }
+
+    /**
+     * Läuft beim Verbinden schon eine Wiedergabe, meldet Kodi kein OnPlay; die Laufzeit muss trotzdem abgefragt werden.
+     */
+    public function testPlayerPollsRunningPlayback(): void
+    {
+        $this->createInstance('{BA014AD9-9568-4F12-BE31-17D37BFED06D}');
+        $this->call('Decode', 'GetProperties', (object) ['speed' => 0]);
+        $this->assertSame(0, $this->call('GetTimerInterval', 'PlayerStatus'));
+        $this->call('Decode', 'GetProperties', (object) ['speed' => 1]);
+        $this->assertSame(2000, $this->call('GetTimerInterval', 'PlayerStatus'));
+    }
+
+    /**
+     * Die Playlists lesen beim Verbinden selbst neu ein. Ein OnClear des Splitters hat sie danach wieder geleert.
+     */
+    public function testSplitterClearsPlaylistsOnlyOnPowerOff(): void
+    {
+        $Source = file_get_contents(__DIR__ . '/../KodiSplitter/module.php');
+        $this->assertSame(1, substr_count($Source, "'OnClear'"));
+        $this->assertMatchesRegularExpression('/if \(\$value\) \{[^}]*return;\s*\}\s*foreach[^}]*OnClear/', $Source);
+    }
+
     #[DataProvider('tileModules')]
     public function testTextsAreTranslated(string $Dir): void
     {

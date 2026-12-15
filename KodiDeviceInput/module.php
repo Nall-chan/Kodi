@@ -20,9 +20,32 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @property string $Namespace RPC-Namespace
  * @property array $Properties Alle Properties des RPC-Namespace
  * @property array $ExecuteAction Alle Aktionen der RPC-Methode ExecuteAction
+ * @property array $InputRequest Eingabe, welche Kodi gerade erwartet (title, type, value), sonst leer
+ * @property bool $HasPVR Kodi hat TV- oder Radiosender
  */
 class KodiDeviceInput extends KodiBase
 {
+    use \KodiBase\Tile;
+
+    /** Tasten der Kachel, die eine Aktion aus Input.ExecuteAction auslösen. */
+    private const TileActions = [
+        'volumeup', 'volumedown', 'mute', 'channelup', 'channeldown',
+        'skipprevious', 'stepback', 'playpause', 'stop', 'stepforward', 'skipnext'
+    ];
+
+    /** Schnellwahl der Kachel: Fenster und Parameter. */
+    private const TileWindows = [
+        'movies'    => ['videos', 'movietitles'],
+        'tvshows'   => ['videos', 'tvshowtitles'],
+        'music'     => ['music', 'musicdb://'],
+        'favorites' => ['favouritesbrowser', ''],
+        // Ausschaltmenü von Kodi mit Verlassen, Herunterfahren, Standby, Ausschalttimer usw.
+        'power'     => ['shutdownmenu', '']
+    ];
+
+    /** Modul 'Kodi System', über dessen Instanz die Kachel einschaltet. */
+    private const SystemModuleID = '{03E18A60-02FD-45E8-8A2C-1F8E247C92D0}';
+
     protected static $Namespace = 'Input';
     protected static $Properties = [];
     /** Aktionen der RPC-Methode Input.ExecuteAction (Kodi 21, aus xbmc/input/actions/ActionTranslator.cpp). */
@@ -252,12 +275,15 @@ class KodiDeviceInput extends KodiBase
     public function Create(): void
     {
         parent::Create();
+        $this->InputRequest = [];
+        $this->HasPVR = false;
         $this->RegisterPropertyBoolean(KodiProperties::ShowSVGRemote, true);
         $this->RegisterPropertyInteger(KodiProperties::RemoteId, 1);
         $this->RegisterPropertyBoolean(KodiProperties::ShowNavigationButtons, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowControlButtons, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowInputRequested, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowTextInput, true);
+        $this->RegisterPropertyInteger(KodiProperties::SystemInstanceID, 1);
     }
 
     /**
@@ -326,7 +352,13 @@ class KodiDeviceInput extends KodiBase
             $this->UnregisterVariable(KodiVariables::InputText);
         }
 
+        $this->RegisterTile();
         parent::ApplyChanges();
+        // Vorhandene Referenzen hat parent::ApplyChanges entfernt
+        if ($this->GetSystemInstance() > 0) {
+            $this->RegisterReference($this->GetSystemInstance());
+        }
+        $this->PushTile();
     }
 
     /**
@@ -663,7 +695,7 @@ class KodiDeviceInput extends KodiBase
                         $ret = $this->ExecuteAction('rewind');
                         break;
                     case 2:
-                        $ret = $this->ExecuteAction('mplayerosd');
+                        $ret = $this->ShowOSD();
                         break;
                     case 3:
                         $ret = $this->ExecuteAction('play');
@@ -688,6 +720,27 @@ class KodiDeviceInput extends KodiBase
             case KodiProperties::ShowSVGRemote:
                 $this->UpdateFormField(KodiProperties::RemoteId, 'visible', (bool) $Value);
                 return;
+            case KodiActions::TileReload:
+                $this->PushTile();
+                return;
+            case KodiActions::TileKey:
+                try {
+                    $this->PressTileKey($Value);
+                } finally {
+                    // Bestätigung, erst danach sendet die Kachel beim Halten die nächste Wiederholung
+                    $this->PushTileMessage(['type' => 'key']);
+                }
+                return;
+            case KodiActions::TileText:
+                if (!is_string($Value)) {
+                    trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+                    return;
+                }
+                $this->SendText($Value, true);
+                return;
+            case KodiActions::TilePower:
+                $this->SwitchPowerOn();
+                return;
             default:
                 trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
                 return;
@@ -695,6 +748,56 @@ class KodiDeviceInput extends KodiBase
         if (!$ret) {
             trigger_error($this->Translate('Error on execute action.'), E_USER_NOTICE);
         }
+    }
+
+    /**
+     * Wird ausgeführt wenn sich der Status vom Parent ändert.
+     *
+     * @access protected
+     * @param int $State Der neue Status der Parent-Instanz.
+     */
+    protected function IOChangeState(int $State): void
+    {
+        parent::IOChangeState($State);
+        if ($State == IS_ACTIVE) {
+            $this->HasPVR = $this->RequestHasPVR();
+        } else {
+            // Ohne Verbindung meldet Kodi das Ende der Eingabe nicht mehr
+            $this->InputRequest = [];
+            $this->SetValueBoolean(KodiVariables::InputRequested, false);
+        }
+        $this->PushTile();
+    }
+
+    /**
+     * Liefert die Daten für die Kachel (Aufbau siehe tile.js des Moduls).
+     *
+     * @access protected
+     * @return array Die Daten der Kachel.
+     */
+    protected function GetTileData(): array
+    {
+        return [
+            'online' => $this->HasActiveParent(),
+            'pvr'    => (bool) $this->HasPVR,
+            'power'  => $this->GetSystemInstance() > 0,
+            'input'  => $this->InputRequest ?: null
+        ];
+    }
+
+    /**
+     * Englische Texte der Kachel.
+     *
+     * @access protected
+     * @return string[]
+     */
+    protected function GetTileTextKeys(): array
+    {
+        return [
+            'Up', 'Down', 'Left', 'Right', 'OK', 'Back', 'Home', 'Context menu', 'Info', 'Playback menu', 'Louder', 'Quieter', 'Mute',
+            'Previous channel', 'Next channel', 'Previous title', 'Next title', 'Step back', 'Step forward', 'Play/Pause', 'Stop',
+            'Movies', 'TV shows', 'Music', 'Favorites', 'Switch on', 'Shutdown menu', 'Enter text', 'Send', 'Kodi unreachable'
+        ];
     }
 
     ################## PRIVATE
@@ -707,7 +810,13 @@ class KodiDeviceInput extends KodiBase
     protected function ProcessHookdata(): void
     {
         if (isset($_GET['button'])) {
-            if ($this->ExecuteAction($_GET['button']) === true) {
+            if ($_GET['button'] === 'eject') {
+                // Keine Aktion von Input.ExecuteAction, das Laufwerk öffnet der Namespace System
+                $Result = $this->SendDirect(new Kodi_RPC_Data('System', 'EjectOpticalDrive')) === 'OK';
+            } else {
+                $Result = $this->ExecuteAction($_GET['button']);
+            }
+            if ($Result === true) {
                 echo 'OK';
             }
         } else {
@@ -727,11 +836,116 @@ class KodiDeviceInput extends KodiBase
     {
         switch ($Method) {
             case 'OnInputRequested':
+                $Type = (string) ($KodiPayload->type ?? 'keyboard');
+                $this->InputRequest = [
+                    'title' => (string) ($KodiPayload->title ?? ''),
+                    'type'  => $Type,
+                    // Vorhandene Passwörter nicht an die Kachel geben
+                    'value' => in_array($Type, ['password', 'numericpassword'], true) ? '' : (string) ($KodiPayload->value ?? '')
+                ];
                 $this->SetValueBoolean(KodiVariables::InputRequested, true);
+                $this->PushTile();
                 break;
             case 'OnInputFinished':
-                $this->SetValueBoolean(KodiVariables::InputRequested, true);
+                $this->InputRequest = [];
+                $this->SetValueBoolean(KodiVariables::InputRequested, false);
+                $this->PushTile();
                 break;
         }
+    }
+
+    /**
+     * Liefert die ausgewählte Instanz 'Kodi System' zum Einschalten.
+     *
+     * @access private
+     * @return int Die ID der Instanz, 0 ohne gültige Auswahl.
+     */
+    private function GetSystemInstance(): int
+    {
+        $InstanceId = $this->ReadPropertyInteger(KodiProperties::SystemInstanceID);
+        if (!IPS_InstanceExists($InstanceId) || (IPS_GetInstance($InstanceId)['ModuleInfo']['ModuleID'] != self::SystemModuleID)) {
+            return 0;
+        }
+        return $InstanceId;
+    }
+
+    /**
+     * Schaltet über die ausgewählte Instanz 'Kodi System' ein. Wie eingeschaltet wird, legt deren Konfiguration fest.
+     *
+     * @access private
+     */
+    private function SwitchPowerOn(): void
+    {
+        $InstanceId = $this->GetSystemInstance();
+        if ($InstanceId == 0) {
+            trigger_error($this->Translate('No Kodi System instance selected.'), E_USER_NOTICE);
+            return;
+        }
+        KODISYS_Power($InstanceId, true);
+    }
+
+    /**
+     * Fragt, ob Kodi TV- oder Radiosender hat. Optionale Abfrage, Fehler stehen nur im Debug.
+     *
+     * @access private
+     * @return bool true, wenn es Sender gibt.
+     */
+    private function RequestHasPVR(): bool
+    {
+        set_error_handler(static fn (): bool => true);
+        try {
+            $ret = $this->SendDirect(new Kodi_RPC_Data('XBMC', 'GetInfoBooleans', ['booleans' => ['Pvr.HasTVChannels', 'Pvr.HasRadioChannels']]));
+        } finally {
+            restore_error_handler();
+        }
+        return is_object($ret) && in_array(true, get_object_vars($ret), true);
+    }
+
+    /**
+     * Führt eine Taste der Kachel aus.
+     *
+     * @access private
+     * @param mixed $Key Name der Taste.
+     * @return bool true bei erfolgreicher Ausführung, sonst false.
+     */
+    private function PressTileKey(mixed $Key): bool
+    {
+        if (is_string($Key)) {
+            if (in_array($Key, self::TileActions, true)) {
+                return $this->ExecuteAction($Key);
+            }
+            if (isset(self::TileWindows[$Key])) {
+                [$Window, $Parameter] = self::TileWindows[$Key];
+                $Params = ['window' => $Window];
+                if ($Parameter != '') {
+                    $Params['parameters'] = [$Parameter];
+                }
+                return $this->SendDirect(new Kodi_RPC_Data('GUI', 'ActivateWindow', $Params)) === 'OK';
+            }
+            switch ($Key) {
+                case 'up':
+                    return $this->Up();
+                case 'down':
+                    return $this->Down();
+                case 'left':
+                    return $this->Left();
+                case 'right':
+                    return $this->Right();
+                case 'select':
+                    return $this->Select();
+                case 'back':
+                    return $this->Back();
+                case 'home':
+                    return $this->Home();
+                case 'contextmenu':
+                    return $this->ContextMenu();
+                case 'info':
+                    return $this->Info();
+                case 'osd':
+                    return $this->ShowOSD();
+            }
+        }
+        trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+        return false;
     }
 }

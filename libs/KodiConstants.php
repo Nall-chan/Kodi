@@ -82,6 +82,7 @@ class KodiProperties
     public const Interval = 'Interval';
     public const WatchdogCondition = 'WatchdogCondition';
     public const RemoteId = 'RemoteId';
+    public const SystemInstanceID = 'SystemInstanceID';
 }
 
 /**
@@ -133,6 +134,9 @@ class KodiActions
     public const TileImage = 'TileImage';
     public const TileStart = 'TileStart';
     public const TileEnable = 'TileEnable';
+    public const TileKey = 'TileKey';
+    public const TilePower = 'TilePower';
+    public const TileText = 'TileText';
 }
 
 /**

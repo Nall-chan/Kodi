@@ -76,7 +76,7 @@
                 {
                     "type": "Button",
                     "caption": "Power OFF",
-                    "onClick": "KODISYS_Power($id,true);"
+                    "onClick": "KODISYS_Power($id,false);"
                 },
                 {
                     "type": "Button",

@@ -166,6 +166,7 @@ class KodiDeviceSystem extends KodiBase
                 $action = json_decode($this->ReadPropertyString(KodiProperties::WOLAction), true);
                 $this->SendDebug('Run WOLAction', $action, 0);
                 if ($action == null) {
+                    trigger_error($this->Translate('No power-on action selected.'), E_USER_NOTICE);
                     return false;
                 }
                 $Result = IPS_RunActionWait($action['actionID'], $action['parameters']);

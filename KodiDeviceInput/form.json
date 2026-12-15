@@ -40,6 +40,12 @@
             "name": "showTextInput",
             "type": "CheckBox",
             "caption": "Show Action-Variable for text input"
+        },
+        {
+            "name": "SystemInstanceID",
+            "type": "SelectInstance",
+            "caption": "Kodi System instance for switching on with the tile:",
+            "validModules": ["{03E18A60-02FD-45E8-8A2C-1F8E247C92D0}"]
         }
     ],
     "actions": [

@@ -34,7 +34,8 @@ Ermöglicht das Senden von Tastendrücken, Aktionen und Texteingaben an Kodi in 
 
 - Senden von Navigations- und Steuerungstastendrücken an Kodi.
 - Senden von Freitext-Eingaben an Kodi-Eingabefelder.
-- Anzeige eines virtuellen Remote-Bedienfeldes.
+- Eigene Instanz-Kachel als Fernbedienung für die Kachel-Visualisierung.
+- Anzeige eines virtuellen Remote-Bedienfeldes als HTML-Box.
 - Erkennung, ob Kodi aktuell eine Eingabe erwartet.
 
 ## 2. Voraussetzungen
@@ -65,8 +66,11 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 | Zeige Navigationsbuttons  | showNavigationButtons | boolean |     true     | Navigationsschaltflächen anzeigen                   |
 | Zeige Steuerungbuttons    | showControlButtons    | boolean |     true     | Steuerungsschaltflächen anzeigen                    |
 | Zeige Eingabeaufforderung | showInputRequested    | boolean |     true     | Statusvariable bei ausstehender Eingabe anzeigen    |
+| Kodi System Instanz       | SystemInstanceID      | integer |      1       | Instanz `Kodi System` zum Einschalten per Kachel    |
 
 Beispiel:
+
+Auswählbar sind nur Instanzen vom Typ [Kodi System](../KodiDeviceSystem/README.md). Wie Kodi eingeschaltet wird (Wake-on-LAN oder eine eigene Aktion), legt deren Konfiguration fest. Ohne Auswahl kann die Kachel Kodi nicht einschalten.
 
 ```php
 IPS_SetProperty(12345, 'showSVGRemote', false);
@@ -88,6 +92,22 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 ## 6. Visualisierung
 
 ### Kachel Visualisierung
+
+Die Instanz hat eine eigene Kachel als Fernbedienung.
+
+- Klein zeigt sie das Steuerkreuz mit `OK`, Zurück und Home.
+- Ab etwa 250 × 160 Pixel kommen links die Lautstärke und rechts Kontextmenü, Info und Wiedergabemenü dazu.
+- Maximiert und ab 450 Pixel Höhe zeigt sie zusätzlich Ein/Aus, Stumm, die Medientasten und die Schnellwahl für Filme, Serien, Musik und Favoriten. Hat Kodi TV- oder Radiosender, gibt es auch Tasten für den Senderwechsel.
+- Pfeile, Lautstärke und Senderwechsel wiederholen sich, solange die Taste gehalten wird.
+- Erwartet Kodi eine Eingabe, erscheint ein Textfeld. Nur in der kleinsten Größe fehlt es.
+- Am PC lässt sich die große Kachel nach einem Klick hinein auch mit den Pfeiltasten, Enter (OK) und Escape (Zurück) bedienen.
+- Die Taste für Ein/Aus öffnet das Ausschaltmenü von Kodi. Dort stehen z. B. Verlassen, Ausschalten, Bereitschaft und der Ausschalttimer zur Wahl.
+- Ist Kodi nicht erreichbar, sind die Tasten gesperrt. Die Taste für Ein/Aus schaltet dann über die in der Konfiguration ausgewählte Instanz `Kodi System` ein.
+
+> [!NOTE]  
+> Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+**Statusvariablen:**
 
 ![Kachel Liste](imgs/tile_list.png)  
 
