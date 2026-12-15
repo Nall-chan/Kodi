@@ -127,6 +127,10 @@ class KodiActions
     public const ReloadForm = 'ReloadForm';
     public const CreateVariable = 'CreateVariable';
     public const DeleteVariable = 'DeleteVariable';
+    public const TileReload = 'TileReload';
+    public const TileRefresh = 'TileRefresh';
+    public const TileGoTo = 'TileGoTo';
+    public const TileImage = 'TileImage';
 }
 
 /**
@@ -141,6 +145,22 @@ class KodiHooks
     public const RadioChannellist = 'KodiRadioChannellist';
     public const Recordinglist = 'KodiRecordinglist';
     public const Playlist = 'KodiPlaylist';
+}
+
+/**
+ * Werte für die Instanz-Kacheln. Eigene Konstanten, weil die des Kernels nicht in allen unterstützten Versionen
+ * existieren (INSTANCE_VISUALIZATION_TYPE_HTML_FULLSCREEN erst ab 9.1).
+ */
+class KodiTileTypes
+{
+    /** Eigene Kachel nur im Raster */
+    public const HTML = 1;
+    /** Eigene Kachel im Raster und maximiert (ab Symcon 9.1) */
+    public const HTMLFullscreen = 2;
+    /** Wert von VariableCustomAction, wenn der Nutzer die Aktion einer Variable deaktiviert hat */
+    public const ActionDisabled = 1;
+    /** Größte Breite und Höhe des großen Bildes in Pixel */
+    public const ImageLarge = 640;
 }
 
 /**

@@ -36,7 +36,8 @@ Ermöglicht das Verwalten, Bearbeiten und Darstellen von Kodi-Wiedergabelisten i
 - Anzeige und Verwaltung der Kodi-Wiedergabelisten.
 - Hinzufügen, Einfügen, Tauschen und Entfernen von Einträgen.
 - Leeren und Abfragen von Playlists.
-- Visualisierung der Playlist-Inhalte im WebFront und in der Kachel-Visualisierung.
+- Eigene Instanz-Kachel mit Titelliste und Suche für die Kachel-Visualisierung.
+- HTML-Tabelle mit der Playlist für das WebFront.
 
 ## 2. Voraussetzungen
 
@@ -99,7 +100,22 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 
 ### Kachel Visualisierung
 
-Maximierte Kachel in der Darstellung `Liste` (Audio-, Video- und Bilder-Playlist). Die Playlist als HTML-Box erscheint in der Liste nur als Symbol zum Öffnen, deshalb ist sie zusätzlich geöffnet abgebildet (Audio und Video). Die Bilder-Playlist war beim Screenshot leer.  
+Die Instanz hat eine eigene Kachel:
+
+- Klein zeigt sie den laufenden Titel, seine Position und die Anzahl der Titel.
+- Maximiert und im Raster ab 4 Zeilen Höhe (375 Pixel) zeigt sie die Titelliste mit Suche, Auswahl der angezeigten Einträge und Gesamtdauer. Ein Klick auf einen Titel startet dessen Wiedergabe, der laufende Titel ist hervorgehoben.
+- Cover und Bedienung zeigt die Mediaplayer-Kachel der Instanz [Kodi Player](../KodiDevicePlayer/README.md#kachel-visualisierung).
+- Die Schaltfläche `↻ Stand` liest die Playlist neu ein. Das ist nach `KODIPLAYLIST_Swap` und nach dem Einfügen mitten in die Playlist nötig, weil Kodi diese Änderungen nicht vollständig meldet.
+- Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
+- Ist die Aktion der Statusvariable `Playlist Position` deaktiviert, zeigt die Kachel die Titel nur an.
+- Die eigene Kachel hängt nicht von der Eigenschaft `Zeige Playlist` ab.
+
+> [!NOTE]  
+> Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+**Variablenliste:**
+
+Statt der eigenen Kachel lassen sich auch die Statusvariablen als Liste anzeigen (Audio-, Video- und Bilder-Playlist). Die Playlist als HTML-Box erscheint in der Liste nur als Symbol zum Öffnen, deshalb ist sie zusätzlich geöffnet abgebildet (Audio und Video). Die Bilder-Playlist war beim Screenshot leer.  
 
 ![Kachel Liste Audio-Playlist](imgs/tile_list.png)  
 ![Kachel Liste Video-Playlist](imgs/tile_list_video.png)  

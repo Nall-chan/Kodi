@@ -26,10 +26,11 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @property int $LastAddonItem
  * @property array $Multi_Playlist
  * @property int $PlaylistId
- * @property int $PlayerId
  */
 class KodiDevicePlaylist extends KodiBase
 {
+    use \KodiBase\Tile;
+
     public const FormPanelDesign = 'HTMLDesign';
     /**
      * PlaylistID für Audio
@@ -253,6 +254,7 @@ class KodiDevicePlaylist extends KodiBase
         $this->EnableAction(KodiVariables::CurrentPlaylist);
         $this->Multi_Playlist = [];
         $this->LastAddonItem = 0;
+        $this->RegisterTile();
 
         parent::ApplyChanges();
     }
@@ -719,6 +721,20 @@ class KodiDevicePlaylist extends KodiBase
             case 'CurrentPlaylist':
                 $this->GoTo(json_decode($Value, true)['current']);
                 return;
+            case KodiActions::TileReload:
+                $this->PushTile();
+                return;
+            case KodiActions::TileRefresh:
+                $this->ReloadPlaylist();
+                return;
+            case KodiActions::TileGoTo:
+                // Die Kachel kann eine ältere Liste zeigen
+                if (!is_int($Value) || !array_key_exists($Value, $this->Multi_Playlist)) {
+                    trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+                    return;
+                }
+                $this->GoTo($Value);
+                return;
             default:
                 trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
                 return;
@@ -749,6 +765,58 @@ class KodiDevicePlaylist extends KodiBase
     }
 
     /**
+     * Wird ausgeführt wenn sich der Status vom Parent ändert.
+     * Liest die Playlist beim Verbinden neu, Kodi meldet danach nur noch Änderungen.
+     *
+     * @access protected
+     * @param int $State Der neue Status der Parent-Instanz.
+     */
+    protected function IOChangeState(int $State): void
+    {
+        parent::IOChangeState($State);
+        if (($State != IS_ACTIVE) || !$this->ReloadPlaylist()) {
+            $this->PushTile();
+        }
+    }
+
+    /**
+     * Liefert die Daten für die Kachel (Aufbau siehe tile.js des Moduls).
+     *
+     * @access protected
+     * @return array Die Daten der Kachel.
+     */
+    protected function GetTileData(): array
+    {
+        $Items = [];
+        foreach ($this->Multi_Playlist ?: [] as $Line) {
+            $Items[] = [
+                't' => (string) ($Line['title'] ?? ''),
+                's' => $this->GetTileSubtitle($Line),
+                'd' => (int) ($this->PlaylistId == self::Audio ? ($Line['duration'] ?? 0) : ($Line['runtime'] ?? 0))
+            ];
+        }
+        return [
+            'online'   => $this->HasActiveParent(),
+            'kind'     => $this->PlaylistId,
+            'position' => $this->GetValue(KodiVariables::Position),
+            'action'   => $this->IsTileVariableSwitchable(KodiVariables::Position),
+            'time'     => date('H:i'),
+            'items'    => $Items
+        ];
+    }
+
+    /**
+     * Englische Texte der Kachel.
+     *
+     * @access protected
+     * @return string[]
+     */
+    protected function GetTileTextKeys(): array
+    {
+        return ['Playlist is empty', 'No matches', 'Reload playlist', 'As of', 'Kodi unreachable', 'Titles', 'Nothing is playing'];
+    }
+
+    /**
      * Dekodiert die empfangenen Daten und führt die Statusvariablen nach.
      *
      * @access protected
@@ -769,7 +837,7 @@ class KodiDevicePlaylist extends KodiBase
             }
         } else {
             if (property_exists($KodiPayload, 'type')) {
-                if (self::$Playertype[(string) $KodiPayload->type] != $this->PlayerId) {
+                if (self::$Playertype[(string) $KodiPayload->type] != $this->PlaylistId) {
                     return;
                 }
             } else {
@@ -808,33 +876,13 @@ class KodiDevicePlaylist extends KodiBase
                         case 'position':
                             if ($this->SetValueInteger($param, (int) $value + 1)) {// and ( $KodiPayload->playlistid <> -1))
                                 $this->RefreshPlaylist();
+                                $this->PushTilePosition();
                             }
                             break;
                         case 'shuffled':
-                            $this->Multi_Playlist = [];
-                            $this->LastAddonItem = 0;
-                            $KodiData = new Kodi_RPC_Data(self::$Namespace[0], 'GetItems', ['playlistid' => $this->PlaylistId, 'properties' => self::$ItemListSmall]);
-                            $ret = $this->SendDirect($KodiData);
-                            if (is_null($ret)) {
+                            if (!$this->LoadPlaylist()) {
                                 break;
                             }
-                            if ($ret->limits->total > 0) {
-                                $items = $KodiData->ToArray($ret->items);
-                            } else {
-                                break;
-                            }
-                            foreach ($items as $Index => $item) {
-                                if ($item['title'] == '') {
-                                    if ($item['label'] != '') {
-                                        $item['title'] = $item['label'];
-                                    } else {
-                                        $parts = explode('/', $item['file']);
-                                        $item['title'] = array_pop($parts);
-                                    }
-                                }
-                                $this->AddItemToPlayList($Index, $item);
-                            }
-                            $this->LastAddonItem = $Index;
                             $KodiData = new Kodi_RPC_Data(self::$Namespace[1]);
                             $KodiData->GetProperties(['playerid' => $this->PlaylistId, 'properties' => ['playlistid', 'position']]);
                             $ret = $this->SendDirect($KodiData);
@@ -842,12 +890,14 @@ class KodiDevicePlaylist extends KodiBase
                                 $this->Decode('GetProperties', $ret);
                             }
                             $this->RefreshPlaylist(); //Liste neu bauen
+                            $this->PushTile();
                             break;
                     }
                 }
                 break;
             case 'OnStop':
                 $this->SetValueInteger(KodiVariables::Position, 0);
+                $this->PushTilePosition();
                 // Auch bei OnStop muss die Position neu erfragt und ein RefreshPlaylist erfolgen.
                 // No break. Add additional comment above this line if intentional
             case 'OnPlay':
@@ -862,71 +912,50 @@ class KodiDevicePlaylist extends KodiBase
                     break;
                 }
 
-                $KodiData = new Kodi_RPC_Data(self::$Namespace[0], 'GetItems', ['playlistid' => $this->PlaylistId, 'properties' => self::$ItemListSmall]);
-                $ret = $this->SendDirect($KodiData);
-                if (is_null($ret)) {
+                if (!$this->LoadPlaylist()) {
                     break;
                 }
-                if ($ret->limits->total > 0) {
-                    $items = $KodiData->ToArray($ret->items);
-                } else {
-                    break;
-                }
-                foreach ($items as $Index => $item) {
-                    if ($item['title'] == '') {
-                        if ($item['label'] != '') {
-                            $item['title'] = $item['label'];
-                        } else {
-                            $parts = explode('/', $item['file']);
-                            $item['title'] = array_pop($parts);
-                        }
-                    }
-                    $this->AddItemToPlayList($Index, $item);
-                }
-                $this->LastAddonItem = $Index;
                 $this->RefreshPlaylist(); //Liste neu bauen
+                $this->PushTile();
                 break;
             case 'OnAdd':
                 $LastAddonItem = $this->LastAddonItem;
                 if (($LastAddonItem > 0) && ($LastAddonItem >= $KodiPayload->position)) {
                     break;
                 }
-                $KodiData = new Kodi_RPC_Data(self::$Namespace[0], 'GetItems', ['playlistid' => $this->PlaylistId, 'properties' => self::$ItemListSmall, 'limits' => ['start' => $LastAddonItem]]);
-                $ret = $this->SendDirect($KodiData);
-                if (is_null($ret)) {
+                if (!$this->LoadPlaylist($LastAddonItem)) {
                     break;
                 }
-                if ($ret->limits->total > 0) {
-                    $items = $KodiData->ToArray($ret->items);
-                } else {
-                    break;
-                }
-                foreach ($items as $Index => $item) {
-                    if ($item['title'] == '') {
-                        if ($item['label'] != '') {
-                            $item['title'] = $item['label'];
-                        } else {
-                            $parts = explode('/', $item['file']);
-                            $item['title'] = array_pop($parts);
-                        }
-                    }
-                    $this->SendDebug('AddItemToPlaylist', $item, 0);
-                    $this->AddItemToPlayList($Index + $LastAddonItem, $item);
-                }
-                $this->LastAddonItem = $Index + $LastAddonItem;
-                //                if ($ret->limits->total == $KodiPayload->position + 1)
-                //                {
                 $this->SendDebug('REFRESH_HTML', 'REFRESH_HTML', 0);
                 $this->RefreshPlaylist(); //Liste neu bauen
-                //                }
+                $this->PushTile();
                 break;
             case 'OnRemove':
                 // function welche ein Item aus dem Buff entfernt
                 $this->SendDebug('RemoveItemFromPlayList', $KodiPayload, 0);
                 $Liste = $this->Multi_Playlist;
-                unset($Liste[$KodiPayload->position]);
+                if (!array_key_exists($KodiPayload->position, $Liste)) {
+                    break;
+                }
+                // Die Meldungen von Kodi können stark verzögert eintreffen. Wurde die Playlist inzwischen neu gelesen,
+                // fehlt der Eintrag dort schon und darf nicht noch einmal entfernt werden.
+                $KodiData = new Kodi_RPC_Data(self::$Namespace[0], 'GetItems', ['playlistid' => $this->PlaylistId, 'limits' => ['start' => 0, 'end' => 1]]);
+                $ret = $this->SendDirect($KodiData);
+                if (!is_null($ret) && ($ret->limits->total >= count($Liste))) {
+                    break;
+                }
+                // Die folgenden Einträge rücken nach vorne, auch der laufende Titel (Position daher neu lesen, nicht berechnen)
+                array_splice($Liste, $KodiPayload->position, 1);
                 $this->Multi_Playlist = $Liste;
+                $this->LastAddonItem = max(0, count($Liste) - 1);
+                if ($this->GetValue(KodiVariables::Position) > 0) {
+                    $Position = $this->ReadPosition();
+                    if ($Position !== false) {
+                        $this->SetValueInteger(KodiVariables::Position, $Position);
+                    }
+                }
                 $this->RefreshPlaylist(); //Liste neu bauen
+                $this->PushTile();
                 break;
             case 'OnClear':
                 $this->SendDebug('ClearPlayList', $KodiPayload, 0);
@@ -934,6 +963,7 @@ class KodiDevicePlaylist extends KodiBase
                 $this->Multi_Playlist = [];
                 $this->LastAddonItem = 0;
                 $this->RefreshPlaylist(true);
+                $this->PushTile();
                 break;
             default:
                 $this->SendDebug($Method, $KodiPayload, 0);
@@ -942,21 +972,120 @@ class KodiDevicePlaylist extends KodiBase
     }
 
     /**
-     * Fügt ein Item in die PlayList ein.
+     * Liest die Playlist aus Kodi in den Buffer.
      *
      * @access private
-     * @param int $Index Position des Eintrags in der Playlist (beginnend bei 0).
-     * @param array $item Das einzufügende Item.
+     * @param int $Start Erster zu lesender Eintrag (beginnend bei 0), die Einträge davor bleiben erhalten.
+     * @return bool False, wenn die Playlist nicht gelesen werden konnte oder in Kodi leer ist.
      */
-    private function AddItemToPlayList(int $Index, array $item): void
+    private function LoadPlaylist(int $Start = 0): bool
     {
-        $Liste = $this->Multi_Playlist;
-        if (count($item) == 0) {
-            unset($Liste[$Index]);
-        } else {
-            $Liste[$Index] = $item;
+        $Params = ['playlistid' => $this->PlaylistId, 'properties' => self::$ItemListSmall];
+        if ($Start > 0) {
+            $Params['limits'] = ['start' => $Start];
+        }
+        $KodiData = new Kodi_RPC_Data(self::$Namespace[0], 'GetItems', $Params);
+        $ret = $this->SendDirect($KodiData);
+        if (is_null($ret)) {
+            return false;
+        }
+        if ($ret->limits->total == 0) {
+            $this->Multi_Playlist = [];
+            $this->LastAddonItem = 0;
+            return false;
+        }
+        $Liste = array_slice($this->Multi_Playlist, 0, $Start);
+        foreach ($KodiData->ToArray($ret->items ?? []) as $item) {
+            if (($item['title'] ?? '') == '') {
+                if (($item['label'] ?? '') != '') {
+                    $item['title'] = $item['label'];
+                } else {
+                    $parts = explode('/', $item['file'] ?? '');
+                    $item['title'] = array_pop($parts);
+                }
+            }
+            $Liste[] = $item;
         }
         $this->Multi_Playlist = $Liste;
+        $this->LastAddonItem = max(0, count($Liste) - 1);
+        return true;
+    }
+
+    /**
+     * Liest Playlist und Position neu und aktualisiert Statusvariablen und Kachel.
+     *
+     * @access private
+     * @return bool False, wenn Kodi nicht geantwortet hat. Dann bleibt alles unverändert.
+     */
+    private function ReloadPlaylist(): bool
+    {
+        $Position = $this->ReadPosition();
+        if ($Position === false) {
+            return false;
+        }
+        $this->LoadPlaylist();
+        $this->SetValueInteger(KodiVariables::Position, $Position);
+        $this->RefreshPlaylist();
+        $this->PushTile();
+        return true;
+    }
+
+    /**
+     * Liest die Position des laufenden Titels aus Kodi.
+     *
+     * @access private
+     * @return int|false Position (beginnend bei 1), 0 ohne Wiedergabe oder false, wenn Kodi nicht geantwortet hat.
+     */
+    private function ReadPosition(): int|false
+    {
+        // Player.GetProperties meldet bei inaktivem Player einen Fehler, deshalb erst die aktiven Player abfragen
+        $KodiData = new Kodi_RPC_Data(self::$Namespace[1]);
+        $KodiData->GetActivePlayers();
+        $Players = $this->SendDirect($KodiData);
+        if (!is_array($Players)) {
+            return false;
+        }
+        if (!in_array($this->PlaylistId, array_column($Players, 'playerid'))) {
+            return 0;
+        }
+        $KodiData = new Kodi_RPC_Data(self::$Namespace[1]);
+        $KodiData->GetProperties(['playerid' => $this->PlaylistId, 'properties' => ['playlistid', 'position']]);
+        $ret = $this->SendDirect($KodiData);
+        return is_null($ret) ? false : (int) $ret->position + 1;
+    }
+
+    /**
+     * Sendet nur die Position an die Kachel, die Liste ist unverändert.
+     *
+     * @access private
+     */
+    private function PushTilePosition(): void
+    {
+        $this->PushTileMessage(['type' => 'position', 'position' => $this->GetValue(KodiVariables::Position)]);
+    }
+
+    /**
+     * Liefert die Nebenzeile eines Eintrags für die Kachel.
+     *
+     * @access private
+     * @param array $Line Der Eintrag der Playlist.
+     * @return string Interpret und Album bzw. Serie mit Staffel und Episode, sonst das Jahr.
+     */
+    private function GetTileSubtitle(array $Line): string
+    {
+        if ($this->PlaylistId == self::Audio) {
+            $Artist = $Line['artist'] ?? [];
+            if (empty($Artist)) {
+                $Artist = $Line['albumartist'] ?? [];
+            }
+            return implode(' · ', array_filter([implode(', ', (array) $Artist), (string) ($Line['album'] ?? '')]));
+        }
+        if (($Line['showtitle'] ?? '') != '') {
+            $Episode = (int) ($Line['episode'] ?? -1);
+            return $Line['showtitle'] . ($Episode > 0 ? sprintf(' · S%02dE%02d', (int) ($Line['season'] ?? 0), $Episode) : '');
+        }
+        $Year = (int) ($Line['year'] ?? 0);
+        return $Year > 0 ? (string) $Year : '';
     }
 
     /**

@@ -11,6 +11,7 @@ require_once __DIR__ . '/KodiConstants.php';  // Konstanten
 require_once __DIR__ . '/DebugHelper.php';  // diverse Klassen
 require_once __DIR__ . '/KodiRPCClass.php';  // diverse Klassen
 require_once __DIR__ . '/HTMLTableHelper.php';  // HTML-Tabellen
+require_once __DIR__ . '/KodiTile.php';  // Instanz-Kacheln
 
 /**
  * Basisklasse für alle Kodi IPS-Instanzklassen.
