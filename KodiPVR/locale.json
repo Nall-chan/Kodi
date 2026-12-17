@@ -1,6 +1,8 @@
 {
     "translations": {
         "de": {
+            "On": "An",
+            "Off": "Aus",
             "Kodi PVR": "Kodi TV/Radio",
             "Statusvariables": "Statusvariablen",
             "Show Variable PVR available": "Status-Variable PVR-Verfügbarkeit anlegen",

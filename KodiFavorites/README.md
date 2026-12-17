@@ -80,9 +80,9 @@ Die Eigenschaften `Table`, `Columns` und `Rows` sind JSON-Strings (Arrays der Li
 
 Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
 
-| Name      | Ident   |  Typ   | Beschreibung                                                                                    |
-| :-------- | :------ | :----: | :---------------------------------------------------------------------------------------------- |
-| Favoriten | Favlist | string | HTML-Box mit der Liste der Kodi-Favoriten (Profil `~HTMLBox`), nur bei eingeschalteter HTML-Box |
+| Name      | Ident   |  Typ   | Beschreibung                                                                |
+| :-------- | :------ | :----: | :-------------------------------------------------------------------------- |
+| Favoriten | Favlist | string | HTML-Box mit der Liste der Kodi-Favoriten, nur bei eingeschalteter HTML-Box |
 
 ## 6. Visualisierung
 

@@ -80,9 +80,9 @@ Die Eigenschaften `Table`, `Columns`, `Rows` und `Buttons` sind JSON-Strings (Ar
 
 Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
 
-| Name   | Ident     |  Typ   | Beschreibung                                                                                          |
-| :----- | :-------- | :----: | :---------------------------------------------------------------------------------------------------- |
-| Addons | Addonlist | string | HTML-Box mit der Liste der installierten Addons (Profil `~HTMLBox`), nur bei eingeschalteter HTML-Box |
+| Name   | Ident     |  Typ   | Beschreibung                                                                      |
+| :----- | :-------- | :----: | :-------------------------------------------------------------------------------- |
+| Addons | Addonlist | string | HTML-Box mit der Liste der installierten Addons, nur bei eingeschalteter HTML-Box |
 
 ## 6. Visualisierung
 

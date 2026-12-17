@@ -18,6 +18,7 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @example <b>Ohne</b>
  *
  * @property bool $isActive
+ * @property bool $CanSeek Kodi erlaubt bei der laufenden Wiedergabe das Springen
  * @property int $PlayerId
  *
  *
@@ -292,6 +293,7 @@ class KodiPlayer extends KodiBase
         $this->RegisterPropertyBoolean(KodiProperties::ShowTempo, true);
         $this->RegisterTimer(KodiTimers::PlayerStatus, 0, 'KODIPLAYER_RequestState($_IPS[\'TARGET\'],"PARTIAL");');
         $this->isActive = false;
+        $this->CanSeek = true;
     }
 
     /**
@@ -361,19 +363,19 @@ class KodiPlayer extends KodiBase
                 $this->UnregisterVariable(KodiVariables::Subtitle);
                 $this->UnregisterVideoVariables();
 
-                $this->RegisterVariableString(KodiVariables::Album, $this->Translate('Album'), '', 15);
-                $this->RegisterVariableInteger(KodiVariables::Track, $this->Translate('Track'), '', 16);
-                $this->RegisterVariableInteger(KodiVariables::Disc, $this->Translate('Disc'), '', 17);
+                $this->RegisterVariableString(KodiVariables::Album, $this->Translate('Album'), KodiPresentations::Text(), 15);
+                $this->RegisterVariableInteger(KodiVariables::Track, $this->Translate('Track'), KodiPresentations::Number(), 16);
+                $this->RegisterVariableInteger(KodiVariables::Disc, $this->Translate('Disc'), KodiPresentations::Number(), 17);
                 $this->RegisterVariableString(KodiVariables::Artist, $this->Translate('Artist'), '~Artist', 20);
-                $this->RegisterVariableString(KodiVariables::Lyrics, $this->Translate('Lyrics'), '', 30);
-                $this->RegisterVariableBoolean(KodiVariables::PartyMode, $this->Translate('Partymode'), '~Switch', 13);
+                $this->RegisterVariableString(KodiVariables::Lyrics, $this->Translate('Lyrics'), KodiPresentations::Text(true), 30);
+                $this->RegisterVariableBoolean(KodiVariables::PartyMode, $this->Translate('Partymode'), KodiPresentations::Toggle('champagne-glasses'), 13);
                 $this->EnableAction(KodiVariables::PartyMode);
                 $this->RegisterVariableInteger(KodiVariables::Repeat, $this->Translate('Repeat'), '~Repeat', 11);
                 $this->EnableAction(KodiVariables::Repeat);
-                $this->RegisterVariableInteger(KodiVariables::Year, $this->Translate('Year'), '', 19);
-                $this->RegisterVariableString(KodiVariables::Genre, $this->Translate('Genre'), '', 21);
-                $this->RegisterVariableString(KodiVariables::Duration, $this->Translate('Duration'), '', 24);
-                $this->RegisterVariableString(KodiVariables::Time, $this->Translate('Runtime'), '', 25);
+                $this->RegisterVariableInteger(KodiVariables::Year, $this->Translate('Year'), KodiPresentations::Number(), 19);
+                $this->RegisterVariableString(KodiVariables::Genre, $this->Translate('Genre'), KodiPresentations::Text(), 21);
+                $this->RegisterVariableString(KodiVariables::Duration, $this->Translate('Duration'), KodiPresentations::Text(), 24);
+                $this->RegisterVariableString(KodiVariables::Time, $this->Translate('Runtime'), KodiPresentations::Text(), 25);
                 break;
             case self::Video:
                 $this->UnregisterVariable(KodiVariables::Album);
@@ -382,24 +384,24 @@ class KodiPlayer extends KodiBase
                 $this->UnregisterVariable(KodiVariables::Artist);
                 $this->UnregisterVariable(KodiVariables::Lyrics);
 
-                $this->RegisterVariableString(KodiVariables::ShowTitle, $this->Translate('Series'), '', 13);
-                $this->RegisterVariableString(KodiVariables::Channel, $this->Translate('Channel'), '', 13);
-                $this->RegisterVariableInteger(KodiVariables::Season, $this->Translate('Season'), '', 15);
-                $this->RegisterVariableInteger(KodiVariables::Episode, $this->Translate('Episode'), '', 16);
+                $this->RegisterVariableString(KodiVariables::ShowTitle, $this->Translate('Series'), KodiPresentations::Text(), 13);
+                $this->RegisterVariableString(KodiVariables::Channel, $this->Translate('Channel'), KodiPresentations::Text(), 13);
+                $this->RegisterVariableInteger(KodiVariables::Season, $this->Translate('Season'), KodiPresentations::Number(), 15);
+                $this->RegisterVariableInteger(KodiVariables::Episode, $this->Translate('Episode'), KodiPresentations::Number(), 16);
 
-                $this->RegisterVariableString(KodiVariables::Plot, $this->Translate('Plot'), '~TextBox', 19);
+                $this->RegisterVariableString(KodiVariables::Plot, $this->Translate('Plot'), KodiPresentations::Text(true), 19);
                 $this->RegisterSelection(KodiVariables::AudioStream, [[0, '1', '', -1]]);
 
                 $this->RegisterSelection(KodiVariables::Subtitle, [[-1, $this->Translate('Off'), '', -1], [0, 'Extern', '', -1]]);
                 $this->RegisterVideoVariables();
-                $this->RegisterVariableBoolean(KodiVariables::PartyMode, $this->Translate('Partymode'), '~Switch', 13);
+                $this->RegisterVariableBoolean(KodiVariables::PartyMode, $this->Translate('Partymode'), KodiPresentations::Toggle('champagne-glasses'), 13);
                 $this->EnableAction(KodiVariables::PartyMode);
                 $this->RegisterVariableInteger(KodiVariables::Repeat, $this->Translate('Repeat'), '~Repeat', 11);
                 $this->EnableAction(KodiVariables::Repeat);
-                $this->RegisterVariableInteger(KodiVariables::Year, $this->Translate('Year'), '', 19);
-                $this->RegisterVariableString(KodiVariables::Genre, $this->Translate('Genre'), '', 21);
-                $this->RegisterVariableString(KodiVariables::Duration, $this->Translate('Duration'), '', 24);
-                $this->RegisterVariableString(KodiVariables::Time, $this->Translate('Runtime'), '', 25);
+                $this->RegisterVariableInteger(KodiVariables::Year, $this->Translate('Year'), KodiPresentations::Number(), 19);
+                $this->RegisterVariableString(KodiVariables::Genre, $this->Translate('Genre'), KodiPresentations::Text(), 21);
+                $this->RegisterVariableString(KodiVariables::Duration, $this->Translate('Duration'), KodiPresentations::Text(), 24);
+                $this->RegisterVariableString(KodiVariables::Time, $this->Translate('Runtime'), KodiPresentations::Text(), 25);
                 break;
 
             case self::Picture:
@@ -435,12 +437,12 @@ class KodiPlayer extends KodiBase
         $this->RegisterVariableInteger(KodiVariables::Status, $this->Translate('Status'), '~PlaybackPreviousNext', 3);
         $this->EnableAction(KodiVariables::Status);
         $this->RegisterSelection(KodiVariables::Speed, $this->GetSpeedOptions());
-        $this->RegisterVariableFloat(KodiVariables::Percentage, $this->Translate('Position'), '~Progress', 26);
+        $this->RegisterVariableFloat(KodiVariables::Percentage, $this->Translate('Position'), KodiPresentations::Slider(0.0, 100.0, 0.1, ' %', 1, 'clock', '', KodiPresentations::SliderProgress), 26);
         $this->EnableAction(KodiVariables::Percentage);
 
         if (($this->PlayerId != self::Picture) && $this->ReadPropertyBoolean(KodiProperties::ShowTempo)) {
             // Kodi bietet die Tempi 0,8 bis 1,5 an (Einstellung im Player-Menü)
-            $this->RegisterVariableFloat(KodiVariables::Tempo, $this->Translate('Tempo'), KodiPresentations::Slider(0.8, 1.5, 0.1, ' x', 1, 'Speedo'), 34);
+            $this->RegisterVariableFloat(KodiVariables::Tempo, $this->Translate('Tempo'), KodiPresentations::Slider(0.8, 1.5, 0.1, ' x', 1, 'gauge-high'), 34);
             $this->EnableAction(KodiVariables::Tempo);
         } else {
             $this->UnregisterVariable(KodiVariables::Tempo);
@@ -1064,6 +1066,11 @@ class KodiPlayer extends KodiBase
             return false;
         }
 
+        if (!$this->CanSeek) {
+            trigger_error($this->Translate('The current playback does not support seeking.'), E_USER_NOTICE);
+            return false;
+        }
+
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
         $KodiData->Seek(['playerid' => $this->PlayerId, 'value' => ['percentage' => $Value]]);
         $ret = $this->Send($KodiData);
@@ -1678,14 +1685,12 @@ class KodiPlayer extends KodiBase
                             $this->SetValueFloat($param, ((float) $value));
                             break;
 
-                            //Action en/disable
                         case 'canseek':
-                            if ((bool) $value) {
-                                $this->EnableAction(KodiVariables::Percentage);
-                            } else {
-                                $this->DisableAction(KodiVariables::Percentage);
-                            }
+                            // Der Schieberegler braucht immer eine Aktion, SetPosition lehnt das Springen ab
+                            $this->CanSeek = (bool) $value;
                             break;
+
+                            //Action en/disable
                         case 'canshuffle':
                             if ((bool) $value) {
                                 $this->EnableAction(KodiVariables::Shuffled);
@@ -2373,7 +2378,7 @@ class KodiPlayer extends KodiBase
     private function RegisterSelection(string $Ident, array $Options, ?bool $Switchable = null): void
     {
         [$Name, $Icon, $Position] = match ($Ident) {
-            KodiVariables::Speed       => ['Speed', 'Intensity', 10],
+            KodiVariables::Speed       => ['Speed', 'gauge', 10],
             KodiVariables::AudioStream => ['Audiostream', '', 30],
             KodiVariables::VideoStream => ['Videostream', '', 31],
             KodiVariables::Subtitle    => ['Active subtitle', '', 41]
@@ -2476,7 +2481,7 @@ class KodiPlayer extends KodiBase
         }
         if ($this->ReadPropertyBoolean(KodiProperties::ShowAudioDelay)) {
             // Kodi: Vielfache von 0,025 s, Standardbereich +/-10 s (Schema Player.SetAudioDelay)
-            $this->RegisterVariableFloat(KodiVariables::AudioDelay, $this->Translate('Audio delay'), KodiPresentations::Slider(-10.0, 10.0, 0.025, ' s', 3, 'Clock'), 32);
+            $this->RegisterVariableFloat(KodiVariables::AudioDelay, $this->Translate('Audio delay'), KodiPresentations::Slider(-10.0, 10.0, 0.025, ' s', 3, 'clock'), 32);
             $this->EnableAction(KodiVariables::AudioDelay);
         } else {
             $this->UnregisterVariable(KodiVariables::AudioDelay);
@@ -2486,7 +2491,7 @@ class KodiPlayer extends KodiBase
             foreach (self::ViewModes as $Index => $Mode) {
                 $Options[] = [$Index, $this->Translate('ViewMode.' . $Mode), '', -1];
             }
-            $this->RegisterVariableInteger(KodiVariables::ViewMode, $this->Translate('View mode'), KodiPresentations::Selection($Options, 'Image'), 33);
+            $this->RegisterVariableInteger(KodiVariables::ViewMode, $this->Translate('View mode'), KodiPresentations::Selection($Options, 'image'), 33);
             $this->EnableAction(KodiVariables::ViewMode);
         } else {
             $this->UnregisterVariable(KodiVariables::ViewMode);

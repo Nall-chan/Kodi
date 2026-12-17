@@ -244,7 +244,7 @@ class KodiPlaylist extends KodiBase
         $this->UnregisterScript('WebHookPlaylist');
         $this->PlaylistId = $this->ReadPropertyInteger(KodiProperties::PlaylistID);
         if ($this->ReadPropertyBoolean(KodiProperties::ShowPlaylist)) {
-            $this->RegisterVariableString(KodiVariables::Playlist, $this->Translate('Playlist'), '~HTMLBox', 2);
+            $this->RegisterVariableString(KodiVariables::Playlist, $this->Translate('Playlist'), KodiPresentations::HTML(), 2);
             $this->RegisterHook(KodiHooks::Playlist . $this->InstanceID);
         } else {
             $this->UnregisterVariable(KodiVariables::Playlist);

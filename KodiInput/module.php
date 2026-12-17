@@ -311,7 +311,7 @@ class KodiInput extends KodiBase
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowSVGRemote)) {
             $this->RegisterHook(KodiHooks::Remote . $this->InstanceID);
-            $this->RegisterVariableString(KodiVariables::Remote, $this->Translate('Remote'), '~HTMLBox', 1);
+            $this->RegisterVariableString(KodiVariables::Remote, $this->Translate('Remote'), KodiPresentations::HTML(), 1);
             include 'generateRemote' . ($this->ReadPropertyInteger(KodiProperties::RemoteId)) . '.php';
             $this->SetValue(KodiVariables::Remote, $remote);
         } else {
@@ -349,7 +349,7 @@ class KodiInput extends KodiBase
         }
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowInputRequested)) {
-            $this->RegisterVariableBoolean(KodiVariables::InputRequested, $this->Translate('Input expected'), '', 4);
+            $this->RegisterVariableBoolean(KodiVariables::InputRequested, $this->Translate('Input expected'), KodiPresentations::State($this->Translate('Off'), $this->Translate('On'), 'keyboard'), 4);
             if (IPS_GetKernelRunlevel() == KR_INIT) {
                 $this->SetValueBoolean(KodiVariables::InputRequested, false);
             }
@@ -358,7 +358,7 @@ class KodiInput extends KodiBase
         }
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowTextInput)) {
-            $this->RegisterVariableString(KodiVariables::InputText, $this->Translate('Send input'), '', 5);
+            $this->RegisterVariableString(KodiVariables::InputText, $this->Translate('Send input'), KodiPresentations::Input(), 5);
             $this->EnableAction(KodiVariables::InputText);
         } else {
             $this->UnregisterVariable(KodiVariables::InputText);

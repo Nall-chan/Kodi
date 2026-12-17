@@ -148,6 +148,8 @@ Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
 
 Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheinen die HTML-Boxen. Eingeschaltet werden sie in der Konfiguration im Bereich `HTML-Box (WebFront)`, getrennt für TV, Radio und Aufnahmen. Bei neu angelegten Instanzen sind sie ausgeschaltet.
 
+Das WebFront zeigt die Symbole der Variablen `Verfügbar`, `Aufnahme läuft`, `Aufnahme aktueller Kanal` und `Kanalsuche aktiv` nicht an und beschriftet den Schalter mit `Off` und `On`.  
+
 ![PVR WebFront](imgs/webfront.png)
 
 ## 7. PHP-Befehlsreferenz

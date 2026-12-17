@@ -53,13 +53,13 @@ class KodiApplication extends KodiBase
     {
         $Button = KodiPresentations::Button($this->Translate('Execute'));
         if ($this->ReadPropertyBoolean(KodiProperties::ShowName)) {
-            $this->RegisterVariableString(KodiVariables::Name, $this->Translate('Name'), '', 0);
+            $this->RegisterVariableString(KodiVariables::Name, $this->Translate('Name'), KodiPresentations::Text(), 0);
         } else {
             $this->UnregisterVariable(KodiVariables::Name);
         }
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowVersion)) {
-            $this->RegisterVariableString(KodiVariables::Version, $this->Translate('Version'), '', 1);
+            $this->RegisterVariableString(KodiVariables::Version, $this->Translate('Version'), KodiPresentations::Text(), 1);
         } else {
             $this->UnregisterVariable(KodiVariables::Version);
         }
@@ -71,10 +71,10 @@ class KodiApplication extends KodiBase
             $this->UnregisterVariable(KodiVariables::Quit);
         }
 
-        $this->RegisterVariableBoolean(KodiVariables::Mute, $this->Translate('Mute'), '~Mute', 3);
+        $this->RegisterVariableBoolean(KodiVariables::Mute, $this->Translate('Mute'), KodiPresentations::Toggle('volume-xmark', 'volume-high', KodiPresentations::SwitchMute), 3);
         $this->EnableAction(KodiVariables::Mute);
 
-        $this->RegisterVariableInteger(KodiVariables::Volume, $this->Translate('Volume'), '~Volume', 4);
+        $this->RegisterVariableInteger(KodiVariables::Volume, $this->Translate('Volume'), KodiPresentations::Slider(0, 100, 1, ' %', 0, 'volume-high', '', KodiPresentations::SliderVolume), 4);
         $this->EnableAction(KodiVariables::Volume);
 
         $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt

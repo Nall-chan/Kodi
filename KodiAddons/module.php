@@ -118,7 +118,7 @@ class KodiAddons extends KodiBase
     public function ApplyChanges(): void
     {
         if ($this->ReadPropertyBoolean(KodiProperties::ShowAddonlist)) {
-            $this->RegisterVariableString(KodiVariables::AddonList, $this->Translate('Addons'), '~HTMLBox', 1);
+            $this->RegisterVariableString(KodiVariables::AddonList, $this->Translate('Addons'), KodiPresentations::HTML(), 1);
             $this->RegisterHook(KodiHooks::Addonlist . $this->InstanceID);
         } else {
             $this->UnregisterVariable(KodiVariables::AddonList);

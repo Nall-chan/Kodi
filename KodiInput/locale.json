@@ -1,6 +1,8 @@
 {
     "translations": {
         "de": {
+            "On": "An",
+            "Off": "Aus",
             "Kodi Input": "Kodi Fernbedienung",
             "Show SVG-Remotecontrol": "SVG-Fernsteuerung anzeigen",
             "Remote:": "Fernsteuerung:",

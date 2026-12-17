@@ -89,6 +89,8 @@ Folgende Statusvariablen werden automatisch je nach ausgewählter Konfiguration 
 
 ### WebFront Visualisierung
 
+Das WebFront beschriftet Schalter immer mit `Off` und `On`.  
+
 ![Settings WebFront](imgs/webfront.png)
 
 ## 7. PHP-Befehlsreferenz

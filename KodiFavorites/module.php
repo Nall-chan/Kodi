@@ -88,7 +88,7 @@ class KodiFavorites extends KodiBase
         $this->UnregisterScript('WebHookFavlist');
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowFavlist)) {
-            $this->RegisterVariableString(KodiVariables::FavList, $this->Translate('Favorites'), '~HTMLBox', 1);
+            $this->RegisterVariableString(KodiVariables::FavList, $this->Translate('Favorites'), KodiPresentations::HTML(), 1);
             $this->RegisterHook(KodiHooks::Favlist . $this->InstanceID);
         } else {
             $this->UnregisterVariable(KodiVariables::FavList);

@@ -1,6 +1,8 @@
 {
     "translations": {
         "de": {
+            "On": "An",
+            "Off": "Aus",
             "Kodi GUI": "Kodi Benutzeroberfläche",
             "Show variable for current window": "Variable für aktuelles Fenster anlegen",
             "Show variable for current control": "Variable für aktuelles Control anlegen",

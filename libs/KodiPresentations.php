@@ -3,11 +3,21 @@
 declare(strict_types=1);
 
 /**
- * Darstellungen der Statusvariablen, die keine Systemprofile nutzen.
- * Die Variablen der Mediaplayer-Kachel brauchen ihre Systemprofile (z.B. ~PlaybackPreviousNext) und stehen deshalb nicht hier.
+ * Darstellungen der Statusvariablen.
+ * Nicht enthalten sind die Variablen, bei denen die Mediaplayer-Kachel ein Systemprofil verlangt: ~PlaybackPreviousNext, ~Repeat,
+ * ~Shuffle, ~Artist, ~Song und ~Playlist. Fortschritt, Lautstärke und Stumm erkennt sie an der Verwendung der Darstellung.
  */
 class KodiPresentations
 {
+    /** Verwendung eines Schiebereglers (USAGE_TYPE) */
+    public const SliderVolume = 3;
+    public const SliderProgress = 4;
+    public const SliderNone = 5;
+
+    /** Verwendung eines Schalters (USAGE_TYPE) */
+    public const SwitchOnOff = 0;
+    public const SwitchMute = 1;
+
     /**
      * Schaltfläche mit einem einzigen Wert (0).
      *
@@ -71,9 +81,10 @@ class KodiPresentations
      * @param int $Digits Nachkommastellen.
      * @param string $Icon Symbol der Variable.
      * @param string $MinLabel Text anstelle des kleinsten Werts (optional).
+     * @param int $Usage Verwendung, siehe Slider-Konstanten.
      * @return array Die Darstellung.
      */
-    public static function Slider(float|int $Min, float|int $Max, float|int $Step, string $Suffix = '', int $Digits = 0, string $Icon = '', string $MinLabel = ''): array
+    public static function Slider(float|int $Min, float|int $Max, float|int $Step, string $Suffix = '', int $Digits = 0, string $Icon = '', string $MinLabel = '', int $Usage = self::SliderNone): array
     {
         // Symcon verlangt Minimum < Maximum und eine positive Schrittweite
         if (($Max <= $Min) || ($Step <= 0)) {
@@ -86,13 +97,111 @@ class KodiPresentations
             'MAX'          => $Max,
             'STEP_SIZE'    => $Step,
             'DIGITS'       => $Digits,
-            'SUFFIX'       => $Suffix
+            'SUFFIX'       => $Suffix,
+            'USAGE_TYPE'   => $Usage
         ];
         if ($MinLabel !== '') {
             $Presentation['INTERVALS_ACTIVE'] = true;
-            $Presentation['INTERVALS'] = json_encode([self::Interval($Min, $MinLabel)]);
+            // Das klassische WebFront wendet ein Intervall auch auf alle größeren Werte an, deshalb ein zweites für den Rest
+            $Presentation['INTERVALS'] = json_encode([
+                self::Interval($Min, $MinLabel),
+                array_merge(self::Interval($Min + $Step, ''), ['IntervalMaxValue' => $Max, 'ConstantActive' => false])
+            ]);
         }
         return $Presentation;
+    }
+
+    /**
+     * Schalter für eine bedienbare Boolean-Variable.
+     *
+     * @access public
+     * @param string $IconTrue Symbol bei true, ohne $IconFalse für beide Zustände.
+     * @param string $IconFalse Symbol bei false (optional).
+     * @param int $Usage Verwendung, siehe Switch-Konstanten.
+     * @return array Die Darstellung.
+     */
+    public static function Toggle(string $IconTrue = 'power-off', string $IconFalse = '', int $Usage = self::SwitchOnOff): array
+    {
+        return [
+            'PRESENTATION'   => VARIABLE_PRESENTATION_SWITCH,
+            'USAGE_TYPE'     => $Usage,
+            'USE_ICON_FALSE' => $IconFalse !== '',
+            'ICON_TRUE'      => $IconTrue,
+            'ICON_FALSE'     => $IconFalse === '' ? $IconTrue : $IconFalse
+        ];
+    }
+
+    /**
+     * Anzeige einer Boolean-Variable ohne Aktion, der Schalter ist dort nicht zulässig.
+     *
+     * @access public
+     * @param string $Off Übersetzter Text für false.
+     * @param string $On Übersetzter Text für true.
+     * @param string $Icon Symbol der Variable.
+     * @param int $Color Farbe bei true, -1 für keine. Die Kachel-Visualisierung füllt damit die ganze Kachel.
+     * @return array Die Darstellung.
+     */
+    public static function State(string $Off, string $On, string $Icon = '', int $Color = -1): array
+    {
+        return [
+            'PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
+            'ICON'         => $Icon,
+            'OPTIONS'      => json_encode(array_map(static fn (array $Option): array => [
+                'Value'              => $Option[0],
+                'Caption'            => $Option[1],
+                'IconActive'         => false,
+                'IconValue'          => '',
+                'ColorActive'        => $Option[2] !== -1,
+                'ColorValue'         => $Option[2],
+                'ContentColorActive' => false,
+                'ContentColorValue'  => -1
+            ], [[false, $Off, -1], [true, $On, $Color]]))
+        ];
+    }
+
+    /**
+     * Anzeige eines Textes.
+     *
+     * @access public
+     * @param bool $Multiline True für mehrzeilige Texte.
+     * @return array Die Darstellung.
+     */
+    public static function Text(bool $Multiline = false): array
+    {
+        return ['PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION, 'MULTILINE' => $Multiline];
+    }
+
+    /**
+     * Anzeige einer ganzen Zahl.
+     *
+     * @access public
+     * @return array Die Darstellung.
+     */
+    public static function Number(): array
+    {
+        return ['PRESENTATION' => VARIABLE_PRESENTATION_VALUE_PRESENTATION, 'DIGITS' => 0];
+    }
+
+    /**
+     * Eingabefeld für eine bedienbare Variable.
+     *
+     * @access public
+     * @return array Die Darstellung.
+     */
+    public static function Input(): array
+    {
+        return ['PRESENTATION' => VARIABLE_PRESENTATION_VALUE_INPUT];
+    }
+
+    /**
+     * HTML-Inhalt ohne Ränder.
+     *
+     * @access public
+     * @return array Die Darstellung.
+     */
+    public static function HTML(): array
+    {
+        return ['PRESENTATION' => VARIABLE_PRESENTATION_WEB_CONTENT, 'HTML_TYPE' => 0, 'PADDING' => true];
     }
 
     /**

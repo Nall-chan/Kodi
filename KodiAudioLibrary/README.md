@@ -111,7 +111,7 @@ Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
 
 ### WebFront Visualisierung
 
-Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheinen die Statusvariablen.
+Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheinen die Statusvariablen, die Symbole der Variablen `Datenbanksuche läuft` und `Bereinigung der Datenbank läuft` zeigt es nicht an.
 
 ![AudioLibrary WebFront](imgs/webfront.png)
 

@@ -90,6 +90,8 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 
 ### WebFront Visualisierung
 
+Das WebFront zeigt die Symbole der Variablen `Eingeschaltet` und `Batterie leer Event` nicht an und beschriftet den Schalter mit `Off` und `On`.  
+
 ![System WebFront](imgs/webfront.png)
 
 ## 7. PHP-Befehlsreferenz

@@ -225,7 +225,9 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 - System: `KODISYS_WakeUp` und `KODISYS_Power` melden einen Fehler, wenn keine Aktion zum Einschalten ausgewählt ist.  
 - Player: `Play`, `Pause` und `Stop` melden ohne Wiedergabe einheitlich „Player nicht aktiv“. `Play` startet dann die Playlist des Players, sofern sie nicht leer ist.  
 - Audio- und Video-Datenbank: Ist eine Liste (z. B. `GetSongs`, `GetMovies`, `GetEpisodes`) zu groß für die Rückgabe, nennt die Fehlermeldung die Funktion zum seitenweisen Lesen. Bisher endeten die Aufrufe mit einem Speicherfehler oder liefen sehr lange.  
-- Statusvariablen nutzen Darstellungen statt eigener Profile (z. B. Geschwindigkeit, Audiospur, Untertitel, Playlist-Position und die Variablen mit „Ausführen“). Nicht mehr verwendete Profile des Moduls werden entfernt, selbst eingetragene Profile bleiben erhalten.  
+- Statusvariablen nutzen Darstellungen statt Profile. Systemprofile haben nur noch die Variablen, bei denen die Mediaplayer-Kachel sie benötigt: `~PlaybackPreviousNext`, `~Repeat`, `~Shuffle`, `~Song`, `~Artist` und `~Playlist`. Nicht mehr verwendete Profile des Moduls werden entfernt, selbst eingetragene Profile bleiben erhalten.  
+- Schalter: Das klassische WebFront beschriftet sie mit „Off“ und „On“ und zeigt ihre Symbole nicht an. Wer das bisherige Aussehen möchte, trägt bei der Variable das Profil `~Switch` ein.  
+- Player: Die Variable „Position“ bleibt immer bedienbar. Erlaubt Kodi bei der laufenden Wiedergabe kein Springen, erscheint eine Meldung.  
 - Einstellungen: Vorhandene Statusvariablen behalten ihr Profil, neu angelegte erhalten eine Darstellung.  
 
 **Behobene falsche Werte in Statusvariablen**
@@ -244,6 +246,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 - Playlist: Nach dem Entfernen eines Eintrags stimmten die Positionen der folgenden Einträge nicht mehr.  
 - Fernbedienung: „Menü“ der Statusvariable „Steuerung“ und die Auswurftaste der HTML-Box hatten keine Funktion.  
 - System: Die Schaltfläche „Ausschalten“ im Formular schaltete ein.  
+- Einstellungen: Die Profile gelöschter Statusvariablen blieben zurück.  
 - Player: Nach dem Verbinden galt jeder Player als aktiv, auch wenn nichts lief. Liefen Diashow und Musik gleichzeitig, wurde nur ein Player erkannt.  
 - TV/Radio: `KODIPVR_Record` mit einer Kanal-ID lehnte Kodi ab.  
 

@@ -90,11 +90,17 @@ Die Eigenschaften `Table`, `Columns` und `Rows` sind JSON-Strings (Arrays der Li
 
 Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
 
-| Name              | Ident           |   Typ   | Beschreibung                                                                                  |
-| :---------------- | :-------------- | :-----: | :-------------------------------------------------------------------------------------------- |
-| Playlist          | Playlist        | string  | HTML-Box mit den Einträgen der Playlist (Profil `~HTMLBox`), nur bei eingeschalteter HTML-Box |
-| Playlist Position | position        | integer | Position des aktuellen Eintrags in der Playlist, schaltbar                                    |
-| Playlist          | CurrentPlaylist | string  | Playlist für die Mediaplayer-Kachel (Profil `~Playlist`), schaltbar                           |
+| Name              | Ident           |   Typ   | Beschreibung                                                              |
+| :---------------- | :-------------- | :-----: | :------------------------------------------------------------------------ |
+| Playlist          | Playlist        | string  | HTML-Box mit den Einträgen der Playlist, nur bei eingeschalteter HTML-Box |
+| Playlist Position | position        | integer | Position des aktuellen Eintrags in der Playlist, schaltbar                |
+| Playlist          | CurrentPlaylist | string  | Playlist für die Mediaplayer-Kachel, schaltbar                            |
+
+Folgende Profile werden genutzt:
+
+| Ident           | Profil      |
+| :-------------- | :---------- |
+| CurrentPlaylist | `~Playlist` |
 
 ## 6. Visualisierung
 

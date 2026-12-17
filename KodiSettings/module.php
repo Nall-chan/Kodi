@@ -20,12 +20,8 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @property string $Namespace RPC-Namespace
  * @property array $Properties Alle Properties des RPC-Namespace
  * @property array $ItemListFull Alle Properties eines Item
- * @method void RegisterAttributeArray(string $name, array $Value, int $Size = 0)
  * @method void RegisterProfileEx(int $VarTyp, string $Name, string $Icon, string $Prefix, string $Suffix, array $Associations, float $MaxValue = -1, float $StepSize = 0, int $Digits = 0)
  * @method void RegisterProfile(int $VarTyp, string $Name, string $Icon, string $Prefix, string $Suffix, float $MinValue, float $MaxValue, float $StepSize, int $Digits = 0)
- * @method void RegisterAttributeArray(string $name, mixed $Value, int $Size = 0)
- * @method array ReadAttributeArray(string $name)
- * @method void WriteAttributeArray(string $name, mixed $value)
  */
 class KodiSettings extends KodiBase
 {
@@ -41,7 +37,6 @@ class KodiSettings extends KodiBase
     public function Create(): void
     {
         parent::Create();
-        $this->RegisterAttributeArray(KodiAttributes::VarIdToProfileName, [], 5);
         $this->RegisterPropertyInteger(KodiProperties::RefreshState, 60);
         $this->RegisterTimer(KodiTimers::RequestState, 0, 'IPS_RequestAction(' . $this->InstanceID . ', \'' . KodiTimers::RequestState . '\', true);');
     }
@@ -59,37 +54,8 @@ class KodiSettings extends KodiBase
         } else {
             $this->SetTimerInterval(KodiTimers::RequestState, 0);
         }
-    }
-
-    /**
-     * Interne Funktion des SDK.
-     *
-     * @access public
-     * @param int $TimeStamp Zeitstempel der Nachricht.
-     * @param int $SenderID Die ID des sendenden Objekts.
-     * @param int $Message Die Nachrichten-ID.
-     * @param array $Data Die Daten der Nachricht.
-     */
-    public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
-    {
-        parent::MessageSink($TimeStamp, $SenderID, $Message, $Data);
-
-        switch ($Message) {
-            case IPS_KERNELSTARTED:
-                foreach (array_keys($this->ReadAttributeArray(KodiAttributes::VarIdToProfileName)) as $VarId) {
-                    $this->RegisterMessage($VarId, VM_DELETE);
-                }
-                break;
-            case VM_DELETE:
-                $VarIdToProfile = $this->ReadAttributeArray(KodiAttributes::VarIdToProfileName);
-                if (!array_key_exists($SenderID, $VarIdToProfile)) {
-                    return;
-                }
-                if (strpos($VarIdToProfile[$SenderID], KodiProfiles::Prefix) !== 0) {
-                    return;
-                }
-                $this->UnregisterLegacyProfile($VarIdToProfile[$SenderID]);
-                break;
+        if (IPS_GetKernelRunlevel() == KR_READY) {
+            $this->UnregisterUnusedProfiles();
         }
     }
 
@@ -483,7 +449,6 @@ class KodiSettings extends KodiBase
             case 'boolean':
                 $Creatable = true;
                 $Data['VarType'] = VARIABLETYPE_BOOLEAN;
-                $Data['Profile']['Name'] = '~Switch';
                 break;
             case 'number':
                 // Kommazahlen (z.B. Verzögerungen, Verstärkung), Nachkommastellen aus der Schrittweite
@@ -509,14 +474,15 @@ class KodiSettings extends KodiBase
                 switch ($Setting['control']['type']) {
                     case 'slider':
                         $Data['VarType'] = VARIABLETYPE_INTEGER;
-                        if ($Suffix == ' %') {
-                            $Data['Profile']['Name'] = '~Intensity.100';
-                        } else {
-                            $Data['Profile']['Name'] = KodiProfiles::Prefix . $this->InstanceID . '.' . $Setting['id'];
-                            $Data['Profile']['MinValue'] = $Setting['minimum'];
-                            $Data['Profile']['MaxValue'] = $Setting['maximum'];
-                            $Data['Profile']['StepSize'] = $Setting['step'];
-                            $Data['Profile']['Suffix'] = $Suffix;
+                        $Data['Profile']['Name'] = KodiProfiles::Prefix . $this->InstanceID . '.' . $Setting['id'];
+                        $Data['Profile']['MinValue'] = $Setting['minimum'];
+                        $Data['Profile']['MaxValue'] = $Setting['maximum'];
+                        $Data['Profile']['StepSize'] = $Setting['step'];
+                        $Data['Profile']['Suffix'] = $Suffix;
+                        if (($Setting['control']['format'] ?? '') === 'percentage' && ($Setting['maximum'] <= $Setting['minimum'])) {
+                            // Kodi liefert für Prozentwerte (z.B. Lautstärke der Oberfläche) als Bereich 0 bis 0
+                            $Data['Profile']['MinValue'] = 0;
+                            $Data['Profile']['MaxValue'] = 100;
                         }
                         $Creatable = true;
                         break;
@@ -640,7 +606,7 @@ class KodiSettings extends KodiBase
     }
 
     /**
-     * Löscht die Statusvariable einer Einstellung. Das zugehörige Profil entfernt MessageSink (VM_DELETE).
+     * Löscht die Statusvariable einer Einstellung und ein von Version 3.12 oder älter dazu angelegtes Profil.
      * Wird über die Spalte Delete der Liste im Konfigurationsformular ausgelöst, die Rückfrage stellt das Formular.
      *
      * @access private
@@ -653,7 +619,33 @@ class KodiSettings extends KodiBase
             return;
         }
         $this->UnregisterVariable($Ident);
+        $this->UnregisterUnusedProfiles();
         $this->ReloadForm();
+    }
+
+    /**
+     * Entfernt die bis Version 3.12 je Einstellung angelegten Profile dieser Instanz, die keine Variable mehr nutzt.
+     *
+     * @access private
+     */
+    private function UnregisterUnusedProfiles(): void
+    {
+        $Prefix = KodiProfiles::Prefix . $this->InstanceID . '.';
+        $Profiles = array_filter(IPS_GetVariableProfileList(), static fn (string $Name): bool => str_starts_with($Name, $Prefix));
+        if (count($Profiles) == 0) {
+            return;
+        }
+        $Used = [];
+        foreach (IPS_GetVariableList() as $VariableId) {
+            $Variable = IPS_GetVariable($VariableId);
+            $Used[$Variable['VariableProfile']] = true;
+            $Used[$Variable['VariableCustomProfile']] = true;
+        }
+        foreach ($Profiles as $Name) {
+            if (!isset($Used[$Name])) {
+                IPS_DeleteVariableProfile($Name);
+            }
+        }
     }
 
     /**
@@ -677,17 +669,20 @@ class KodiSettings extends KodiBase
     }
 
     /**
-     * Liefert das Systemprofil oder die Darstellung für die Statusvariable einer Einstellung.
+     * Liefert die Darstellung für die Statusvariable einer Einstellung.
      *
      * @access private
      * @param array $VariableData Die Daten der Variable (Ident, Name, Typ, Profil).
-     * @return array|string Darstellung oder Name eines Systemprofils, leer ohne besondere Darstellung.
+     * @return array Die Darstellung.
      */
-    private function GetSettingsPresentation(array $VariableData): array|string
+    private function GetSettingsPresentation(array $VariableData): array
     {
         $Profile = $VariableData['Profile'];
-        if (($Profile['Name'] === '') || ($Profile['Name'][0] === '~')) {
-            return $Profile['Name'];
+        if ($VariableData['VarType'] == VARIABLETYPE_BOOLEAN) {
+            return KodiPresentations::Toggle();
+        }
+        if ($Profile['Name'] === '') {
+            return KodiPresentations::Input();
         }
         if (array_key_exists('Associations', $Profile)) {
             return KodiPresentations::Selection($Profile['Associations']);

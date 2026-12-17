@@ -94,36 +94,46 @@ Die Schaltflächen im Bereich `Mediaplayer-Kachel` des Formulars (Funktionen [KO
 
 Folgende Statusvariablen werden automatisch angelegt. Welche Variablen existieren, hängt vom Player-Typ ab.
 
-| Name               | Ident       |     Typ      |    Player    | Beschreibung                                                                            |
-| :----------------- | :---------- | :----------: | :----------: | :-------------------------------------------------------------------------------------- |
-| Status             | Status      |   integer    |     alle     | Wiedergabe steuern (Zurück, Stopp, Pause, Play, Weiter), Profil `~PlaybackPreviousNext` |
-| Geschwindigkeit    | speed       |   integer    |     alle     | Abspielgeschwindigkeit, bei Bildern nur Zurück/Pause/Vorwärts                           |
-| Position           | percentage  |    float     |     alle     | Wiedergabeposition in Prozent, schaltbar                                                |
-| Zufall             | shuffled    |   boolean    |     alle     | Zufallswiedergabe                                                                       |
-| Titel              | label       |    string    |     alle     | Titel des aktuellen Eintrags                                                            |
-| Wiederholen        | repeat      |   integer    | Audio, Video | Wiederholmodus, Profil `~Repeat`                                                        |
-| Partymodus         | partymode   |   boolean    | Audio, Video | Partymodus                                                                              |
-| Jahr               | year        |   integer    | Audio, Video | Erscheinungsjahr                                                                        |
-| Genre              | genre       |    string    | Audio, Video | Genre                                                                                   |
-| Dauer              | duration    |    string    | Audio, Video | Gesamtdauer als Text                                                                    |
-| Spielzeit          | time        |    string    | Audio, Video | Aktuelle Spielzeit als Text                                                             |
-| Tempo              | tempo       |    float     | Audio, Video | Wiedergabetempo 0,8 bis 1,5 (optional, Eigenschaft `showTempo`)                         |
-| Album              | album       |    string    |    Audio     | Album                                                                                   |
-| Track              | track       |   integer    |    Audio     | Titelnummer                                                                             |
-| Disc               | disc        |   integer    |    Audio     | Datenträgernummer                                                                       |
-| Artist             | artist      |    string    |    Audio     | Interpret                                                                               |
-| Lyrics             | lyrics      |    string    |    Audio     | Liedtext                                                                                |
-| Serie              | showtitle   |    string    |    Video     | Titel der Serie                                                                         |
-| Kanal              | channel     |    string    |    Video     | Sender bei Live-TV                                                                      |
-| Staffel            | season      |   integer    |    Video     | Staffel                                                                                 |
-| Episode            | episode     |   integer    |    Video     | Folge                                                                                   |
-| Handlung           | plot        |    string    |    Video     | Beschreibung                                                                            |
-| Audiospur          | audiostream |   integer    |    Video     | Auswahl der Audiospur                                                                   |
-| Aktiver Untertitel | subtitle    |   integer    |    Video     | Auswahl des Untertitels                                                                 |
-| Videospur          | videostream |   integer    |    Video     | Auswahl der Videospur (optional, Eigenschaft `showVideoStream`)                         |
-| Audio-Verzögerung  | audiodelay  |    float     |    Video     | Verzögerung des Tons in Sekunden (optional, Eigenschaft `showAudioDelay`)               |
-| Bildformat         | viewmode    |   integer    |    Video     | Bildformat (optional, Eigenschaft `showViewMode`)                                       |
-| Cover              | CoverIMG    | Medienobjekt |     alle     | Cover bzw. Vorschaubild des aktuellen Eintrags                                          |
+| Name               | Ident       |     Typ      |    Player    | Beschreibung                                                              |
+| :----------------- | :---------- | :----------: | :----------: | :------------------------------------------------------------------------ |
+| Status             | Status      |   integer    |     alle     | Wiedergabe steuern (Zurück, Stopp, Pause, Play, Weiter)                   |
+| Geschwindigkeit    | speed       |   integer    |     alle     | Abspielgeschwindigkeit, bei Bildern nur Zurück/Pause/Vorwärts             |
+| Position           | percentage  |    float     |     alle     | Wiedergabeposition in Prozent, schaltbar                                  |
+| Zufall             | shuffled    |   boolean    |     alle     | Zufallswiedergabe                                                         |
+| Titel              | label       |    string    |     alle     | Titel des aktuellen Eintrags                                              |
+| Wiederholen        | repeat      |   integer    | Audio, Video | Wiederholmodus                                                            |
+| Partymodus         | partymode   |   boolean    | Audio, Video | Partymodus                                                                |
+| Jahr               | year        |   integer    | Audio, Video | Erscheinungsjahr                                                          |
+| Genre              | genre       |    string    | Audio, Video | Genre                                                                     |
+| Dauer              | duration    |    string    | Audio, Video | Gesamtdauer als Text                                                      |
+| Spielzeit          | time        |    string    | Audio, Video | Aktuelle Spielzeit als Text                                               |
+| Tempo              | tempo       |    float     | Audio, Video | Wiedergabetempo 0,8 bis 1,5 (optional, Eigenschaft `showTempo`)           |
+| Album              | album       |    string    |    Audio     | Album                                                                     |
+| Track              | track       |   integer    |    Audio     | Titelnummer                                                               |
+| Disc               | disc        |   integer    |    Audio     | Datenträgernummer                                                         |
+| Artist             | artist      |    string    |    Audio     | Interpret                                                                 |
+| Lyrics             | lyrics      |    string    |    Audio     | Liedtext                                                                  |
+| Serie              | showtitle   |    string    |    Video     | Titel der Serie                                                           |
+| Kanal              | channel     |    string    |    Video     | Sender bei Live-TV                                                        |
+| Staffel            | season      |   integer    |    Video     | Staffel                                                                   |
+| Episode            | episode     |   integer    |    Video     | Folge                                                                     |
+| Handlung           | plot        |    string    |    Video     | Beschreibung                                                              |
+| Audiospur          | audiostream |   integer    |    Video     | Auswahl der Audiospur                                                     |
+| Aktiver Untertitel | subtitle    |   integer    |    Video     | Auswahl des Untertitels                                                   |
+| Videospur          | videostream |   integer    |    Video     | Auswahl der Videospur (optional, Eigenschaft `showVideoStream`)           |
+| Audio-Verzögerung  | audiodelay  |    float     |    Video     | Verzögerung des Tons in Sekunden (optional, Eigenschaft `showAudioDelay`) |
+| Bildformat         | viewmode    |   integer    |    Video     | Bildformat (optional, Eigenschaft `showViewMode`)                         |
+| Cover              | CoverIMG    | Medienobjekt |     alle     | Cover bzw. Vorschaubild des aktuellen Eintrags                            |
+
+Folgende Profile werden genutzt:
+
+| Ident    | Profil                  |
+| :------- | :---------------------- |
+| artist   | `~Artist`               |
+| repeat   | `~Repeat`               |
+| shuffled | `~Shuffle`              |
+| label    | `~Song`                 |
+| Status   | `~PlaybackPreviousNext` |
 
 > [!NOTE]
 > Das Cover ist ein Medienobjekt, das die Instanz selbst anlegt (Größe und Bildart siehe Eigenschaften).
@@ -133,7 +143,7 @@ Folgende Statusvariablen werden automatisch angelegt. Welche Variablen existiere
 ### Kachel Visualisierung
 
 Die Instanz wird in der Kachel-Visualisierung als Mediaplayer dargestellt, da sie die Variable `Status` mit dem Profil `~PlaybackPreviousNext` enthält.  
-Zusätzlich nutzt die Mediaplayer-Kachel die Variablen `Position` (`~Progress`), `Wiederholen` (`~Repeat`), `Zufall` (`~Shuffle`), `Titel` (`~Song`) und beim Audio-Player `Artist` (`~Artist`).  
+Zusätzlich nutzt die Mediaplayer-Kachel die Variablen `Position` (Schieberegler mit der Verwendung „Fortschritt“), `Wiederholen` (`~Repeat`), `Zufall` (`~Shuffle`), `Titel` (`~Song`) und beim Audio-Player `Artist` (`~Artist`).  
 
 ![Mediaplayer-Kachel Audio-Player](imgs/tile_instance.png)  
 ![Mediaplayer-Kachel Video-Player](imgs/tile_instance_video.png)  
@@ -152,6 +162,8 @@ Maximiert und in der Darstellung `Liste` zeigt die Kachel alle Variablen der Ins
 > Eine Mediaplayer-Kachel mit allen Elementen lässt sich mit einer Instanz `Dummy Modul` erreichen. Darunter Links auf die Variablen `Status`, `Position`, `Wiederholen`, `Zufall`, `Titel` und `Artist` dieser Instanz anlegen, außerdem auf `Mute` und `Volume` der Instanz Kodi Application sowie auf die Variable `Playlist` (Profil `~Playlist`) der passenden Instanz Kodi Playlist.
 
 ### WebFront Visualisierung
+
+Das WebFront zeigt die Symbole der Variablen `Partymodus`, `Position`, `Geschwindigkeit`, `Tempo`, `Audio-Verzögerung` und `Bildformat` nicht an und beschriftet den Schalter `Partymodus` mit `Off` und `On`.  
 
 ![WebFront Audio-Player](imgs/webfront.png)  
 ![WebFront Bilder-Player](imgs/webfront_picture.png)  

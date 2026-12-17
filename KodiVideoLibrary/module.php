@@ -219,7 +219,7 @@ class KodiVideoLibrary extends KodiBase
         }
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowScan)) {
-            $this->RegisterVariableBoolean(KodiVariables::Scan, $this->Translate('Database search in progress'), '~Switch', 2);
+            $this->RegisterVariableBoolean(KodiVariables::Scan, $this->Translate('Database search in progress'), KodiPresentations::State($this->Translate('Off'), $this->Translate('On'), 'magnifying-glass'), 2);
         } else {
             $this->UnregisterVariable(KodiVariables::Scan);
         }
@@ -232,7 +232,7 @@ class KodiVideoLibrary extends KodiBase
         }
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowClean)) {
-            $this->RegisterVariableBoolean(KodiVariables::Clean, $this->Translate('Database cleanup in progress'), '~Switch', 4);
+            $this->RegisterVariableBoolean(KodiVariables::Clean, $this->Translate('Database cleanup in progress'), KodiPresentations::State($this->Translate('Off'), $this->Translate('On'), 'broom'), 4);
         } else {
             $this->UnregisterVariable(KodiVariables::Clean);
         }

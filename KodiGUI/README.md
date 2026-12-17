@@ -76,15 +76,15 @@ IPS_ApplyChanges(12345);
 
 Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
 
-| Name                   | Ident            |   Typ   | Beschreibung                                |
-| :--------------------- | :--------------- | :-----: | :------------------------------------------ |
-| Aktuelles Fenster      | currentwindow    | string  | Name des aktuell geöffneten Fensters        |
-| Aktuelles Fenster (id) | _currentwindowid | integer | ID des aktuellen Fensters (ausgeblendet)    |
-| Aktuelles Control      | currentcontrol   | string  | Aktuell fokussiertes Element (ausgeblendet) |
-| Aktuelles Skin         | skin             | string  | Name des aktiven Skins                      |
-| Aktuelles Skin (id)    | _skinid          | string  | ID des aktiven Skins (ausgeblendet)         |
-| Vollbild               | fullscreen       | boolean | Vollbild ein / aus                          |
-| Bildschirmschoner      | screensaver      | boolean | Bildschirmschoner ein / aus                 |
+| Name                   | Ident            |   Typ   | Beschreibung                                                     |
+| :--------------------- | :--------------- | :-----: | :--------------------------------------------------------------- |
+| Aktuelles Fenster      | currentwindow    | string  | Name des aktuell geöffneten Fensters                             |
+| Aktuelles Fenster (id) | _currentwindowid | integer | ID des aktuellen Fensters (ausgeblendet)                         |
+| Aktuelles Control      | currentcontrol   | string  | Aktuell fokussiertes Element (ausgeblendet)                      |
+| Aktuelles Skin         | skin             | string  | Name des aktiven Skins                                           |
+| Aktuelles Skin (id)    | _skinid          | string  | ID des aktiven Skins (ausgeblendet)                              |
+| Vollbild               | fullscreen       | boolean | Vollbild ein / aus                                               |
+| Bildschirmschoner      | screensaver      | boolean | Bildschirmschoner ein / aus                                      |
 | Bildschirm aus (DPMS)  | dpms             | boolean | Bildschirm im Energiesparmodus (nur Anzeige, nicht live geprüft) |
 
 ## 6. Visualisierung
@@ -94,6 +94,8 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 ![Kachel Liste](imgs/tile_list.png)  
 
 ### WebFront Visualisierung
+
+Das WebFront zeigt die Symbole der Variablen `Vollbild`, `Bildschirmschoner` und `Bildschirm aus (DPMS)` nicht an und beschriftet Schalter immer mit `Off` und `On`.  
 
 ![GUI WebFront](imgs/webfront.png)
 

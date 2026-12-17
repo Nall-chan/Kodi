@@ -13,6 +13,9 @@ use PHPUnit\Framework\TestCase;
  */
 class PresentationTest extends TestCase
 {
+    /** Nur für diese Variablen verlangt die Mediaplayer-Kachel ein Systemprofil. */
+    private const RequiredProfiles = ['~PlaybackPreviousNext', '~Repeat', '~Shuffle', '~Artist', '~Song', '~Playlist'];
+
     private array $Definitions = [];
 
     protected function setUp(): void
@@ -27,6 +30,9 @@ class PresentationTest extends TestCase
     public static function modules(): array
     {
         return [
+            'Addons'       => ['KodiAddons', ['showAddonlist' => true]],
+            'Favorites'    => ['KodiFavorites', ['showFavlist' => true]],
+            'GUI'          => ['KodiGUI', ['showDpms' => true]],
             'Application'  => ['KodiApplication', ['showExit' => true]],
             'AudioLibrary' => ['KodiAudioLibrary', ['showDoScan' => true, 'showDoClean' => true]],
             'VideoLibrary' => ['KodiVideoLibrary', ['showDoScan' => true, 'showDoClean' => true]],
@@ -53,14 +59,15 @@ class PresentationTest extends TestCase
             $Presentation = $Variable['VariablePresentation'];
             $Ident = IPS_GetObject($ChildId)['ObjectIdent'];
             if (($Presentation['PRESENTATION'] ?? VARIABLE_PRESENTATION_LEGACY) == VARIABLE_PRESENTATION_LEGACY) {
-                // Nur noch Systemprofile
-                $this->assertMatchesRegularExpression('/^(~.*)?$/', $Variable['VariableProfile'], $Ident);
+                $this->assertContains($Variable['VariableProfile'], self::RequiredProfiles, $Ident);
                 continue;
             }
             $Count++;
             $this->assertPresentation($Presentation, $Variable['VariableType'], $Ident);
-            if ($Presentation['PRESENTATION'] == VARIABLE_PRESENTATION_ENUMERATION) {
+            if (in_array($Presentation['PRESENTATION'], [VARIABLE_PRESENTATION_ENUMERATION, VARIABLE_PRESENTATION_SWITCH, VARIABLE_PRESENTATION_SLIDER, VARIABLE_PRESENTATION_VALUE_INPUT])) {
                 $this->assertGreaterThan(0, $Variable['VariableAction'], $Ident . ' braucht eine Aktion');
+            } else {
+                $this->assertEquals(0, $Variable['VariableAction'], $Ident . ' hat eine Aktion');
             }
         }
         $this->assertGreaterThan(0, $Count);
@@ -69,9 +76,53 @@ class PresentationTest extends TestCase
         }
     }
 
+    /** Symbole im Modulcode sind Font-Awesome-Namen (klein, mit Bindestrich), keine klassischen Symcon-Symbole. */
+    public function testIconsAreFontAwesomeNames(): void
+    {
+        $Icons = [];
+        foreach (self::modules() as [$Dir, $Properties]) {
+            $Id = $this->createInstance($Dir, $Properties);
+            foreach (IPS_GetChildrenIDs($Id) as $ChildId) {
+                if (!IPS_VariableExists($ChildId)) {
+                    continue;
+                }
+                $Presentation = IPS_GetVariable($ChildId)['VariablePresentation'];
+                array_push($Icons, $Presentation['ICON'] ?? '', $Presentation['ICON_TRUE'] ?? '', $Presentation['ICON_FALSE'] ?? '');
+                foreach (['OPTIONS', 'INTERVALS'] as $List) {
+                    array_push($Icons, ...array_column(json_decode($Presentation[$List] ?? '[]', true), 'IconValue'));
+                }
+            }
+        }
+        $Icons = array_unique(array_filter($Icons));
+        $this->assertNotEmpty($Icons);
+        foreach ($Icons as $Icon) {
+            $this->assertMatchesRegularExpression('/^[a-z0-9]+(-[a-z0-9]+)*$/', $Icon);
+        }
+    }
+
+    /** Die Tabelle "Folgende Profile werden genutzt" jeder README entspricht den Profilen im Modulcode. */
+    public function testReadmesListUsedProfiles(): void
+    {
+        foreach (glob(__DIR__ . '/../Kodi*/module.php') as $File) {
+            $Dir = basename(dirname($File));
+            if ($Dir === 'KodiSettings') {
+                // Profile hängen dort von der Einstellung ab
+                continue;
+            }
+            preg_match_all("/RegisterVariable\\w+\\(KodiVariables::(\\w+),.*?, '(~[^']+)'/", file_get_contents($File), $Matches, PREG_SET_ORDER);
+            $Used = [];
+            foreach ($Matches as [, $Constant, $Profile]) {
+                $Used[constant('KodiVariables::' . $Constant)] = $Profile;
+            }
+            $Readme = explode('Folgende Profile werden genutzt:', file_get_contents(dirname($File) . '/README.md'), 2)[1] ?? '';
+            preg_match_all('/^\\| (\\w+) +\\| `(~[^`]+)` +\\|/m', explode("\n## ", $Readme)[0], $Matches);
+            $this->assertEquals($Used, array_combine($Matches[1], $Matches[2]), $Dir);
+        }
+    }
+
     public function testSelectionWithoutActionShowsText(): void
     {
-        $Presentation = KodiPresentations::Selection([[-1, 'Aus', '', -1], [0, 'Deutsch', '', -1]], 'Intensity', false);
+        $Presentation = KodiPresentations::Selection([[-1, 'Aus', '', -1], [0, 'Deutsch', '', -1]], 'gauge', false);
         $this->assertSame(VARIABLE_PRESENTATION_VALUE_PRESENTATION, $Presentation['PRESENTATION']);
         $this->assertPresentation($Presentation, VARIABLETYPE_INTEGER, 'ohne Aktion');
         $this->assertSame(['Aus', 'Deutsch'], array_column(json_decode($Presentation['INTERVALS'], true), 'ConstantValue'));
@@ -79,7 +130,10 @@ class PresentationTest extends TestCase
 
     public function testSlider(): void
     {
-        $this->assertPresentation(KodiPresentations::Slider(0, 10, 1, ' s', 0, '', 'Aus'), VARIABLETYPE_INTEGER, 'mit Text');
+        $Presentation = KodiPresentations::Slider(0, 10, 2, ' s', 0, '', 'Aus');
+        $this->assertPresentation($Presentation, VARIABLETYPE_INTEGER, 'mit Text');
+        $Intervals = json_decode($Presentation['INTERVALS'], true);
+        $this->assertSame([[0, 0, true], [2, 10, false]], array_map(static fn (array $Interval): array => [$Interval['IntervalMinValue'], $Interval['IntervalMaxValue'], $Interval['ConstantActive']], $Intervals));
         $this->assertPresentation(KodiPresentations::Slider(0, 0, 0, ' s'), VARIABLETYPE_INTEGER, 'ohne Bereich');
         $this->assertSame(VARIABLE_PRESENTATION_VALUE_INPUT, KodiPresentations::Slider(5, 5, 1)['PRESENTATION']);
     }
@@ -95,7 +149,10 @@ class PresentationTest extends TestCase
         $Get = new ReflectionMethod('KodiSettings', 'GetSettingsPresentation');
         $Options = [['value' => 0, 'label' => 'Aus'], ['value' => 1, 'label' => 'An']];
         $Cases = [
-            [['type' => 'boolean', 'control' => ['type' => 'toggle']], VARIABLE_PRESENTATION_LEGACY],
+            [['type' => 'boolean', 'control' => ['type' => 'toggle']], VARIABLE_PRESENTATION_SWITCH],
+            [['type' => 'integer', 'control' => ['type' => 'slider', 'formatlabel' => '{0:d} %'], 'minimum' => 0, 'maximum' => 100, 'step' => 1], VARIABLE_PRESENTATION_SLIDER],
+            [['type' => 'integer', 'control' => ['type' => 'slider', 'format' => 'percentage', 'formatlabel' => '{} %'], 'minimum' => 0, 'maximum' => 0, 'step' => 1], VARIABLE_PRESENTATION_SLIDER],
+            [['type' => 'string', 'control' => ['type' => 'edit']], VARIABLE_PRESENTATION_VALUE_INPUT],
             [['type' => 'integer', 'control' => ['type' => 'spinner', 'formatlabel' => '{0:d} s', 'minimumlabel' => 'Nie'], 'minimum' => 0, 'maximum' => 60, 'step' => 5], VARIABLE_PRESENTATION_SLIDER],
             [['type' => 'integer', 'control' => ['type' => 'spinner'], 'options' => $Options], VARIABLE_PRESENTATION_ENUMERATION],
             [['type' => 'integer', 'control' => ['type' => 'list'], 'options' => $Options], VARIABLE_PRESENTATION_ENUMERATION],
@@ -110,13 +167,46 @@ class PresentationTest extends TestCase
             // Die Daten gehen als JSON durch das Formular
             $Data = json_decode(json_encode($Setting['Data']), true);
             $Presentation = $Get->invoke($Settings, $Data);
-            if ($Expected == VARIABLE_PRESENTATION_LEGACY) {
-                $this->assertSame('~Switch', $Presentation);
-                continue;
-            }
             $this->assertSame($Expected, $Presentation['PRESENTATION'], (string) $Index);
             $this->assertPresentation($Presentation, $Data['VarType'], 'Einstellung ' . $Index);
         }
+    }
+
+    /** Die Mediaplayer-Kachel erkennt Fortschritt, Lautstärke und Stumm an der Verwendung der Darstellung. */
+    public function testMediaPlayerUsageTypes(): void
+    {
+        $Get = static fn (int $Id, string $Ident): array => IPS_GetVariable(IPS_GetObjectIDByIdent($Ident, $Id))['VariablePresentation'];
+        $Application = $this->createInstance('KodiApplication', []);
+        $this->assertSame(3, $Get($Application, 'volume')['USAGE_TYPE']);
+        $this->assertSame(VARIABLE_PRESENTATION_SLIDER, $Get($Application, 'volume')['PRESENTATION']);
+        $this->assertSame(1, $Get($Application, 'mute')['USAGE_TYPE']);
+        $this->assertSame(VARIABLE_PRESENTATION_SWITCH, $Get($Application, 'mute')['PRESENTATION']);
+        $Player = $this->createInstance('KodiPlayer', ['PlayerID' => 0]);
+        $this->assertSame(4, $Get($Player, 'percentage')['USAGE_TYPE']);
+        $this->assertSame(VARIABLE_PRESENTATION_SLIDER, $Get($Player, 'percentage')['PRESENTATION']);
+    }
+
+    /** Ohne Springen bleibt die Aktion des Schiebereglers erhalten, SetPosition lehnt ab. */
+    public function testPositionWithoutSeeking(): void
+    {
+        $Id = $this->createInstance('KodiPlayer', ['PlayerID' => 1]);
+        $Player = IPS\InstanceManager::getInstanceInterface($Id);
+        (new ReflectionMethod('KodiPlayer', 'Decode'))->invoke($Player, 'GetProperties', (object) ['canseek' => false]);
+        $this->assertGreaterThan(0, IPS_GetVariable(IPS_GetObjectIDByIdent('percentage', $Id))['VariableAction']);
+        (new ReflectionMethod('KodiPlayer', '__set'))->invoke($Player, 'isActive', true);
+        $Messages = [];
+        set_error_handler(static function (int $Level, string $Message) use (&$Messages): bool
+        {
+            $Messages[] = $Message;
+            return true;
+        });
+        try {
+            $this->assertFalse($Player->SetPosition(50));
+        } finally {
+            restore_error_handler();
+        }
+        $this->assertCount(1, $Messages);
+        $this->assertMatchesRegularExpression('/seeking|Springen/', $Messages[0]);
     }
 
     public function testVideoStreamsSwitchPresentation(): void
@@ -153,6 +243,28 @@ class PresentationTest extends TestCase
         IPS_ApplyChanges($Id);
         $this->assertTrue(IPS_VariableProfileExists('Navigation.Kodi'));
         $this->assertFalse(IPS_VariableProfileExists('Control.Kodi'));
+    }
+
+    /** Einstellungen: Alte Profile der Instanz verschwinden erst, wenn keine Variable sie mehr nutzt. */
+    public function testSettingsRemoveUnusedProfiles(): void
+    {
+        $Id = $this->createInstance('KodiSettings', []);
+        $Prefix = 'Kodi.' . $Id . '.';
+        foreach ([$Prefix . 'frei', $Prefix . 'standard', $Prefix . 'eigenes', 'Kodi.1' . $Id . '.fremd'] as $Profile) {
+            IPS_CreateVariableProfile($Profile, VARIABLETYPE_INTEGER);
+        }
+        (new ReflectionMethod('KodiSettings', 'MaintainVariable'))->invoke(IPS\InstanceManager::getInstanceInterface($Id), 'standard', 'Standard', VARIABLETYPE_INTEGER, $Prefix . 'standard', 0, true);
+        $Custom = IPS_CreateVariable(VARIABLETYPE_INTEGER);
+        IPS_SetVariableCustomProfile($Custom, $Prefix . 'eigenes');
+        IPS_ApplyChanges($Id);
+        $this->assertFalse(IPS_VariableProfileExists($Prefix . 'frei'));
+        $this->assertTrue(IPS_VariableProfileExists($Prefix . 'standard'));
+        $this->assertTrue(IPS_VariableProfileExists($Prefix . 'eigenes'));
+        $this->assertTrue(IPS_VariableProfileExists('Kodi.1' . $Id . '.fremd'));
+
+        (new ReflectionMethod('KodiSettings', 'DeleteSettingsVariable'))->invoke(IPS\InstanceManager::getInstanceInterface($Id), 'standard');
+        $this->assertFalse(IPS_VariableProfileExists($Prefix . 'standard'));
+        $this->assertTrue(IPS_VariableProfileExists($Prefix . 'eigenes'));
     }
 
     public function testSubtitleStartsWithTextForExternal(): void

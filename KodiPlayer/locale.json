@@ -1,6 +1,7 @@
 {
     "translations": {
         "de": {
+            "The current playback does not support seeking.": "Die aktuelle Wiedergabe erlaubt kein Springen.",
             "Kodi Player": "Kodi Player",
             "Change off Player affected Status-Variables!": "Änderungen des Player-Typ verändert die Status-Variablen!",
             "Media player tile": "Mediaplayer-Kachel",

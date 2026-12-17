@@ -81,13 +81,13 @@ IPS_ApplyChanges(12345);
 
 Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
 
-| Name             | Ident          |   Typ   | Beschreibung                                                                             |
-| :--------------- | :------------- | :-----: | :--------------------------------------------------------------------------------------- |
-| Fernsteuerung    | Remote         | string  | HTML-Box mit der SVG-Fernbedienung (Profil `~HTMLBox`), nur bei eingeschalteter HTML-Box |
-| Navigation       | navremote      | integer | Navigationstasten (<, >, ^, v, OK, Zurück, Home)                                         |
-| Steuerung        | ctrlremote     | integer | Medientasten (<<, Menü, Play, Pause, Stop, >>)                                           |
-| Eingabe erwartet | inputrequested | boolean | Kodi wartet auf eine Texteingabe                                                         |
-| Eingabe senden   | inputtext      | string  | Text zur Eingabe in Kodi senden                                                          |
+| Name             | Ident          |   Typ   | Beschreibung                                                         |
+| :--------------- | :------------- | :-----: | :------------------------------------------------------------------- |
+| Fernsteuerung    | Remote         | string  | HTML-Box mit der SVG-Fernbedienung, nur bei eingeschalteter HTML-Box |
+| Navigation       | navremote      | integer | Navigationstasten (<, >, ^, v, OK, Zurück, Home)                     |
+| Steuerung        | ctrlremote     | integer | Medientasten (<<, Menü, Play, Pause, Stop, >>)                       |
+| Eingabe erwartet | inputrequested | boolean | Kodi wartet auf eine Texteingabe                                     |
+| Eingabe senden   | inputtext      | string  | Text zur Eingabe in Kodi senden                                      |
 
 ## 6. Visualisierung
 
@@ -121,6 +121,8 @@ Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
 ### WebFront Visualisierung
 
 Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheint die HTML-Box. Eingeschaltet wird sie in der Konfiguration im Bereich `HTML-Box (WebFront)` mit `SVG-Fernsteuerung anzeigen`. Bei neu angelegten Instanzen ist sie ausgeschaltet.
+
+Das Symbol der Variable `Eingabe erwartet` zeigt das WebFront nicht an.  
 
 ![Input WebFront](imgs/webfront.png)
 

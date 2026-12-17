@@ -84,14 +84,14 @@ class KodiSystem extends KodiBase
      */
     public function ApplyChanges(): void
     {
-        $this->RegisterVariableBoolean(KodiVariables::Power, $this->Translate('Power'), '~Switch', 0);
+        $this->RegisterVariableBoolean(KodiVariables::Power, $this->Translate('Power'), KodiPresentations::Toggle(), 0);
         $this->EnableAction(KodiVariables::Power);
         $this->RegisterButton(KodiVariables::Suspend, true);
         $this->RegisterButton(KodiVariables::Hibernate, true);
         $this->RegisterButton(KodiVariables::Reboot, true);
         $this->RegisterButton(KodiVariables::Shutdown, true);
         $this->RegisterButton(KodiVariables::EjectOpticalDrive, true);
-        $this->RegisterVariableBoolean(KodiVariables::LowBatteryEvent, $this->Translate('Low battery event'), '', 6);
+        $this->RegisterVariableBoolean(KodiVariables::LowBatteryEvent, $this->Translate('Low battery event'), KodiPresentations::State($this->Translate('Off'), $this->Translate('On'), 'battery-low', 0xFF0000), 6);
         $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
         parent::ApplyChanges();
     }

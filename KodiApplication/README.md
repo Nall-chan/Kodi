@@ -71,13 +71,13 @@ IPS_ApplyChanges(12345);
 
 Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
 
-| Name         | Ident   |   Typ   | Beschreibung                              |
-| :----------- | :------ | :-----: | :---------------------------------------- |
-| Name         | name    | string  | Name der Kodi-Anwendung                   |
-| Version      | version | string  | Version der Kodi-Anwendung                |
-| Kodi beenden | quit    | integer | Schaltfläche: Kodi beenden                |
-| Stumm        | mute    | boolean | Stummschaltung ein / aus (Profil `~Mute`) |
-| Volume       | volume  | integer | Lautstärke 0 bis 100 (Profil `~Volume`)   |
+| Name         | Ident   |   Typ   | Beschreibung               |
+| :----------- | :------ | :-----: | :------------------------- |
+| Name         | name    | string  | Name der Kodi-Anwendung    |
+| Version      | version | string  | Version der Kodi-Anwendung |
+| Kodi beenden | quit    | integer | Schaltfläche: Kodi beenden |
+| Stumm        | mute    | boolean | Stummschaltung ein / aus   |
+| Volume       | volume  | integer | Lautstärke 0 bis 100       |
 
 ## 6. Visualisierung
 
@@ -86,6 +86,8 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 ![Kachel Liste](imgs/tile_list.png)  
 
 ### WebFront Visualisierung
+
+Das WebFront zeigt die Symbole der Variablen `Stumm` und `Volume` nicht an und beschriftet den Schalter mit `Off` und `On`.  
 
 ![Application WebFront](imgs/webfront.png)
 

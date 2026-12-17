@@ -109,7 +109,6 @@ class KodiTimers
  */
 class KodiAttributes
 {
-    public const VarIdToProfileName = 'VarIdToProfileName';
     public const Username = 'Username';
     public const Password = 'Password';
 }
