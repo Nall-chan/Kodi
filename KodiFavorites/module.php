@@ -14,7 +14,7 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       3.12
+ * @version       3.50
  * @example <b>Ohne</b>
  *
  * @property string $Namespace RPC-Namespace
@@ -54,7 +54,7 @@ class KodiFavorites extends KodiBase
     {
         parent::Create();
         $this->Multi_Favorites = [];
-        $this->RegisterPropertyBoolean(KodiProperties::ShowFavlist, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowFavlist, false);
         $this->RegisterPropertyInteger(KodiProperties::ThumbSize, 100);
         $this->RegisterTableProperties('', $this->GetDefaultTableConfig(self::TableColumns));
         $this->RegisterTimer(KodiTimers::RefreshFavs, 0, 'KODIFAV_RefreshFavoriteList(' . $this->InstanceID . ');');
@@ -62,7 +62,7 @@ class KodiFavorites extends KodiBase
 
     /**
      * Interne Funktion des SDK.
-     * Überträgt das Design aus dem alten Konfigurations-Skript in die Eigenschaften.
+     * Überträgt das Design aus dem alten Konfigurations-Skript in die Eigenschaften und erhält die HTML-Box bestehender Instanzen.
      *
      * @access public
      * @param string $JSONData Die Konfiguration der Instanz als JSON-String.
@@ -71,10 +71,11 @@ class KodiFavorites extends KodiBase
     public function Migrate(string $JSONData): string
     {
         $Data = json_decode($JSONData);
+        $Changed = $this->KeepHTMLBoxes($Data->configuration, KodiProperties::ShowFavlist);
         if ($this->MigrateTableScript($Data->configuration, KodiProperties::FavlistConfigScript, '', $this->GetDefaultTableConfig(self::TableColumns))) {
-            return json_encode($Data);
+            $Changed = true;
         }
-        return '';
+        return $Changed ? json_encode($Data) : '';
     }
 
     /**
@@ -109,7 +110,7 @@ class KodiFavorites extends KodiBase
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
         $Show = $this->ReadPropertyBoolean(KodiProperties::ShowFavlist);
         $this->FillTableFormPanel($Form['elements'], self::FormPanelDesign, '', $Show);
-        $Form['elements'][2]['visible'] = $Show;
+        $Form['elements'][0]['items'][2]['visible'] = $Show;
         return json_encode($Form);
     }
     ################## PUBLIC
@@ -318,13 +319,13 @@ class KodiFavorites extends KodiBase
         return true;
     }
 
-    ################## DEPRECATED (Entfernung in Version 3.20)
+    ################## DEPRECATED (Entfernung in Version 4.0)
     /**
      * IPS-Instanz-Funktion 'KODIFAV_LoadFavouriteMedia'.
      *
      * @access public
      * @param string $Path Der Pfad des Favoriten.
-     * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIFAV_LoadFavoriteMedia.
+     * @deprecated 3.10 Wird in Version 4.0 entfernt, ersetzt durch KODIFAV_LoadFavoriteMedia.
      * @return bool true bei Erfolg, sonst false.
      */
     public function LoadFavouriteMedia(string $Path): bool
@@ -338,7 +339,7 @@ class KodiFavorites extends KodiBase
      *
      * @access public
      * @param string $Script Das Skript des Favoriten.
-     * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIFAV_LoadFavoriteScript.
+     * @deprecated 3.10 Wird in Version 4.0 entfernt, ersetzt durch KODIFAV_LoadFavoriteScript.
      * @return bool true bei Erfolg, sonst false.
      */
     public function LoadFavouriteScript(string $Script): bool
@@ -353,7 +354,7 @@ class KodiFavorites extends KodiBase
      * @access public
      * @param string $Window Der Name des Fensters.
      * @param string $WindowParameter Der Parameter für das Fenster.
-     * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIFAV_LoadFavoriteWindow.
+     * @deprecated 3.10 Wird in Version 4.0 entfernt, ersetzt durch KODIFAV_LoadFavoriteWindow.
      * @return bool true bei Erfolg, sonst false.
      */
     public function LoadFavouriteWindow(string $Window, string $WindowParameter): bool
@@ -367,7 +368,7 @@ class KodiFavorites extends KodiBase
      *
      * @access public
      * @param string $Type Der Typ der Favoriten (media, script oder window).
-     * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIFAV_GetFavorites.
+     * @deprecated 3.10 Wird in Version 4.0 entfernt, ersetzt durch KODIFAV_GetFavorites.
      * @return array|false Liste der Favoriten oder false bei Fehler.
      */
     public function GetFavourites(string $Type): false|array
@@ -380,7 +381,7 @@ class KodiFavorites extends KodiBase
      * IPS-Instanz-Funktion 'KODIFAV_RefreshFavouriteList'.
      *
      * @access public
-     * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIFAV_RefreshFavoriteList.
+     * @deprecated 3.10 Wird in Version 4.0 entfernt, ersetzt durch KODIFAV_RefreshFavoriteList.
      * @return bool true bei Erfolg, sonst false.
      */
     public function RefreshFavouriteList(): bool

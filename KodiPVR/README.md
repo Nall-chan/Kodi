@@ -38,6 +38,7 @@ Ermöglicht das Verwalten, Steuern und Darstellen von Live-TV/Radio, Aufnahmen u
 - Steuern und Überwachen von Aufnahmen und Timern.
 - Kanalsuche / Scan ausführen.
 - Eigene Instanz-Kachel mit Kanälen, laufender und folgender Sendung und Aufnahmen für die Kachel-Visualisierung.
+- HTML-Tabellen mit Kanälen und Aufnahmen für das WebFront.
 
 ## 2. Voraussetzungen
 
@@ -60,27 +61,27 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 
 ![Konfigurationsseite](imgs/config.png)
 
-| Eigenschaft             | Name                                                                                                             |   Typ   | Standardwert | Beschreibung                                            |
-| :---------------------- | :--------------------------------------------------------------------------------------------------------------- | :-----: | :----------: | :------------------------------------------------------ |
-| Zeige PVR-Verfügbarkeit | showIsAvailable                                                                                                  | boolean |     true     | Statusvariable für Verfügbarkeit erzeugen               |
-| Zeige Aufnahmestatus    | showIsRecording                                                                                                  | boolean |     true     | Statusvariable für aktive Aufnahme erzeugen             |
-| Zeige Aufnahme-Aktion   | showDoRecording                                                                                                  | boolean |     true     | Aktionsvariable zur Aufnahmesteuerung erzeugen          |
-| Zeige Suchlauf-Status   | showIsScanning                                                                                                   | boolean |     true     | Statusvariable für Kanalsuchlauf erzeugen               |
-| Zeige Suchlauf-Aktion   | showDoScanning                                                                                                   | boolean |     true     | Aktionsvariable zum Starten des Kanalsuchlaufs erzeugen |
-| Zeige TV-Kanalliste     | showTVChannellist                                                                                                | boolean |     true     | HTML-Tabelle mit TV-Kanälen erzeugen                    |
-| Max. TV-Kanäle          | showMaxTVChannels                                                                                                | integer |      20      | Maximale Anzahl darzustellender TV-Kanäle               |
-| Größe TV-Logos          | TVThumbSize                                                                                                      | integer |     100      | Größe der Senderlogos in der TV-Kanalliste in Pixeln    |
-| Zeige Radio-Kanalliste  | showRadioChannellist                                                                                             | boolean |     true     | HTML-Tabelle mit Radio-Kanälen erzeugen                 |
-| Max. Radio-Kanäle       | showMaxRadioChannels                                                                                             | integer |      20      | Maximale Anzahl darzustellender Radio-Kanäle            |
-| Größe Radio-Logos       | RadioThumbSize                                                                                                   | integer |     100      | Größe der Senderlogos in der Radio-Kanalliste in Pixeln |
-| Zeige Aufnahmeliste     | showRecordinglist                                                                                                | boolean |     true     | HTML-Tabelle mit Aufnahmen erzeugen                     |
-| Max. Aufnahmen          | showMaxRecording                                                                                                 | integer |      20      | Maximale Anzahl darzustellender Aufnahmen               |
-| Größe Aufnahme-Bilder   | RecordingThumbSize                                                                                               | integer |     100      | Größe der Bilder in der Aufnahmeliste in Pixeln         |
-| Aussehen der HTML-Boxen | TVTable, TVColumns, TVRows, RadioTable, RadioColumns, RadioRows, RecordingTable, RecordingColumns, RecordingRows | string  | siehe unten  | Design der drei HTML-Tabellen                           |
+| Eigenschaft                      | Name                                                                                                             |   Typ   | Standardwert | Beschreibung                                            |
+| :------------------------------- | :--------------------------------------------------------------------------------------------------------------- | :-----: | :----------: | :------------------------------------------------------ |
+| Zeige PVR-Verfügbarkeit          | showIsAvailable                                                                                                  | boolean |     true     | Statusvariable für Verfügbarkeit erzeugen               |
+| Zeige Aufnahmestatus             | showIsRecording                                                                                                  | boolean |     true     | Statusvariable für aktive Aufnahme erzeugen             |
+| Zeige Aufnahme-Aktion            | showDoRecording                                                                                                  | boolean |     true     | Aktionsvariable zur Aufnahmesteuerung erzeugen          |
+| Zeige Suchlauf-Status            | showIsScanning                                                                                                   | boolean |     true     | Statusvariable für Kanalsuchlauf erzeugen               |
+| Zeige Suchlauf-Aktion            | showDoScanning                                                                                                   | boolean |     true     | Aktionsvariable zum Starten des Kanalsuchlaufs erzeugen |
+| TV Kanäle als HTML-Box anlegen   | showTVChannellist                                                                                                | boolean |    false     | HTML-Tabelle mit TV-Kanälen erzeugen                    |
+| Max. TV-Kanäle                   | showMaxTVChannels                                                                                                | integer |      20      | Maximale Anzahl darzustellender TV-Kanäle               |
+| Größe TV-Logos                   | TVThumbSize                                                                                                      | integer |     100      | Größe der Senderlogos in der TV-Kanalliste in Pixeln    |
+| Radiokanäle als HTML-Box anlegen | showRadioChannellist                                                                                             | boolean |    false     | HTML-Tabelle mit Radio-Kanälen erzeugen                 |
+| Max. Radio-Kanäle                | showMaxRadioChannels                                                                                             | integer |      20      | Maximale Anzahl darzustellender Radio-Kanäle            |
+| Größe Radio-Logos                | RadioThumbSize                                                                                                   | integer |     100      | Größe der Senderlogos in der Radio-Kanalliste in Pixeln |
+| Aufnahmen als HTML-Box anlegen   | showRecordinglist                                                                                                | boolean |    false     | HTML-Tabelle mit Aufnahmen erzeugen                     |
+| Max. Aufnahmen                   | showMaxRecording                                                                                                 | integer |      20      | Maximale Anzahl darzustellender Aufnahmen               |
+| Größe Aufnahme-Bilder            | RecordingThumbSize                                                                                               | integer |     100      | Größe der Bilder in der Aufnahmeliste in Pixeln         |
+| Aussehen der HTML-Boxen          | TVTable, TVColumns, TVRows, RadioTable, RadioColumns, RadioRows, RecordingTable, RecordingColumns, RecordingRows | string  | siehe unten  | Design der drei HTML-Tabellen                           |
 
 **Aussehen der HTML-Box:**
 
-Spalten, Farben und CSS werden für jede der drei Tabellen (TV, Radio, Aufnahmen) getrennt in drei Listen eingestellt. Die Listen liegen im Formular unter „Aussehen der HTML-Box“ und sind nur sichtbar, wenn die HTML-Box aktiviert ist.
+Spalten, Farben und CSS werden für jede der drei Tabellen (TV, Radio, Aufnahmen) getrennt in drei Listen eingestellt. Die Listen liegen im Formular im Bereich `HTML-Box (WebFront)` unter `Aussehen der HTML-Box` und sind nur sichtbar, wenn die HTML-Box eingeschaltet ist.
 
 | Liste   | Inhalt                                                                                                                                             |
 | :------ | :------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -97,16 +98,16 @@ Die Eigenschaften mit den Präfixen `TV`, `Radio` und `Recording` (z.B. `TVTable
 
 Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
 
-| Name                     | Ident            |   Typ   | Beschreibung                                    |
-| :----------------------- | :--------------- | :-----: | :---------------------------------------------- |
-| Verfügbar                | available        | boolean | Kodi meldet, dass PVR-Funktionen verfügbar sind |
-| Aufnahme läuft           | recording        | boolean | Eine Aufnahme ist aktiv                         |
-| Aufnahme aktueller Kanal | record           | boolean | Aufnahme des aktuellen Kanals starten / stoppen |
-| Kanalsuche aktiv         | scanning         | boolean | Kanalsuchlauf läuft                             |
-| Kanalsuche starten       | scan             | integer | Schaltfläche: Kanalsuchlauf starten             |
-| TV Kanäle                | TVChannellist    | string  | HTML-Box mit den TV-Kanälen                     |
-| Radio Kanäle             | RadioChannellist | string  | HTML-Box mit den Radio-Kanälen                  |
-| Aufzeichnungen           | Recordinglist    | string  | HTML-Box mit den Aufzeichnungen                 |
+| Name                     | Ident            |   Typ   | Beschreibung                                                      |
+| :----------------------- | :--------------- | :-----: | :---------------------------------------------------------------- |
+| Verfügbar                | available        | boolean | Kodi meldet, dass PVR-Funktionen verfügbar sind                   |
+| Aufnahme läuft           | recording        | boolean | Eine Aufnahme ist aktiv                                           |
+| Aufnahme aktueller Kanal | record           | boolean | Aufnahme des aktuellen Kanals starten / stoppen                   |
+| Kanalsuche aktiv         | scanning         | boolean | Kanalsuchlauf läuft                                               |
+| Kanalsuche starten       | scan             | integer | Schaltfläche: Kanalsuchlauf starten                               |
+| TV Kanäle                | TVChannellist    | string  | HTML-Box mit den TV-Kanälen, nur bei eingeschalteter HTML-Box     |
+| Radio Kanäle             | RadioChannellist | string  | HTML-Box mit den Radio-Kanälen, nur bei eingeschalteter HTML-Box  |
+| Aufzeichnungen           | Recordinglist    | string  | HTML-Box mit den Aufzeichnungen, nur bei eingeschalteter HTML-Box |
 
 ## 6. Visualisierung
 
@@ -121,16 +122,30 @@ Die Instanz hat eine eigene Kachel mit den Kanälen und Aufnahmen aus Kodi. Ein 
 - Die Listen werden alle 15 Minuten neu gelesen, `↻` liest sie sofort neu ein.
 - Nach dem Start von Kodi dauert es einige Sekunden, bis TV und Radio bereit sind. So lange zeigt die Kachel `TV und Radio starten`.
 - Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
-- Die eigene Kachel hängt nicht von den Eigenschaften `Zeige TV-Kanalliste`, `Zeige Radio-Kanalliste` und `Zeige Aufnahmeliste` ab.
+- Die eigene Kachel hängt nicht von den Eigenschaften `TV Kanäle als HTML-Box anlegen`, `Radiokanäle als HTML-Box anlegen` und `Aufnahmen als HTML-Box anlegen` ab.
 
 > [!NOTE]  
 > Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
+
+![Kachel TV/Radio 1 × 1](imgs/tile_instance_1x1.png)  
+![Kachel TV/Radio 3 × 2](imgs/tile_instance_3x2.png)  
+![Kachel TV/Radio 7 × 4](imgs/tile_instance_7x4.png)  
+![Kachel TV/Radio maximiert](imgs/tile_instance_max.png)  
 
 **Statusvariablen:**
 
 ![Kachel Liste](imgs/tile_list.png)  
 
+**HTML-Boxen:**
+
+![Kachel HTML-Box TV Kanäle](imgs/tile_html_TVChannellist.png)  
+![Kachel HTML-Box Radio Kanäle](imgs/tile_html_RadioChannellist.png)  
+
 ### WebFront Visualisierung
+
+Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheinen die HTML-Boxen. Eingeschaltet werden sie in der Konfiguration im Bereich `HTML-Box (WebFront)`, getrennt für TV, Radio und Aufnahmen. Bei neu angelegten Instanzen sind sie ausgeschaltet.
 
 ![PVR WebFront](imgs/webfront.png)
 
@@ -148,7 +163,14 @@ array|false KODIPVR_GetChannels(integer $InstanzID, string $ChannelTyp);
 Liest alle Kanäle vom Typ `$ChannelTyp` (`tv` oder `radio`) aus.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
-Hinweis: Ohne installiertes PVR-Addon in Kodi meldet jede PVR-Abfrage und -Aktion den Kodi-Fehler -32100 "Failed to execute method", die Funktion liefert `false`. Die PVR-Funktionen konnten deshalb nicht mit Daten getestet werden.
+Hinweis: Ohne installiertes PVR-Addon in Kodi meldet jede PVR-Abfrage und -Aktion den Kodi-Fehler -32100 "Failed to execute method", die Funktion liefert `false`.
+
+Beispiel:
+
+```php
+$Channels = KODIPVR_GetChannels(12345, 'tv');
+echo $Channels[0]['channelid'] . ': ' . $Channels[0]['label']; // 347: Das Erste HD
+```
 
 ---
 
@@ -160,7 +182,14 @@ Liefert die Eigenschaften eines Kanals.
 
 - `$ChannelId`: Die Id des Kanals (`channelid`) aus `KODIPVR_GetChannels`.
 
-Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
+Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler. `broadcastnow` und `broadcastnext` enthalten die laufende und die folgende Sendung, sofern das PVR-Addon ein Programm (EPG) liefert. Alle Zeiten sind in UTC angegeben.
+
+Beispiel:
+
+```php
+$Channel = KODIPVR_GetChannelDetails(12345, 347);
+echo $Channel['broadcastnow']['title']; // Titel der laufenden Sendung
+```
 
 ---
 
@@ -174,6 +203,13 @@ Liest alle Kanalgruppen.
 
 Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
 
+Beispiel:
+
+```php
+$Groups = KODIPVR_GetChannelGroups(12345, 'tv');
+echo $Groups[0]['channelgroupid'] . ': ' . $Groups[0]['label']; // 1: Alle Kanäle
+```
+
 ---
 
 ```php
@@ -184,7 +220,14 @@ Liefert die Eigenschaften einer Kanalgruppe.
 
 - `$ChannelGroupId`: Die Id der Kanalgruppe (`channelgroupid`) aus `KODIPVR_GetChannelGroups`.
 
-Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
+Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler. `channels` enthält die Kanäle der Gruppe.
+
+Beispiel:
+
+```php
+$Group = KODIPVR_GetChannelGroupDetails(12345, 1);
+echo count($Group['channels']); // Anzahl der Kanäle der Gruppe
+```
 
 ### Sendungen, Aufnahmen und Timer lesen
 
@@ -193,9 +236,17 @@ array|false KODIPVR_GetBroadcasts(integer $InstanzID, integer $ChannelId);
 ```
 
 Liefert alle Sendungen eines Kanals als Array.  
-Liefert ein Array bei Erfolg, sonst `false`.
+Liefert ein Array bei Erfolg, sonst `false`. Liefert das PVR-Addon kein Programm (EPG), ist das Array leer. Alle Zeiten sind in UTC angegeben.
 
 - `$ChannelId`: Die Id des Kanals (`channelid`) aus `KODIPVR_GetChannels`.
+
+Beispiel:
+
+```php
+foreach (KODIPVR_GetBroadcasts(12345, 347) as $Broadcast) {
+    echo $Broadcast['broadcastid'] . ': ' . $Broadcast['starttime'] . ' ' . $Broadcast['title'] . PHP_EOL;
+}
+```
 
 ---
 
@@ -215,7 +266,7 @@ Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
 bool KODIPVR_GetBroadcastIsPlayable(integer $InstanzID, integer $BroadcastId);
 ```
 
-Prüft, ob eine Sendung abgespielt werden kann (läuft gerade oder ist als Catch-up verfügbar).  
+Prüft, ob Kodi die Sendung selbst abspielen kann (z. B. als Catch-up bzw. Mediathek des PVR-Addons). Ob ein Kanal gerade läuft, sagt der Wert nicht: Mit `IPTV Simple Client` ohne Catch-up liefert die Funktion auch für die laufende Sendung `false`.  
 
 - `$BroadcastId`: ID der Sendung (aus GetBroadcasts).
 
@@ -271,7 +322,14 @@ false|array KODIPVR_GetClients(integer $InstanzID);
 
 Liefert alle PVR-Clients (PVR-Addons) und deren Fähigkeiten.  
 
-Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
+Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler. Die Fähigkeiten stehen in den Feldern `supports…`, z. B. `supportsepg` (Programm), `supportsrecordings` (Aufnahmen), `supportstimers` (Timer) und `supportschannelscan` (Kanalsuche).
+
+Beispiel:
+
+```php
+$Clients = KODIPVR_GetClients(12345);
+echo $Clients[0]['label']; // IPTV Simple Client
+```
 
 ### Timer und Aufnahmen steuern
 
@@ -368,7 +426,7 @@ Rückgabe: true bei erfolgreicher Ausführung, sonst false.
 
 ### 2. Spenden
 
-Die Library ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
+Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
 
 PayPal:  
 [![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://paypal.me/Nall4chan)

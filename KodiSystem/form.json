@@ -71,17 +71,20 @@
                 {
                     "type": "Button",
                     "caption": "Power ON",
-                    "onClick": "KODISYS_Power($id,true);"
+                    "onClick": "KODISYS_Power($id,true);",
+                    "width": "200px"
                 },
                 {
                     "type": "Button",
                     "caption": "Power OFF",
-                    "onClick": "KODISYS_Power($id,false);"
+                    "onClick": "KODISYS_Power($id,false);",
+                    "width": "200px"
                 },
                 {
                     "type": "Button",
                     "caption": "WakeUp",
-                    "onClick": "KODISYS_WakeUp($id);"
+                    "onClick": "KODISYS_WakeUp($id);",
+                    "width": "200px"
                 }
             ]
         },
@@ -91,38 +94,44 @@
                 {
                     "type": "Button",
                     "caption": "Shutdown",
-                    "onClick": "KODISYS_Shutdown($id);"
+                    "onClick": "KODISYS_Shutdown($id);",
+                    "width": "200px"
                 },
                 {
                     "type": "Button",
                     "caption": "Hibernate",
-                    "onClick": "KODISYS_Hibernate($id);"
+                    "onClick": "KODISYS_Hibernate($id);",
+                    "width": "200px"
                 },
                 {
                     "type": "Button",
                     "caption": "Suspend",
-                    "onClick": "KODISYS_Suspend($id);"
+                    "onClick": "KODISYS_Suspend($id);",
+                    "width": "200px"
                 },
                 {
                     "type": "Button",
                     "caption": "Reboot",
-                    "onClick": "KODISYS_Reboot($id);"
+                    "onClick": "KODISYS_Reboot($id);",
+                    "width": "200px"
                 }
             ]
         },
         {
             "type": "Button",
             "caption": "Eject optical drive",
-            "onClick": "KODISYS_EjectOpticalDrive($id);"
+            "onClick": "KODISYS_EjectOpticalDrive($id);",
+            "width": "200px"
         },
         {
             "type": "Button",
             "caption": "Request all states",
-            "onClick": "KODISYS_RequestState($id,'ALL');"
+            "onClick": "KODISYS_RequestState($id,'ALL');",
+            "width": "200px"
         },
         {
             "type": "Label",
-            "caption": "This module is free for non-commercial use,\r\nDonations in support of the author are accepted here:"
+            "caption": "Donations in support of the author are accepted here:"
         },
         {
             "type": "RowLayout",

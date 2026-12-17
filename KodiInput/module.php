@@ -14,7 +14,7 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       3.12
+ * @version       3.50
  * @example <b>Ohne</b>
  *
  * @property string $Namespace RPC-Namespace
@@ -277,13 +277,27 @@ class KodiInput extends KodiBase
         parent::Create();
         $this->InputRequest = [];
         $this->HasPVR = false;
-        $this->RegisterPropertyBoolean(KodiProperties::ShowSVGRemote, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowSVGRemote, false);
         $this->RegisterPropertyInteger(KodiProperties::RemoteId, 1);
         $this->RegisterPropertyBoolean(KodiProperties::ShowNavigationButtons, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowControlButtons, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowInputRequested, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowTextInput, true);
         $this->RegisterPropertyInteger(KodiProperties::SystemInstanceID, 1);
+    }
+
+    /**
+     * Interne Funktion des SDK.
+     * Erhält die HTML-Box bestehender Instanzen.
+     *
+     * @access public
+     * @param string $JSONData Die Konfiguration der Instanz als JSON-String.
+     * @return string Die übernommene Konfiguration als JSON-String.
+     */
+    public function Migrate(string $JSONData): string
+    {
+        $Data = json_decode($JSONData);
+        return $this->KeepHTMLBoxes($Data->configuration, KodiProperties::ShowSVGRemote) ? json_encode($Data) : '';
     }
 
     /**
@@ -370,7 +384,7 @@ class KodiInput extends KodiBase
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
-        $Form['elements'][1]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowSVGRemote);
+        $Form['elements'][5]['items'][1]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowSVGRemote);
         $this->SendDebug('FORM', json_encode($Form), 0);
         $this->SendDebug('FORM', json_last_error_msg(), 0);
         return json_encode($Form);

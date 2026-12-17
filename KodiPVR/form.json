@@ -8,7 +8,8 @@
                 {
                     "name": "showIsAvailable",
                     "type": "CheckBox",
-                    "caption": "Show Variable PVR available"
+                    "caption": "Show Variable PVR available",
+                    "width": "420px"
                 },
                 {
                     "type": "RowLayout",
@@ -16,12 +17,14 @@
                         {
                             "name": "showIsRecording",
                             "type": "CheckBox",
-                            "caption": "Show Variable for active recording"
+                            "caption": "Show Variable for active recording",
+                            "width": "420px"
                         },
                         {
                             "name": "showDoRecording",
                             "type": "CheckBox",
-                            "caption": "Show Action-Variable for control recording"
+                            "caption": "Show Action-Variable for control recording",
+                            "width": "420px"
                         }
                     ]
                 },
@@ -31,12 +34,14 @@
                         {
                             "name": "showIsScanning",
                             "type": "CheckBox",
-                            "caption": "Show Variable for searching channels"
+                            "caption": "Show Variable for searching channels",
+                            "width": "420px"
                         },
                         {
                             "name": "showDoScanning",
                             "type": "CheckBox",
-                            "caption": "Show Action-Variable for serach channels"
+                            "caption": "Show Action-Variable for serach channels",
+                            "width": "420px"
                         }
                     ]
                 }
@@ -44,146 +49,152 @@
         },
         {
             "type": "ExpansionPanel",
-            "caption": "TV channels",
-            "expanded": false,
+            "caption": "HTML-Box (WebFront)",
             "items": [
                 {
-                    "name": "showTVChannellist",
-                    "type": "CheckBox",
-                    "caption": "Show HTML-Box for TV channels",
-                    "onChange": "IPS_RequestAction($id,'showTVChannellist',$showTVChannellist);"
-                },
-                {
-                    "type": "RowLayout",
-                    "name": "TVRow1",
+                    "type": "ExpansionPanel",
+                    "caption": "TV channels",
+                    "expanded": false,
                     "items": [
                         {
-                            "type": "Label",
-                            "caption": "Max TV channels to be displayed:"
+                            "name": "showTVChannellist",
+                            "type": "CheckBox",
+                            "caption": "Show HTML-Box for TV channels",
+                            "onChange": "IPS_RequestAction($id,'showTVChannellist',$showTVChannellist);"
                         },
                         {
-                            "name": "showMaxTVChannels",
-                            "type": "NumberSpinner",
-                            "caption": "Channels"
+                            "type": "RowLayout",
+                            "name": "TVRow1",
+                            "items": [
+                                {
+                                    "type": "Label",
+                                    "caption": "Max TV channels to be displayed:"
+                                },
+                                {
+                                    "name": "showMaxTVChannels",
+                                    "type": "NumberSpinner",
+                                    "caption": "Channels"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "ExpansionPanel",
+                            "name": "TVRow2",
+                            "caption": "HTML-Box design",
+                            "items": []
+                        },
+                        {
+                            "type": "RowLayout",
+                            "name": "TVRow3",
+                            "items": [
+                                {
+                                    "type": "Label",
+                                    "caption": "Size (width) for TV thumbnails:"
+                                },
+                                {
+                                    "name": "TVThumbSize",
+                                    "type": "NumberSpinner",
+                                    "caption": "Thumbnail width"
+                                }
+                            ]
                         }
                     ]
                 },
                 {
                     "type": "ExpansionPanel",
-                    "name": "TVRow2",
-                    "caption": "HTML-Box design",
-                    "items": []
-                },
-                {
-                    "type": "RowLayout",
-                    "name": "TVRow3",
+                    "caption": "Radio channels",
+                    "expanded": false,
                     "items": [
                         {
-                            "type": "Label",
-                            "caption": "Size (width) for TV thumbnails:"
+                            "name": "showRadioChannellist",
+                            "type": "CheckBox",
+                            "caption": "Show HTML-Box for radio channels",
+                            "onChange": "IPS_RequestAction($id,'showRadioChannellist',$showRadioChannellist);"
                         },
                         {
-                            "name": "TVThumbSize",
-                            "type": "NumberSpinner",
-                            "caption": "Thumbnail width"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "type": "ExpansionPanel",
-            "caption": "Radio channels",
-            "expanded": false,
-            "items": [
-                {
-                    "name": "showRadioChannellist",
-                    "type": "CheckBox",
-                    "caption": "Show HTML-Box for radio channels",
-                    "onChange": "IPS_RequestAction($id,'showRadioChannellist',$showRadioChannellist);"
-                },
-                {
-                    "type": "RowLayout",
-                    "name": "RadioRow1",
-                    "items": [
-                        {
-                            "type": "Label",
-                            "caption": "Max radio channels to be displayed:"
+                            "type": "RowLayout",
+                            "name": "RadioRow1",
+                            "items": [
+                                {
+                                    "type": "Label",
+                                    "caption": "Max radio channels to be displayed:"
+                                },
+                                {
+                                    "name": "showMaxRadioChannels",
+                                    "type": "NumberSpinner",
+                                    "caption": "Channels"
+                                }
+                            ]
                         },
                         {
-                            "name": "showMaxRadioChannels",
-                            "type": "NumberSpinner",
-                            "caption": "Channels"
-                        }
-                    ]
-                },
-                {
-                    "type": "ExpansionPanel",
-                    "name": "RadioRow2",
-                    "caption": "HTML-Box design",
-                    "items": []
-                },
-                {
-                    "type": "RowLayout",
-                    "name": "RadioRow3",
-                    "items": [
-                        {
-                            "type": "Label",
-                            "caption": "Size (width) for radio thumbnails:"
+                            "type": "ExpansionPanel",
+                            "name": "RadioRow2",
+                            "caption": "HTML-Box design",
+                            "items": []
                         },
                         {
-                            "name": "RadioThumbSize",
-                            "type": "NumberSpinner",
-                            "caption": "Thumbnail width"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "type": "ExpansionPanel",
-            "caption": "Recordings",
-            "expanded": false,
-            "items": [
-                {
-                    "name": "showRecordinglist",
-                    "type": "CheckBox",
-                    "caption": "Show HTML-Box for recordings",
-                    "onChange": "IPS_RequestAction($id,'showRecordinglist',$showRecordinglist);"
-                },
-                {
-                    "type": "RowLayout",
-                    "name": "RecordingRow1",
-                    "items": [
-                        {
-                            "type": "Label",
-                            "caption": "Max recordings to be displayed:"
-                        },
-                        {
-                            "name": "showMaxRecording",
-                            "type": "NumberSpinner",
-                            "caption": "Recordings"
+                            "type": "RowLayout",
+                            "name": "RadioRow3",
+                            "items": [
+                                {
+                                    "type": "Label",
+                                    "caption": "Size (width) for radio thumbnails:"
+                                },
+                                {
+                                    "name": "RadioThumbSize",
+                                    "type": "NumberSpinner",
+                                    "caption": "Thumbnail width"
+                                }
+                            ]
                         }
                     ]
                 },
                 {
                     "type": "ExpansionPanel",
-                    "name": "RecordingRow2",
-                    "caption": "HTML-Box design",
-                    "items": []
-                },
-                {
-                    "type": "RowLayout",
-                    "name": "RecordingRow3",
+                    "caption": "Recordings",
+                    "expanded": false,
                     "items": [
                         {
-                            "type": "Label",
-                            "caption": "Size (width) for recording thumbnails:"
+                            "name": "showRecordinglist",
+                            "type": "CheckBox",
+                            "caption": "Show HTML-Box for recordings",
+                            "onChange": "IPS_RequestAction($id,'showRecordinglist',$showRecordinglist);"
                         },
                         {
-                            "name": "RecordingThumbSize",
-                            "type": "NumberSpinner",
-                            "caption": "Thumbnail width"
+                            "type": "RowLayout",
+                            "name": "RecordingRow1",
+                            "items": [
+                                {
+                                    "type": "Label",
+                                    "caption": "Max recordings to be displayed:"
+                                },
+                                {
+                                    "name": "showMaxRecording",
+                                    "type": "NumberSpinner",
+                                    "caption": "Recordings"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "ExpansionPanel",
+                            "name": "RecordingRow2",
+                            "caption": "HTML-Box design",
+                            "items": []
+                        },
+                        {
+                            "type": "RowLayout",
+                            "name": "RecordingRow3",
+                            "items": [
+                                {
+                                    "type": "Label",
+                                    "caption": "Size (width) for recording thumbnails:"
+                                },
+                                {
+                                    "name": "RecordingThumbSize",
+                                    "type": "NumberSpinner",
+                                    "caption": "Thumbnail width"
+                                }
+                            ]
                         }
                     ]
                 }
@@ -201,7 +212,7 @@
         },
         {
             "type": "Label",
-            "caption": "This module is free for non-commercial use,\r\nDonations in support of the author are accepted here:"
+            "caption": "Donations in support of the author are accepted here:"
         },
         {
             "type": "RowLayout",

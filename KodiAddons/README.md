@@ -54,15 +54,15 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 
 ![Konfigurationsseite](imgs/config.png)
 
-| Eigenschaft           | Name                          |   Typ   | Standardwert | Beschreibung                         |
-| :-------------------- | :---------------------------- | :-----: | :----------: | :----------------------------------- |
-| Zeige Addonliste      | showAddonlist                 | boolean |     true     | HTML-Tabelle mit den Addons erzeugen |
-| Aussehen der HTML-Box | Table, Columns, Rows, Buttons | string  | siehe unten  | Design der HTML-Tabelle              |
-| Thumbnail Größe       | ThumbSize                     | integer |     100      | Breite der Thumbnails in Pixeln      |
+| Eigenschaft                 | Name                          |   Typ   | Standardwert | Beschreibung                         |
+| :-------------------------- | :---------------------------- | :-----: | :----------: | :----------------------------------- |
+| Addons als HTML-Box anlegen | showAddonlist                 | boolean |    false     | HTML-Tabelle mit den Addons erzeugen |
+| Aussehen der HTML-Box       | Table, Columns, Rows, Buttons | string  | siehe unten  | Design der HTML-Tabelle              |
+| Breite der Vorschau         | ThumbSize                     | integer |     100      | Breite der Thumbnails in Pixeln      |
 
 **Aussehen der HTML-Box:**
 
-Spalten, Farben und CSS der Addon-Tabelle werden in vier Listen eingestellt. Die Listen liegen im Formular unter „Aussehen der HTML-Box“ und sind nur sichtbar, wenn die HTML-Box aktiviert ist.
+Spalten, Farben und CSS der Addon-Tabelle werden in vier Listen eingestellt. Die Listen liegen im Formular im Bereich `HTML-Box (WebFront)` unter `Aussehen der HTML-Box` und sind nur sichtbar, wenn die HTML-Box eingeschaltet ist.
 
 | Liste   | Inhalt                                                                                                                                                      |
 | :------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,9 +80,9 @@ Die Eigenschaften `Table`, `Columns`, `Rows` und `Buttons` sind JSON-Strings (Ar
 
 Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
 
-| Name   | Ident     |  Typ   | Beschreibung                                                        |
-| :----- | :-------- | :----: | :------------------------------------------------------------------ |
-| Addons | Addonlist | string | HTML-Box mit der Liste der installierten Addons (Profil `~HTMLBox`) |
+| Name   | Ident     |  Typ   | Beschreibung                                                                                          |
+| :----- | :-------- | :----: | :---------------------------------------------------------------------------------------------------- |
+| Addons | Addonlist | string | HTML-Box mit der Liste der installierten Addons (Profil `~HTMLBox`), nur bei eingeschalteter HTML-Box |
 
 ## 6. Visualisierung
 
@@ -94,16 +94,25 @@ Die Instanz hat eine eigene Kachel mit den startbaren Addons (Plugins und Skript
 - Mit genug Platz kommen die Auswahl `Alle`, `Aktiv` und `Inaktiv`, die Suche und `↻` dazu.
 - Werden Addons in Kodi selbst geändert, liest `↻` die Liste neu ein.
 - Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
-- Die eigene Kachel hängt nicht von der Eigenschaft `Zeige Addonliste` ab.
+- Die eigene Kachel hängt nicht von der Eigenschaft `Addons als HTML-Box anlegen` ab.
 
 > [!NOTE]  
 > Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
+
+![Kachel Addons 1 × 1](imgs/tile_instance_1x1.png)  
+![Kachel Addons 3 × 2](imgs/tile_instance_3x2.png)  
+![Kachel Addons 7 × 4](imgs/tile_instance_7x4.png)  
+![Kachel Addons maximiert](imgs/tile_instance_max.png)  
 
 **HTML-Box:**
 
 ![Kachel HTML-Box](imgs/tile_html.png)  
 
 ### WebFront Visualisierung
+
+Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheint die HTML-Box. Eingeschaltet wird sie in der Konfiguration im Bereich `HTML-Box (WebFront)` mit `Addons als HTML-Box anlegen`. Bei neu angelegten Instanzen ist sie ausgeschaltet.
 
 ![Addon WebFront](imgs/webfront.png)
 
@@ -263,7 +272,7 @@ Rückgabe: true bei erfolgreicher Ausführung, sonst false.
 
 ### 2. Spenden
 
-Die Library ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
+Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
 
 PayPal:  
 [![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://paypal.me/Nall4chan)

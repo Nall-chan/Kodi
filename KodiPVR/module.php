@@ -14,7 +14,7 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       3.12
+ * @version       3.50
  * @example <b>Ohne</b>
  *
  *
@@ -214,13 +214,13 @@ class KodiPVR extends KodiBase
         $this->RegisterPropertyBoolean(KodiProperties::ShowDoRecording, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowIsScanning, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowDoScanning, true);
-        $this->RegisterPropertyBoolean(KodiProperties::ShowTVChannellist, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowTVChannellist, false);
         $this->RegisterPropertyInteger(KodiProperties::ShowMaxTVChannels, 20);
         $this->RegisterPropertyInteger(KodiProperties::TVThumbSize, 100);
-        $this->RegisterPropertyBoolean(KodiProperties::ShowRadioChannellist, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowRadioChannellist, false);
         $this->RegisterPropertyInteger(KodiProperties::ShowMaxRadioChannels, 20);
         $this->RegisterPropertyInteger(KodiProperties::RadioThumbSize, 100);
-        $this->RegisterPropertyBoolean(KodiProperties::ShowRecordinglist, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowRecordinglist, false);
         $this->RegisterPropertyInteger(KodiProperties::ShowMaxRecording, 20);
         $this->RegisterPropertyInteger(KodiProperties::RecordingThumbSize, 100);
         $this->RegisterTimer(KodiTimers::RefreshLists, 0, 'KODIPVR_RefreshAll(' . $this->InstanceID . ');');
@@ -233,7 +233,7 @@ class KodiPVR extends KodiBase
 
     /**
      * Interne Funktion des SDK.
-     * Überträgt das Design aus den alten Konfigurations-Skripten in die Eigenschaften.
+     * Überträgt das Design aus den alten Konfigurations-Skripten in die Eigenschaften und erhält die HTML-Boxen bestehender Instanzen.
      *
      * @access public
      * @param string $JSONData Die Konfiguration der Instanz als JSON-String.
@@ -242,7 +242,7 @@ class KodiPVR extends KodiBase
     public function Migrate(string $JSONData): string
     {
         $Data = json_decode($JSONData);
-        $Changed = false;
+        $Changed = $this->KeepHTMLBoxes($Data->configuration, ...array_column(self::Tables, 'Show'));
         foreach (self::Tables as $Prefix => $Table) {
             if ($this->MigrateTableScript($Data->configuration, $Table['Legacy'], $Prefix, $this->GetDefaultPVRTable($Prefix))) {
                 $Changed = true;
@@ -336,17 +336,12 @@ class KodiPVR extends KodiBase
     public function GetConfigurationForm(): string
     {
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
-        $Form['elements'][1]['items'][1]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowTVChannellist);
-        $Form['elements'][1]['items'][2]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowTVChannellist);
-        $Form['elements'][1]['items'][3]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowTVChannellist);
-        $Form['elements'][2]['items'][1]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowRadioChannellist);
-        $Form['elements'][2]['items'][2]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowRadioChannellist);
-        $Form['elements'][2]['items'][3]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowRadioChannellist);
-        $Form['elements'][3]['items'][1]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowRecordinglist);
-        $Form['elements'][3]['items'][2]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowRecordinglist);
-        $Form['elements'][3]['items'][3]['visible'] = $this->ReadPropertyBoolean(KodiProperties::ShowRecordinglist);
-        foreach (self::Tables as $Prefix => $Table) {
-            $this->FillTableFormPanel($Form['elements'], $Table['Panel'], $Prefix, $this->ReadPropertyBoolean($Table['Show']));
+        // Unter dem Panel der HTML-Boxen liegt je Tabelle ein Panel mit Schalter, Anzahl, Design und Bildgröße
+        foreach (array_keys(self::Tables) as $Index => $Prefix) {
+            $Show = $this->ReadPropertyBoolean(self::Tables[$Prefix]['Show']);
+            $Form['elements'][1]['items'][$Index]['items'][1]['visible'] = $Show;
+            $Form['elements'][1]['items'][$Index]['items'][3]['visible'] = $Show;
+            $this->FillTableFormPanel($Form['elements'], self::Tables[$Prefix]['Panel'], $Prefix, $Show);
         }
         return json_encode($Form);
     }
@@ -480,10 +475,8 @@ class KodiPVR extends KodiBase
         if (is_null($ret)) {
             return false;
         }
-        if ($ret->limits->total > 0) {
-            return $KodiData->ToArray($ret->channelgroupdetails);
-        }
-        return [];
+        // Eine einzelne Gruppe liefert Kodi ohne 'limits'
+        return $KodiData->ToArray($ret->channelgroupdetails);
     }
 
     /**
@@ -517,7 +510,7 @@ class KodiPVR extends KodiBase
     public function GetBroadcastDetails(int $BroadcastId): false|array
     {
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetBroadcastDetails(['broadcastid' => $BroadcastId]); //, 'properties' => static::$BroadcastItemList));
+        $KodiData->GetBroadcastDetails(['broadcastid' => $BroadcastId, 'properties' => static::$BroadcastItemList]);
         $ret = $this->SendDirect($KodiData);
         if (is_null($ret)) {
             return false;
@@ -564,7 +557,7 @@ class KodiPVR extends KodiBase
     }
 
     /**
-     * IPS-Instanz-Funktion 'KODIPVR_GetBroadcastIsPlayable'. Prüft, ob eine Sendung abgespielt werden kann (läuft gerade oder ist als Catch-up verfügbar).
+     * IPS-Instanz-Funktion 'KODIPVR_GetBroadcastIsPlayable'. Prüft, ob eine Sendung von Kodi selbst abgespielt werden kann (z. B. als Catch-up).
      *
      * @access public
      * @param int $BroadcastId Die Id der Sendung (`broadcastid`) aus `KODIPVR_GetBroadcasts`.

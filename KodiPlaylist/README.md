@@ -62,18 +62,18 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 ![Konfigurationsseite Bilder-Playlist](imgs/config_picture.png)  
 ![Konfigurationsseite Video-Playlist](imgs/config_video.png)  
 
-| Eigenschaft           | Name                 |   Typ   | Standardwert | Beschreibung                           |
-| :-------------------- | :------------------- | :-----: | :----------: | :------------------------------------- |
-| Playlist Typ          | PlaylistID           | integer |      0       | 0 = Audio, 1 = Video, 2 = Bilder       |
-| Zeige Playlist        | showPlaylist         | boolean |     true     | HTML-Tabelle mit der Playlist erzeugen |
-| Aussehen der HTML-Box | Table, Columns, Rows | string  | siehe unten  | Design der HTML-Tabelle                |
+| Eigenschaft                   | Name                 |   Typ   | Standardwert | Beschreibung                           |
+| :---------------------------- | :------------------- | :-----: | :----------: | :------------------------------------- |
+| Playlist Typ                  | PlaylistID           | integer |      0       | 0 = Audio, 1 = Video, 2 = Bilder       |
+| Playlist als HTML-Box anlegen | showPlaylist         | boolean |    false     | HTML-Tabelle mit der Playlist erzeugen |
+| Aussehen der HTML-Box         | Table, Columns, Rows | string  | siehe unten  | Design der HTML-Tabelle                |
 
 > [!NOTE]  
 > Bei der Wiedergabe von Bildern legt Kodi keine Playlist an, die Instanz mit dem Playlist-Typ `Bilder` bleibt dabei leer. Dieser Typ ist nur für Bilder-Playlists gedacht, die in Kodi selbst vorhanden sind. Was Kodi bei gemischten Playlists (z. B. Audio und Bilder) tut, wurde nicht geprüft.  
 
 **Aussehen der HTML-Box:**
 
-Spalten, Farben und CSS der Playlist-Tabelle werden in drei Listen eingestellt. Die Listen liegen im Formular unter „Aussehen der HTML-Box“ und sind nur sichtbar, wenn die HTML-Box aktiviert ist.
+Spalten, Farben und CSS der Playlist-Tabelle werden in drei Listen eingestellt. Die Listen liegen im Formular im Bereich `HTML-Box (WebFront)` unter `Aussehen der HTML-Box` und sind nur sichtbar, wenn die HTML-Box eingeschaltet ist.
 
 | Liste   | Inhalt                                                                                                                                             |
 | :------ | :------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -90,11 +90,11 @@ Die Eigenschaften `Table`, `Columns` und `Rows` sind JSON-Strings (Arrays der Li
 
 Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
 
-| Name              | Ident           |   Typ   | Beschreibung                                                        |
-| :---------------- | :-------------- | :-----: | :------------------------------------------------------------------ |
-| Playlist          | Playlist        | string  | HTML-Box mit den Einträgen der Playlist (Profil `~HTMLBox`)         |
-| Playlist Position | position        | integer | Position des aktuellen Eintrags in der Playlist, schaltbar          |
-| Playlist          | CurrentPlaylist | string  | Playlist für die Mediaplayer-Kachel (Profil `~Playlist`), schaltbar |
+| Name              | Ident           |   Typ   | Beschreibung                                                                                  |
+| :---------------- | :-------------- | :-----: | :-------------------------------------------------------------------------------------------- |
+| Playlist          | Playlist        | string  | HTML-Box mit den Einträgen der Playlist (Profil `~HTMLBox`), nur bei eingeschalteter HTML-Box |
+| Playlist Position | position        | integer | Position des aktuellen Eintrags in der Playlist, schaltbar                                    |
+| Playlist          | CurrentPlaylist | string  | Playlist für die Mediaplayer-Kachel (Profil `~Playlist`), schaltbar                           |
 
 ## 6. Visualisierung
 
@@ -108,10 +108,17 @@ Die Instanz hat eine eigene Kachel:
 - Die Schaltfläche `↻` liest die Playlist neu ein. Das ist nach `KODIPLAYLIST_Swap` und nach dem Einfügen mitten in die Playlist nötig, weil Kodi diese Änderungen nicht vollständig meldet.
 - Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
 - Ist die Aktion der Statusvariable `Playlist Position` deaktiviert, zeigt die Kachel die Titel nur an.
-- Die eigene Kachel hängt nicht von der Eigenschaft `Zeige Playlist` ab.
+- Die eigene Kachel hängt nicht von der Eigenschaft `Playlist als HTML-Box anlegen` ab.
 
 > [!NOTE]  
 > Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
+
+![Kachel Playlist 1 × 1](imgs/tile_instance_1x1.png)  
+![Kachel Playlist 3 × 2](imgs/tile_instance_3x2.png)  
+![Kachel Playlist 7 × 4](imgs/tile_instance_7x4.png)  
+![Kachel Playlist maximiert](imgs/tile_instance_max.png)  
 
 **Variablenliste:**
 
@@ -124,6 +131,8 @@ Statt der eigenen Kachel lassen sich auch die Statusvariablen als Liste anzeigen
 ![Kachel HTML-Box Video-Playlist](imgs/tile_html_video.png)  
 
 ### WebFront Visualisierung
+
+Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheint die HTML-Box. Eingeschaltet wird sie in der Konfiguration im Bereich `HTML-Box (WebFront)` mit `Playlist als HTML-Box anlegen`. Bei neu angelegten Instanzen ist sie ausgeschaltet.
 
 ![WebFront Audio-Playlist](imgs/webfront.png)  
 ![WebFront Bilder-Playlist](imgs/webfront_picture.png)  
@@ -456,7 +465,7 @@ KODIPLAYLIST_Clear(12345); // true
 
 ### 2. Spenden
 
-Die Library ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
+Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
 
 PayPal:  
 [![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://paypal.me/Nall4chan)

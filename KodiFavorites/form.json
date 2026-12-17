@@ -1,29 +1,35 @@
 {
     "elements": [
         {
-            "name": "showFavlist",
-            "type": "CheckBox",
-            "caption": "Show HTML-Box for favorites",
-            "onChange": "IPS_RequestAction($id,'showFavlist',$showFavlist);"
-        },
-        {
             "type": "ExpansionPanel",
-            "name": "HTMLDesign",
-            "caption": "HTML-Box design",
-            "items": []
-        },
-        {
-            "type": "RowLayout",
-            "name": "ThumbRow",
+            "caption": "HTML-Box (WebFront)",
             "items": [
                 {
-                    "type": "Label",
-                    "caption": "Size (width) for favorites thumbnails:"
+                    "name": "showFavlist",
+                    "type": "CheckBox",
+                    "caption": "Show HTML-Box for favorites",
+                    "onChange": "IPS_RequestAction($id,'showFavlist',$showFavlist);"
                 },
                 {
-                    "name": "ThumbSize",
-                    "type": "NumberSpinner",
-                    "caption": "Thumbnail width"
+                    "type": "ExpansionPanel",
+                    "name": "HTMLDesign",
+                    "caption": "HTML-Box design",
+                    "items": []
+                },
+                {
+                    "type": "RowLayout",
+                    "name": "ThumbRow",
+                    "items": [
+                        {
+                            "type": "Label",
+                            "caption": "Size (width) for favorites thumbnails:"
+                        },
+                        {
+                            "name": "ThumbSize",
+                            "type": "NumberSpinner",
+                            "caption": "Thumbnail width"
+                        }
+                    ]
                 }
             ]
         }
@@ -31,7 +37,7 @@
     "actions": [
         {
             "type": "Label",
-            "caption": "This module is free for non-commercial use,\r\nDonations in support of the author are accepted here:"
+            "caption": "Donations in support of the author are accepted here:"
         },
         {
             "type": "RowLayout",

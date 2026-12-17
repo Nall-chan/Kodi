@@ -14,7 +14,7 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       3.12
+ * @version       3.50
  * @example <b>Ohne</b>
  *
  * @property string $Namespace RPC-Namespace
@@ -198,13 +198,13 @@ class KodiPlaylist extends KodiBase
         $this->PlaylistId = 0;
         $this->Multi_Playlist = [];
         $this->RegisterPropertyInteger(KodiProperties::PlaylistID, 0);
-        $this->RegisterPropertyBoolean(KodiProperties::ShowPlaylist, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowPlaylist, false);
         $this->RegisterTableProperties('', $this->GetDefaultTableConfig(self::TableColumns, true));
     }
 
     /**
      * Interne Funktion des SDK.
-     * Überträgt das Design aus dem alten Konfigurations-Skript in die Eigenschaften.
+     * Überträgt das Design aus dem alten Konfigurations-Skript in die Eigenschaften und erhält die HTML-Box bestehender Instanzen.
      *
      * @access public
      * @param string $JSONData Die Konfiguration der Instanz als JSON-String.
@@ -213,10 +213,11 @@ class KodiPlaylist extends KodiBase
     public function Migrate(string $JSONData): string
     {
         $Data = json_decode($JSONData);
+        $Changed = $this->KeepHTMLBoxes($Data->configuration, KodiProperties::ShowPlaylist);
         if ($this->MigrateTableScript($Data->configuration, KodiProperties::PlaylistConfigScript, '', $this->GetDefaultTableConfig(self::TableColumns, true))) {
-            return json_encode($Data);
+            $Changed = true;
         }
-        return '';
+        return $Changed ? json_encode($Data) : '';
     }
 
     /**

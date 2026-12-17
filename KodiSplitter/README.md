@@ -54,19 +54,19 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 
 ![Konfigurationsseite](imgs/config.png)
 
-| Eigenschaft             | Name              |   Typ   | Standardwert | Beschreibung                                                                                                                  |
-| :---------------------- | :---------------- | :-----: | :----------: | :---------------------------------------------------------------------------------------------------------------------------- |
-| Verbindung öffnen       | Open              | boolean |    false     | Verbindung zu Kodi herstellen                                                                                                 |
-| Host (Client Socket)    | Host              | string  |              | Hostname oder IP-Adresse von Kodi; Eigenschaft des übergeordneten Client Sockets, die der Splitter verwaltet                  |
-| JSON-RPC Port (Client Socket) | Port        | integer |     9090     | Ziel-Port in Kodi für die RPC-JSON-API via TCP; Eigenschaft des übergeordneten Client Sockets, der Splitter liest sie nur      |
-| Webserver Port          | Webport           | integer |      80      | Webfront-Port von Kodi (wird für Downloads genutzt)                                                                           |
-| Basis-Authentifizierung | BasisAuth         | boolean |    false     | HTTP Basic-Authentifizierung für den Webserver von Kodi (Bilder-Download) verwenden                                           |
-| Benutzername            | Username          | string  |              | Benutzername des Kodi-Webservers                                                                                              |
-| Passwort                | Password          | string  |              | Passwort des Kodi-Webservers                                                                                                  |
-| Aktiviere Watchdog      | Watchdog          | boolean |    false     | Mit Ping prüfen, bevor eine Verbindung aufgebaut wird                                                                         |
-| Prüfintervall           | Interval          | integer |      5       | Intervall der Ping-Prüfung in Sekunden                                                                                        |
-| Bedingung               | ConditionType     | integer |      0       | `0` = Netzwerk-Ping, `1` = erweiterte Bedingung (Eigenschaft `WatchdogCondition`)                                             |
-| Erweiterte Bedingung    | WatchdogCondition | string  |              | Bedingung (Symcon-Ereignisbedingung als JSON), die vor dem Verbindungsaufbau erfüllt sein muss; nur bei `ConditionType` = `1` |
+| Eigenschaft                   | Name              |   Typ   | Standardwert | Beschreibung                                                                                                                  |     |
+| :---------------------------- | :---------------- | :-----: | :----------: | :---------------------------------------------------------------------------------------------------------------------------- | :-- |
+| Verbindung öffnen             | Open              | boolean |    false     | Verbindung zu Kodi herstellen                                                                                                 |     |
+| Host (Client Socket)          | Host              | string  |              | Hostname oder IP-Adresse von Kodi; Eigenschaft des übergeordneten Client Sockets, die der Splitter verwaltet                  |     |
+| JSON-RPC Port (Client Socket) | Port              | integer |     9090     | Ziel-Port in Kodi für die RPC-JSON-API via TCP; Eigenschaft des übergeordneten Client Sockets, der Splitter liest sie nur     |     |
+| Webserver Port                | Webport           | integer |      80      | Webfront-Port von Kodi (wird für Downloads genutzt)                                                                           |     |
+| Basis-Authentifizierung       | BasisAuth         | boolean |    false     | HTTP Basic-Authentifizierung für den Webserver von Kodi (Bilder-Download) verwenden                                           |     |
+| Benutzername                  | Username          | string  |              | Benutzername des Kodi-Webservers                                                                                              |     |
+| Passwort                      | Password          | string  |              | Passwort des Kodi-Webservers                                                                                                  |     |
+| Aktiviere Watchdog            | Watchdog          | boolean |    false     | Mit Ping prüfen, bevor eine Verbindung aufgebaut wird                                                                         |     |
+| Prüfintervall                 | Interval          | integer |      5       | Intervall der Ping-Prüfung in Sekunden                                                                                        |     |
+| Bedingung                     | ConditionType     | integer |      0       | `0` = Netzwerk-Ping, `1` = erweiterte Bedingung (Eigenschaft `WatchdogCondition`)                                             |     |
+| Erweiterte Bedingung          | WatchdogCondition | string  |              | Bedingung (Symcon-Ereignisbedingung als JSON), die vor dem Verbindungsaufbau erfüllt sein muss; nur bei `ConditionType` = `1` |     |
 
 Beispiel:
 
@@ -103,6 +103,9 @@ string|false KODIRPC_GetImage(integer $InstanzID, string $path);
 
 Holt ein Bild vom Kodi-Webfront.  
 
+> [!WARNING]
+> Veraltet, wird mit Version 4.0 entfernt. Stattdessen `KODIRPC_GetImageBase64` verwenden. Bilddaten sind kein gültiger Text, je nach Symcon-Version kommt deshalb statt des Bildes `false` an.
+
 - `$path`: Pfad des Bildes.
 
 Rückgabe: Bildinhalt als Bytestring.  
@@ -114,7 +117,7 @@ string|false KODIRPC_GetImageBase64(integer $InstanzID, string $path);
 ```
 
 Holt ein Bild vom Kodi-Webfront.  
-Rückgabe Base64-kodiert, weil Instanz-Funktionen ab der Rust-Edition nur gültiges UTF-8 zurückgeben können.  
+Die Bilddaten sind Base64-kodiert und kommen dadurch in jeder Symcon-Version unverändert an.  
 
 - `$path`: Pfad des Bildes (image://-Pfad oder roher Pfad, z.B. smb://, http://, special://).
 
@@ -163,7 +166,7 @@ Keine Aktionen vorhanden.
 
 ### 2. Spenden
 
-Die Library ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
+Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
 
 PayPal:  
 [![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://paypal.me/Nall4chan)

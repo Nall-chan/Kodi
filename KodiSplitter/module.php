@@ -20,7 +20,7 @@ require_once __DIR__ . '/../libs/KodiRPCClass.php';  // diverse Klassen
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       3.12
+ * @version       3.50
  *
  * @property int $ParentID
  * @property array $ReplyJSONData
@@ -309,13 +309,16 @@ class KodiSplitter extends IPSModuleStrict
     ################## PUBLIC
     /**
      * IPS-Instanz-Funktion 'KODIRPC_GetImage'. Holt ein Bild vom Kodi-Webfront.
+     * Liefert je nach Symcon-Version false, weil Instanz-Funktionen nur gültiges UTF-8 zurückgeben können.
      *
+     * @deprecated 3.50 Wird in Version 4.0 entfernt, ersetzt durch KODIRPC_GetImageBase64.
      * @access public
      * @param string $path Pfad des Bildes.
      * @return string|false Bildinhalt als Bytestring, oder false bei einem Fehler.
      */
     public function GetImage(string $path): string|false
     {
+        $this->LogMessage(sprintf($this->Translate('%s is deprecated and will be removed in version 4.0. Use %s instead.'), 'KODIRPC_GetImage', 'KODIRPC_GetImageBase64'), KL_WARNING);
         $CoverRAW = $this->DoWebserverRequest('/image/' . rawurlencode($path));
 
         if ($CoverRAW === false) {

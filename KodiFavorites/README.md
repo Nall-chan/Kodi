@@ -55,15 +55,15 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 
 ![Konfigurationsseite](imgs/config.png)
 
-| Eigenschaft           | Name                 |   Typ   | Standardwert | Beschreibung                            |
-| :-------------------- | :------------------- | :-----: | :----------: | :-------------------------------------- |
-| Zeige Favoritenliste  | showFavlist          | boolean |     true     | HTML-Tabelle mit den Favoriten erzeugen |
-| Aussehen der HTML-Box | Table, Columns, Rows | string  | siehe unten  | Design der HTML-Tabelle                 |
-| Thumbnail Größe       | ThumbSize            | integer |     100      | Breite der Thumbnails in Pixeln         |
+| Eigenschaft                    | Name                 |   Typ   | Standardwert | Beschreibung                            |
+| :----------------------------- | :------------------- | :-----: | :----------: | :-------------------------------------- |
+| Favoriten als HTML-Box anlegen | showFavlist          | boolean |    false     | HTML-Tabelle mit den Favoriten erzeugen |
+| Aussehen der HTML-Box          | Table, Columns, Rows | string  | siehe unten  | Design der HTML-Tabelle                 |
+| Breite der Vorschau            | ThumbSize            | integer |     100      | Breite der Thumbnails in Pixeln         |
 
 **Aussehen der HTML-Box:**
 
-Spalten, Farben und CSS der Favoriten-Tabelle werden in drei Listen eingestellt. Die Listen liegen im Formular unter „Aussehen der HTML-Box“ und sind nur sichtbar, wenn die HTML-Box aktiviert ist.
+Spalten, Farben und CSS der Favoriten-Tabelle werden in drei Listen eingestellt. Die Listen liegen im Formular im Bereich `HTML-Box (WebFront)` unter `Aussehen der HTML-Box` und sind nur sichtbar, wenn die HTML-Box eingeschaltet ist.
 
 | Liste   | Inhalt                                                                                                                                             |
 | :------ | :------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,9 +80,9 @@ Die Eigenschaften `Table`, `Columns` und `Rows` sind JSON-Strings (Arrays der Li
 
 Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
 
-| Name      | Ident   |  Typ   | Beschreibung                                                  |
-| :-------- | :------ | :----: | :------------------------------------------------------------ |
-| Favoriten | Favlist | string | HTML-Box mit der Liste der Kodi-Favoriten (Profil `~HTMLBox`) |
+| Name      | Ident   |  Typ   | Beschreibung                                                                                    |
+| :-------- | :------ | :----: | :---------------------------------------------------------------------------------------------- |
+| Favoriten | Favlist | string | HTML-Box mit der Liste der Kodi-Favoriten (Profil `~HTMLBox`), nur bei eingeschalteter HTML-Box |
 
 ## 6. Visualisierung
 
@@ -95,16 +95,25 @@ Die Instanz hat eine eigene Kachel mit Bild und Name der Favoriten. Ein Klick st
 - Kodi meldet Änderungen an den Favoriten nicht. Die Instanz liest sie deshalb alle 15 Minuten, `↻` liest sie sofort neu ein.
 - Favoriten vom Typ `unknown` erscheinen nicht, weil Kodi für sie kein Ziel liefert.
 - Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
-- Die eigene Kachel hängt nicht von der Eigenschaft `Zeige Favoritenliste` ab.
+- Die eigene Kachel hängt nicht von der Eigenschaft `Favoriten als HTML-Box anlegen` ab.
 
 > [!NOTE]  
 > Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
+
+![Kachel Favoriten 1 × 1](imgs/tile_instance_1x1.png)  
+![Kachel Favoriten 3 × 2](imgs/tile_instance_3x2.png)  
+![Kachel Favoriten 7 × 4](imgs/tile_instance_7x4.png)  
+![Kachel Favoriten maximiert](imgs/tile_instance_max.png)  
 
 **HTML-Box:**
 
 ![Kachel HTML-Box](imgs/tile_html.png)  
 
 ### WebFront Visualisierung
+
+Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheint die HTML-Box. Eingeschaltet wird sie in der Konfiguration im Bereich `HTML-Box (WebFront)` mit `Favoriten als HTML-Box anlegen`. Bei neu angelegten Instanzen ist sie ausgeschaltet.
 
 ![Favorites WebFront](imgs/webfront.png)
 
@@ -181,7 +190,7 @@ Liefert `true` bei Erfolg, sonst `false`.
 - `$WindowParameter`: Die Parameter für das Ziel-Fenster des Favoriten.
 
 > [!WARNING]
-> Die Funktionen `KODIFAV_LoadFavouriteMedia`, `KODIFAV_LoadFavouriteScript`, `KODIFAV_LoadFavouriteWindow`, `KODIFAV_GetFavourites` und `KODIFAV_RefreshFavouriteList` (Schreibweise „Favourite“) sind veraltet. Sie funktionieren bis Version 3.20 weiter, schreiben aber bei jedem Aufruf eine Warnung ins Log.
+> Die Funktionen `KODIFAV_LoadFavouriteMedia`, `KODIFAV_LoadFavouriteScript`, `KODIFAV_LoadFavouriteWindow`, `KODIFAV_GetFavourites` und `KODIFAV_RefreshFavouriteList` (Schreibweise „Favourite“) sind veraltet. Sie funktionieren bis Version 4.0 weiter, schreiben aber bei jedem Aufruf eine Warnung ins Log.
 
 Beispiel:
 
@@ -245,7 +254,7 @@ KODIFAV_RefreshFavoriteList(12345); // true
 
 ### 2. Spenden
 
-Die Library ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
+Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
 
 PayPal:  
 [![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://paypal.me/Nall4chan)

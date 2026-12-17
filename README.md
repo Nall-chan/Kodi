@@ -45,7 +45,7 @@ Implementierung der Kodi JSON-RPC API in IP-Symcon.
 ## 1. Funktionsumfang
 
 Ermöglicht das Steuern und das Empfangen von Statusänderungen von der Mediacenter-Software Kodi über das Netzwerk.  
-Direkte Bedienung im WebFront möglich.  
+Direkte Bedienung in der Kachel-Visualisierung (eigene Kacheln für Playlist, Favoriten, Erweiterungen, TV/Radio und Fernbedienung) und im WebFront.  
 Abbilden fast der gesamten Kodi-API im vollen Funktionsumfang in PHP-Befehlen für eigene Scripte in IPS.
 
 ## Vorbemerkungen
@@ -114,7 +114,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 ### [Kodi Erweiterungen:](KodiAddons/)
 
-- Addons de-/aktivieren, lesen, visualisieren und ausführen.
+- Addons de-/aktivieren, lesen und ausführen, mit eigener Kachel.
 
 ### [Kodi Anwendung:](KodiApplication/)
 
@@ -126,7 +126,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 ### [Kodi Favoriten:](KodiFavorites/)
 
-- Favoriten lesen, visualisieren und ausführen.
+- Favoriten lesen und ausführen, mit eigener Kachel.
 
 ### [Kodi Dateien:](KodiFiles/)
 
@@ -138,7 +138,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 ### [Kodi Fernbedienung:](KodiInput/)
 
-- Tastendrücke, Aktionen und Texteingaben an Kodi senden.
+- Tastendrücke, Aktionen und Texteingaben an Kodi senden, mit eigener Kachel als Fernbedienung.
 
 ### [Kodi Player:](KodiPlayer/)
 
@@ -146,11 +146,11 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 ### [Kodi Playlist:](KodiPlaylist/)
 
-- Playlists beschreiben, lesen, bearbeiten und visualisieren.
+- Playlists beschreiben, lesen und bearbeiten, mit eigener Kachel.
 
 ### [Kodi TV/Radio:](KodiPVR/)
 
-- PVR-Kanäle, Aufnahmen und Timer verwalten sowie Kanalsuche ausführen.
+- TV- und Radio-Kanäle, Aufnahmen und Timer verwalten sowie Kanalsuche ausführen, mit eigener Kachel.
 
 ### [Kodi Einstellungen:](KodiSettings/)
 
@@ -168,28 +168,37 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 ### 1. GUID der Module
 
-|        Instanz         |     Typ      |  Prefix  |                  GUID                  |
-| :--------------------: | :----------: | :------: | :------------------------------------: |
-|     KodiDiscovery      |  Discovery   |   KODI   | {28AC8A6C-4E03-43BE-9C3E-B8FEF78D374C} |
-|      KodiSplitter      |   Splitter   |   KODI   | {D2F106B5-4473-4C19-A48F-812E8BAA316C} |
-|    KodiConfigurator    | Konfigurator |   KODI   | {7B4F8B62-7AB4-4877-AD60-F3B294DDB43E} |
-|       KodiAddons       |    Device    | KODIADD  | {0731DD94-99E6-43D8-9BE3-2854B0C6EF24} |
-|    KodiApplication     |    Device    | KODIAPP  | {3AF936C4-9B31-48EC-84D8-A30F0BEF104C} |
-|    KodiAudioLibrary    |    Device    | KODIAUD  | {AA078FB4-30C1-4EF1-A2DE-5F957F58BDDC} |
-|     KodiFavorites      |    Device    | KODIFAV  | {DA2C90A2-3863-4454-9B07-FBD083420E10} |
-|       KodiFiles        |    Device    | KODIFIL  | {54827867-BB3B-4ACC-A453-7A8D4DC78130} |
-|        KodiGUI         |    Device    | KODIGUI  | {E15F2C11-0B28-4CFB-AEE6-463BD313A964} |
-|       KodiInput        |    Device    | KODIINP  | {9F3BE8BB-4610-49F4-A41A-40E14F641F43} |
-|       KodiPlayer       |    Device    | KODIPLA  | {BA014AD9-9568-4F12-BE31-17D37BFED06D} |
-|      KodiPlaylist      |    Device    | KODIlist | {7D73D0FF-0CC7-43D0-A196-0D6143E52756} |
-|        KodiPVR         |    Device    | KODIPVR  | {9D73D46E-7B80-4814-A7B2-31768DC6AB7E} |
-|      KodiSettings      |    Device    | KODISET  | {310E1F8B-D1B2-460C-9DBB-C7C500B28658} |
-|       KodiSystem       |    Device    | KODISYS  | {03E18A60-02FD-45E8-8A2C-1F8E247C92D0} |
-|    KodiVideoLibrary    |    Device    | KODIVID  | {07943DF4-FAB9-454F-AA9E-702A5F9C9D57} |
+|     Instanz      |     Typ      |    Prefix    |                  GUID                  |
+| :--------------: | :----------: | :----------: | :------------------------------------: |
+|  KodiDiscovery   |  Discovery   |     KODI     | {D297668E-5D80-4A77-9F37-A33AA35F4F4B} |
+|   KodiSplitter   |   Splitter   |   KODIRPC    | {D2F106B5-4473-4C19-A48F-812E8BAA316C} |
+| KodiConfigurator | Konfigurator |   KODICONF   | {7B4F8B62-7AB4-4877-AD60-F3B294DDB43E} |
+|    KodiAddons    |    Device    |  KODIADDONS  | {0731DD94-99E6-43D8-9BE3-2854B0C6EF24} |
+| KodiApplication  |    Device    |   KODIAPP    | {3AF936C4-9B31-48EC-84D8-A30F0BEF104C} |
+| KodiAudioLibrary |    Device    | KODIAUDIOLIB | {AA078FB4-30C1-4EF1-A2DE-5F957F58BDDC} |
+|  KodiFavorites   |    Device    |   KODIFAV    | {DA2C90A2-3863-4454-9B07-FBD083420E10} |
+|    KodiFiles     |    Device    |  KODIFILES   | {54827867-BB3B-4ACC-A453-7A8D4DC78130} |
+|     KodiGUI      |    Device    |   KODIGUI    | {E15F2C11-0B28-4CFB-AEE6-463BD313A964} |
+|    KodiInput     |    Device    |  KODIINPUT   | {9F3BE8BB-4610-49F4-A41A-40E14F641F43} |
+|    KodiPlayer    |    Device    |  KODIPLAYER  | {BA014AD9-9568-4F12-BE31-17D37BFED06D} |
+|   KodiPlaylist   |    Device    | KODIPLAYLIST | {7D73D0FF-0CC7-43D0-A196-0D6143E52756} |
+|     KodiPVR      |    Device    |   KODIPVR    | {9D73D46E-7B80-4814-A7B2-31768DC6AB7E} |
+|   KodiSettings   |    Device    | KODISETTINGS | {310E1F8B-D1B2-460C-9DBB-C7C500B28658} |
+|    KodiSystem    |    Device    |   KODISYS    | {03E18A60-02FD-45E8-8A2C-1F8E247C92D0} |
+| KodiVideoLibrary |    Device    | KODIVIDEOLIB | {07943DF4-FAB9-454F-AA9E-702A5F9C9D57} |
 
 ### 2. Changelog
 
 **Version 3.50:**  
+
+> [!IMPORTANT]
+> **Vor dem Update beachten:**
+> - Vorhandene Links auf Playlist, Favoriten, Erweiterungen, TV/Radio und Fernbedienung zeigen in der Kachel-Visualisierung die neue Kachel statt der Variablenliste.
+> - Neu angelegte Instanzen haben keine HTML-Boxen mehr. Für das WebFront lassen sie sich in der Konfiguration im Bereich `HTML-Box (WebFront)` einschalten. Bestehende Instanzen behalten ihre HTML-Boxen.
+> - Im Konfigurator ist die Zeile vorhandener Fernbedienungen grau, bis dort die Instanz `Kodi System` ausgewählt ist.
+> - Die in Version 3.10 umbenannten Funktionen (`KODIFAV_*Favourite*`, `KODIADDONS_EnableAddon`) bleiben bis Version 4.0 erhalten statt bis 3.20.
+> - `KODIRPC_GetImage` ist veraltet und entfällt mit Version 4.0. Skripte auf `KODIRPC_GetImageBase64` umstellen.
+> - Die Ordner der Module heißen anders, Lesezeichen auf die bisherigen Modul-Dokumentationen anpassen.
 
 **Neue Funktionen und Aktionen**
 
@@ -203,7 +212,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 **Änderungen**
 
 - Die Geräte-Module heißen ohne „Device“ (z. B. `Kodi Player` statt `KodiDevicePlayer`), die Modulnamen sind übersetzt. Das bisherige Modul „Kodi Eingabe“ heißt „Kodi Fernbedienung“. Bestehende Instanzen, Variablen und Funktionsnamen bleiben unverändert.  
-- Die HTML-Boxen bleiben erhalten. Favoriten, Erweiterungen, Playlist und TV/Radio lesen ihre Daten jetzt auch bei ausgeschalteter HTML-Box, `KODIFAV_RefreshFavoriteList` liefert dann `true` statt `false`.  
+- Die Einstellungen der HTML-Boxen stehen in den Formularen im Bereich `HTML-Box (WebFront)`. Favoriten, Erweiterungen, Playlist und TV/Radio lesen ihre Daten jetzt auch bei ausgeschalteter HTML-Box, `KODIFAV_RefreshFavoriteList` liefert dann `true` statt `false`.  
 - Splitter: Beim Neuladen des Moduls (z. B. nach einem Update) erscheint nur noch dann ein Fehler, wenn vorher eine Verbindung zu Kodi bestand.  
 - System: `KODISYS_WakeUp` und `KODISYS_Power` melden einen Fehler, wenn keine Aktion zum Einschalten ausgewählt ist.  
 
@@ -214,6 +223,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 **Fehlerbehebungen**
 
+- TV/Radio: `KODIPVR_GetChannelGroupDetails` endete mit einer Warnung statt die Kanalgruppe zu liefern, `KODIPVR_GetBroadcastDetails` lieferte nur ID und Titel der Sendung.  
 - TV/Radio: Nach dem Start von Kodi blieben die Listen leer und es erschienen Fehler (-32100), weil Kodi TV und Radio erst einige Sekunden später bereitstellt. Das Modul wartet jetzt darauf und meldet erst nach 60 Sekunden einen Fehler.  
 - Playlist: Die Liste war nach dem Verbinden leer, obwohl Kodi eine Playlist abspielte.  
 - Playlist: Nach dem Entfernen eines Eintrags stimmten die Positionen der folgenden Einträge nicht mehr.  
@@ -428,7 +438,7 @@ Fehlerbehebungen:
 
 ### 3. Spenden
 
-Die Library ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
+Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
 
 PayPal:  
 [![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://paypal.me/Nall4chan)

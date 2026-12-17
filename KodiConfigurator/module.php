@@ -14,7 +14,7 @@ require_once __DIR__ . '/../libs/KodiConstants.php';  // Konstanten
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       3.12
+ * @version       3.50
  * @example <b>Ohne</b>
  */
 class KodiConfigurator extends IPSModuleStrict

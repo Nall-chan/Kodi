@@ -14,7 +14,7 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       3.12
+ * @version       3.50
  * @example <b>Ohne</b>
  *
  * @property string $Namespace RPC-Namespace
@@ -87,14 +87,14 @@ class KodiAddons extends KodiBase
     {
         parent::Create();
         $this->Multi_Addons = [];
-        $this->RegisterPropertyBoolean(KodiProperties::ShowAddonlist, true);
+        $this->RegisterPropertyBoolean(KodiProperties::ShowAddonlist, false);
         $this->RegisterPropertyInteger(KodiProperties::ThumbSize, 100);
         $this->RegisterTableProperties('', $this->GetDefaultAddonTable());
     }
 
     /**
      * Interne Funktion des SDK.
-     * Überträgt das Design aus dem alten Konfigurations-Skript in die Eigenschaften.
+     * Überträgt das Design aus dem alten Konfigurations-Skript in die Eigenschaften und erhält die HTML-Box bestehender Instanzen.
      *
      * @access public
      * @param string $JSONData Die Konfiguration der Instanz als JSON-String.
@@ -103,10 +103,11 @@ class KodiAddons extends KodiBase
     public function Migrate(string $JSONData): string
     {
         $Data = json_decode($JSONData);
+        $Changed = $this->KeepHTMLBoxes($Data->configuration, KodiProperties::ShowAddonlist);
         if ($this->MigrateTableScript($Data->configuration, KodiProperties::AddonlistConfigScript, '', $this->GetDefaultAddonTable())) {
-            return json_encode($Data);
+            $Changed = true;
         }
-        return '';
+        return $Changed ? json_encode($Data) : '';
     }
 
     /**
@@ -138,7 +139,7 @@ class KodiAddons extends KodiBase
         $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
         $Show = $this->ReadPropertyBoolean(KodiProperties::ShowAddonlist);
         $this->FillTableFormPanel($Form['elements'], self::FormPanelDesign, '', $Show, true);
-        $Form['elements'][2]['visible'] = $Show;
+        $Form['elements'][0]['items'][2]['visible'] = $Show;
         return json_encode($Form);
     }
 
@@ -290,14 +291,14 @@ class KodiAddons extends KodiBase
         return $ret === 'OK';
     }
 
-    ################## DEPRECATED (Entfernung in Version 3.20)
+    ################## DEPRECATED (Entfernung in Version 4.0)
     /**
      * IPS-Instanz-Funktion 'KODIADDONS_EnableAddon'.
      *
      * @access public
      * @param string $AddonId Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
      * @param bool $Value true aktiviert das Addon, false deaktiviert es.
-     * @deprecated 3.10 Wird in Version 3.20 entfernt, ersetzt durch KODIADDONS_SetAddonEnabled.
+     * @deprecated 3.10 Wird in Version 4.0 entfernt, ersetzt durch KODIADDONS_SetAddonEnabled.
      * @return bool true bei Erfolg, sonst false.
      */
     public function EnableAddon(string $AddonId, bool $Value): bool

@@ -5,9 +5,9 @@
             "Statusvariables": "Statusvariablen",
             "Show Variable PVR available": "Status-Variable PVR-Verfügbarkeit anlegen",
             "Show Variable for active recording": "Status-Variable Aufzeichnung aktiv anlegen",
-            "Show Action-Variable for control recording": "Aktions-Variable zum steuern einer Aufzeichnung anlegen",
+            "Show Action-Variable for control recording": "Aktions-Variable zum Steuern einer Aufzeichnung anlegen",
             "Show Variable for searching channels": "Status-Variable für aktive Kanalsuche anlegen",
-            "Show Action-Variable for serach channels": "Aktions-Variable zum starten einer Kanalsuche anlegen",
+            "Show Action-Variable for serach channels": "Aktions-Variable zum Starten einer Kanalsuche anlegen",
             "Show HTML-Box for TV channels": "TV Kanäle als HTML-Box anlegen.",
             "Max TV channels to be displayed:": "Maximale Anzahl der TV-Kanäle welche angezeigt werden.",
             "Channels": "Kanäle",
@@ -35,7 +35,7 @@
             "Bad Request": "Ungültige Anfrage",
             "Access denied": "Zugriff verweigert",
             "PVR not available.": "PVR nicht verfügbar.",
-            "This module is free for non-commercial use,\r\nDonations in support of the author are accepted here:": "Dieses Modul ist für die nicht kommerzielle Nutzung kostenlos,\r\nSchenkungen als Unterstützung für den Autor werden hier akzeptiert:",
+            "Donations in support of the author are accepted here:": "Schenkungen als Unterstützung für den Autor werden hier akzeptiert:",
             "HTML-Box design": "Aussehen der HTML-Box",
             "Table design": "Tabelle",
             "HTML-Tag": "HTML-Tag",
@@ -107,7 +107,7 @@
             "Instance inactive.": "Instanz ist inaktiv.",
             "Kodi unreachable.": "Kodi ist nicht erreichbar.",
             "Error (%d) on %s: %s": "Fehler (%d) bei %s: %s",
-            "%s is deprecated and will be removed in version 3.20. Use %s instead.": "%s ist veraltet und wird in Version 3.20 entfernt. Bitte %s verwenden."
+            "%s is deprecated and will be removed in version 4.0. Use %s instead.": "%s ist veraltet und wird in Version 4.0 entfernt. Bitte %s verwenden."
         }
     }
 }

@@ -20,16 +20,22 @@
             ]
         },
         {
-            "name": "showPlaylist",
-            "type": "CheckBox",
-            "caption": "Show playlist as HTML-Box",
-            "onChange": "IPS_RequestAction($id,'showPlaylist',$showPlaylist);"
-        },
-        {
             "type": "ExpansionPanel",
-            "name": "HTMLDesign",
-            "caption": "HTML-Box design",
-            "items": []
+            "caption": "HTML-Box (WebFront)",
+            "items": [
+                {
+                    "name": "showPlaylist",
+                    "type": "CheckBox",
+                    "caption": "Show playlist as HTML-Box",
+                    "onChange": "IPS_RequestAction($id,'showPlaylist',$showPlaylist);"
+                },
+                {
+                    "type": "ExpansionPanel",
+                    "name": "HTMLDesign",
+                    "caption": "HTML-Box design",
+                    "items": []
+                }
+            ]
         }
     ],
     "actions": [
@@ -38,7 +44,7 @@
         },
         {
             "type": "Label",
-            "caption": "This module is free for non-commercial use,\r\nDonations in support of the author are accepted here:"
+            "caption": "Donations in support of the author are accepted here:"
         },
         {
             "type": "RowLayout",

@@ -1,27 +1,6 @@
 {
     "elements": [
         {
-            "name": "showSVGRemote",
-            "type": "CheckBox",
-            "caption": "Show SVG-Remotecontrol",
-            "onChange": "IPS_RequestAction($id,'showSVGRemote',$showSVGRemote);"
-        },
-        {
-            "name": "RemoteId",
-            "type": "Select",
-            "caption": "Remote:",
-            "options": [
-                {
-                    "caption": "vertical",
-                    "value": 1
-                },
-                {
-                    "caption": "horizontal",
-                    "value": 2
-                }
-            ]
-        },
-        {
             "name": "showNavigationButtons",
             "type": "CheckBox",
             "caption": "Show Action-Variable for navigate"
@@ -45,7 +24,36 @@
             "name": "SystemInstanceID",
             "type": "SelectInstance",
             "caption": "Kodi System instance for switching on with the tile:",
-            "validModules": ["{03E18A60-02FD-45E8-8A2C-1F8E247C92D0}"]
+            "validModules": [
+                "{03E18A60-02FD-45E8-8A2C-1F8E247C92D0}"
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "HTML-Box (WebFront)",
+            "items": [
+                {
+                    "name": "showSVGRemote",
+                    "type": "CheckBox",
+                    "caption": "Show SVG-Remotecontrol",
+                    "onChange": "IPS_RequestAction($id,'showSVGRemote',$showSVGRemote);"
+                },
+                {
+                    "name": "RemoteId",
+                    "type": "Select",
+                    "caption": "Remote:",
+                    "options": [
+                        {
+                            "caption": "vertical",
+                            "value": 1
+                        },
+                        {
+                            "caption": "horizontal",
+                            "value": 2
+                        }
+                    ]
+                }
+            ]
         }
     ],
     "actions": [
@@ -54,7 +62,7 @@
         },
         {
             "type": "Label",
-            "caption": "This module is free for non-commercial use,\r\nDonations in support of the author are accepted here:"
+            "caption": "Donations in support of the author are accepted here:"
         },
         {
             "type": "RowLayout",

@@ -24,7 +24,7 @@ require_once __DIR__ . '/KodiTile.php';  // Instanz-Kacheln
  * @author        Michael Tröger <nall4chan@gmail.com>
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
- * @version       3.12
+ * @version       3.50
  * @example <b>Ohne</b>
  * @property int $ParentID
  * @property string $WebHookSecret
@@ -344,6 +344,29 @@ abstract class KodiBase extends IPSModuleStrict
     }
 
     /**
+     * Erhält die HTML-Boxen bestehender Instanzen (Aufruf in Migrate).
+     * Neue Instanzen legen seit Version 3.50 keine HTML-Boxen mehr an. Fehlt einer bestehenden Instanz der Wert in der
+     * gespeicherten Konfiguration, galt bisher der alte Standard true; ohne Eintrag würde ihre Variable gelöscht.
+     * Symcon ruft Migrate beim Erstellen einer Instanz nicht auf.
+     *
+     * @access protected
+     * @param object $Configuration Die Konfiguration aus den Daten von Migrate.
+     * @param string ...$Properties Namen der Eigenschaften, die eine HTML-Box einschalten.
+     * @return bool true, wenn die Konfiguration verändert wurde.
+     */
+    protected function KeepHTMLBoxes(object $Configuration, string ...$Properties): bool
+    {
+        $Changed = false;
+        foreach ($Properties as $Property) {
+            if (!property_exists($Configuration, $Property)) {
+                $Configuration->{$Property} = true;
+                $Changed = true;
+            }
+        }
+        return $Changed;
+    }
+
+    /**
      * Meldet den Aufruf einer veralteten Instanz-Funktion (Alias mit altem Namen).
      *
      * @access protected
@@ -353,7 +376,7 @@ abstract class KodiBase extends IPSModuleStrict
     protected function DeprecatedFunction(string $OldFunction, string $NewFunction): void
     {
         // Kein trigger_error: Symcon verwirft dann den Rückgabewert der Instanz-Funktion (Aufrufer erhält false)
-        $this->LogMessage(sprintf($this->Translate('%s is deprecated and will be removed in version 3.20. Use %s instead.'), $OldFunction, $NewFunction), KL_WARNING);
+        $this->LogMessage(sprintf($this->Translate('%s is deprecated and will be removed in version 4.0. Use %s instead.'), $OldFunction, $NewFunction), KL_WARNING);
     }
 
     /**

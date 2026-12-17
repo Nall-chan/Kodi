@@ -35,7 +35,7 @@ Ermöglicht das Senden von Tastendrücken, Aktionen und Texteingaben an Kodi in 
 - Senden von Navigations- und Steuerungstastendrücken an Kodi.
 - Senden von Freitext-Eingaben an Kodi-Eingabefelder.
 - Eigene Instanz-Kachel als Fernbedienung für die Kachel-Visualisierung.
-- Anzeige eines virtuellen Remote-Bedienfeldes als HTML-Box.
+- Fernbedienung als HTML-Box für das WebFront.
 - Erkennung, ob Kodi aktuell eine Eingabe erwartet.
 
 ## 2. Voraussetzungen
@@ -58,22 +58,22 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 
 ![Konfigurationsseite](imgs/config.png)
 
-| Eigenschaft               | Name                  |   Typ   | Standardwert | Beschreibung                                        |
-| :------------------------ | :-------------------- | :-----: | :----------: | :-------------------------------------------------- |
-| Zeige SVG Remote          | showSVGRemote         | boolean |     true     | SVG-Fernbedienung anzeigen                          |
-| Remote-Layout             | RemoteId              | integer |      1       | 1 = vertikal, 2 = horizontal                        |
-| Zeige Texteingabe         | showTextInput         | boolean |     true     | Aktionsvariable zum Senden von Text an Kodi anlegen |
-| Zeige Navigationsbuttons  | showNavigationButtons | boolean |     true     | Navigationsschaltflächen anzeigen                   |
-| Zeige Steuerungbuttons    | showControlButtons    | boolean |     true     | Steuerungsschaltflächen anzeigen                    |
-| Zeige Eingabeaufforderung | showInputRequested    | boolean |     true     | Statusvariable bei ausstehender Eingabe anzeigen    |
-| Kodi System Instanz       | SystemInstanceID      | integer |      1       | Instanz `Kodi System` zum Einschalten per Kachel    |
-
-Beispiel:
+| Eigenschaft                | Name                  |   Typ   | Standardwert | Beschreibung                                                                                             |
+| :------------------------- | :-------------------- | :-----: | :----------: | :------------------------------------------------------------------------------------------------------- |
+| Zeige Texteingabe          | showTextInput         | boolean |     true     | Aktionsvariable zum Senden von Text an Kodi anlegen                                                      |
+| Zeige Navigationsbuttons   | showNavigationButtons | boolean |     true     | Navigationsschaltflächen anzeigen                                                                        |
+| Zeige Steuerungbuttons     | showControlButtons    | boolean |     true     | Steuerungsschaltflächen anzeigen                                                                         |
+| Zeige Eingabeaufforderung  | showInputRequested    | boolean |     true     | Statusvariable bei ausstehender Eingabe anzeigen                                                         |
+| Kodi System Instanz        | SystemInstanceID      | integer |      1       | Instanz `Kodi System` zum Einschalten per Kachel                                                         |
+| SVG-Fernsteuerung anzeigen | showSVGRemote         | boolean |    false     | Fernbedienung als HTML-Box für das WebFront                                                              |
+| Fernsteuerung              | RemoteId              | integer |      1       | Anordnung in der HTML-Box: 1 = vertikal, 2 = horizontal. Die eigene Kachel nutzt diese Eigenschaft nicht |
 
 Auswählbar sind nur Instanzen vom Typ [Kodi System](../KodiSystem/README.md). Wie Kodi eingeschaltet wird (Wake-on-LAN oder eine eigene Aktion), legt deren Konfiguration fest. Ohne Auswahl kann die Kachel Kodi nicht einschalten.
 
+Beispiel:
+
 ```php
-IPS_SetProperty(12345, 'showSVGRemote', false);
+IPS_SetProperty(12345, 'showSVGRemote', true);
 IPS_ApplyChanges(12345);
 ```
 
@@ -81,13 +81,13 @@ IPS_ApplyChanges(12345);
 
 Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der Instanz werden einzelne Variablen nicht angelegt.
 
-| Name             | Ident          |   Typ   | Beschreibung                                           |
-| :--------------- | :------------- | :-----: | :----------------------------------------------------- |
-| Fernsteuerung    | Remote         | string  | HTML-Box mit der SVG-Fernbedienung (Profil `~HTMLBox`) |
-| Navigation       | navremote      | integer | Navigationstasten (<, >, ^, v, OK, Zurück, Home)       |
-| Steuerung        | ctrlremote     | integer | Medientasten (<<, Menü, Play, Pause, Stop, >>)         |
-| Eingabe erwartet | inputrequested | boolean | Kodi wartet auf eine Texteingabe                       |
-| Eingabe senden   | inputtext      | string  | Text zur Eingabe in Kodi senden                        |
+| Name             | Ident          |   Typ   | Beschreibung                                                                             |
+| :--------------- | :------------- | :-----: | :--------------------------------------------------------------------------------------- |
+| Fernsteuerung    | Remote         | string  | HTML-Box mit der SVG-Fernbedienung (Profil `~HTMLBox`), nur bei eingeschalteter HTML-Box |
+| Navigation       | navremote      | integer | Navigationstasten (<, >, ^, v, OK, Zurück, Home)                                         |
+| Steuerung        | ctrlremote     | integer | Medientasten (<<, Menü, Play, Pause, Stop, >>)                                           |
+| Eingabe erwartet | inputrequested | boolean | Kodi wartet auf eine Texteingabe                                                         |
+| Eingabe senden   | inputtext      | string  | Text zur Eingabe in Kodi senden                                                          |
 
 ## 6. Visualisierung
 
@@ -107,11 +107,20 @@ Die Instanz hat eine eigene Kachel als Fernbedienung.
 > [!NOTE]  
 > Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
 
+Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
+
+![Kachel Fernbedienung 1 × 1](imgs/tile_instance_1x1.png)  
+![Kachel Fernbedienung 3 × 2](imgs/tile_instance_3x2.png)  
+![Kachel Fernbedienung 7 × 4](imgs/tile_instance_7x4.png)  
+![Kachel Fernbedienung maximiert](imgs/tile_instance_max.png)  
+
 **Statusvariablen:**
 
 ![Kachel Liste](imgs/tile_list.png)  
 
 ### WebFront Visualisierung
+
+Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheint die HTML-Box. Eingeschaltet wird sie in der Konfiguration im Bereich `HTML-Box (WebFront)` mit `SVG-Fernsteuerung anzeigen`. Bei neu angelegten Instanzen ist sie ausgeschaltet.
 
 ![Input WebFront](imgs/webfront.png)
 
@@ -262,7 +271,7 @@ KODIINPUT_SendText(12345, 'Test', false); // true
 
 ### 2. Spenden
 
-Die Library ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
+Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
 
 PayPal:  
 [![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://paypal.me/Nall4chan)
