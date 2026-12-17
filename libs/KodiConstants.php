@@ -96,6 +96,8 @@ class KodiTimers
     public const Watchdog = 'Watchdog';
     public const RefreshFavs = 'RefreshFavs';
     public const RefreshLists = 'RefreshLists';
+    public const RefreshTile = 'RefreshTile';
+    public const WaitForPVR = 'WaitForPVR';
     public const RequestStateAll = 'RequestStateAll';
     public const RequestStateSpeed = 'RequestStateSpeed';
     public const GetItem = 'GetItem';
@@ -136,6 +138,8 @@ class KodiActions
     public const TileEnable = 'TileEnable';
     public const TileKey = 'TileKey';
     public const TilePower = 'TilePower';
+    public const TileRecord = 'TileRecord';
+    public const TileScan = 'TileScan';
     public const TileText = 'TileText';
 }
 

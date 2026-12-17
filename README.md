@@ -196,13 +196,14 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 - Playlist: Eigene Instanz-Kachel mit Titelliste und Suche, ein Klick springt zum Titel.  
 - Favoriten: Eigene Instanz-Kachel mit Bildern, Filter (Medien, Fenster, Skripte) und Suche, ein Klick startet den Favoriten.  
 - Erweiterungen: Eigene Instanz-Kachel mit Bildern, Filter (Aktiv, Inaktiv), Suche und Schaltern zum Aktivieren und Ausführen.  
+- TV/Radio: Eigene Instanz-Kachel mit Kanälen, laufender und folgender Sendung, Aufnahmen und Suche, ein Klick schaltet um.  
 - Fernbedienung: Eigene Instanz-Kachel mit Steuerkreuz, Lautstärke, Medientasten, Schnellwahl (Filme, Serien, Musik, Favoriten) und Texteingabe. Die Taste für Ein/Aus öffnet das Ausschaltmenü von Kodi und schaltet bei ausgeschaltetem Kodi über die neu auswählbare Instanz `Kodi System` ein.  
 - Konfigurator: Gibt der Fernbedienung die Instanz `Kodi System` am gleichen Splitter vor.  
 
 **Änderungen**
 
 - Die Geräte-Module heißen ohne „Device“ (z. B. `Kodi Player` statt `KodiDevicePlayer`), die Modulnamen sind übersetzt. Das bisherige Modul „Kodi Eingabe“ heißt „Kodi Fernbedienung“. Bestehende Instanzen, Variablen und Funktionsnamen bleiben unverändert.  
-- Die HTML-Boxen bleiben erhalten. Favoriten, Erweiterungen und Playlist lesen ihre Daten jetzt auch bei ausgeschalteter HTML-Box, `KODIFAV_RefreshFavoriteList` liefert dann `true` statt `false`.  
+- Die HTML-Boxen bleiben erhalten. Favoriten, Erweiterungen, Playlist und TV/Radio lesen ihre Daten jetzt auch bei ausgeschalteter HTML-Box, `KODIFAV_RefreshFavoriteList` liefert dann `true` statt `false`.  
 - Splitter: Beim Neuladen des Moduls (z. B. nach einem Update) erscheint nur noch dann ein Fehler, wenn vorher eine Verbindung zu Kodi bestand.  
 - System: `KODISYS_WakeUp` und `KODISYS_Power` melden einen Fehler, wenn keine Aktion zum Einschalten ausgewählt ist.  
 
@@ -213,6 +214,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 **Fehlerbehebungen**
 
+- TV/Radio: Nach dem Start von Kodi blieben die Listen leer und es erschienen Fehler (-32100), weil Kodi TV und Radio erst einige Sekunden später bereitstellt. Das Modul wartet jetzt darauf und meldet erst nach 60 Sekunden einen Fehler.  
 - Playlist: Die Liste war nach dem Verbinden leer, obwohl Kodi eine Playlist abspielte.  
 - Playlist: Nach dem Entfernen eines Eintrags stimmten die Positionen der folgenden Einträge nicht mehr.  
 - Fernbedienung: „Menü“ der Statusvariable „Steuerung“ und die Auswurftaste der HTML-Box hatten keine Funktion.  

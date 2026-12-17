@@ -29,13 +29,41 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @property array $BroadcastItemList Alle Eigenschaften von Sendung-Items
  * @property array $RecordingItemList Alle Eigenschaften von Aufnahmen
  * @property array $TimerItemList Alle Eigenschaften von Timer
+ *
+ * @property string $PVRState Zustand von TV/Radio in Kodi (State*-Konstanten)
+ * @property int $PVRWaitUntil Zeitstempel, bis zu dem auf TV/Radio gewartet wird
+ * @property array $PVRProperties Zuletzt gelesene Eigenschaften (available, recording, scanning)
+ * @property array $PVRFeatures Fähigkeiten der PVR-Addons (record, scan)
+ * @property int $CurrentChannel ID des laufenden Senders, 0 wenn keiner läuft
+ * @property array $Multi_Channels Sender für die Kachel
+ * @property array $Multi_Recordings Aufnahmen für die Kachel
  */
 class KodiPVR extends KodiBase
 {
+    use \KodiBase\Tile;
+
     /** Präfixe der Eigenschaften für das Design der drei Tabellen. */
     public const TablePrefixTV = 'TV';
     public const TablePrefixRadio = 'Radio';
     public const TablePrefixRecording = 'Recording';
+
+    /** Zustände von TV/Radio in Kodi, die Kachel zeigt sie an. */
+    private const StateOffline = 'offline';
+    private const StateNone = 'none';
+    private const StateWaiting = 'waiting';
+    private const StateFailed = 'failed';
+    private const StateReady = 'ready';
+
+    /**
+     * Kodi nimmt Verbindungen an, bevor TV/Radio bereit ist (PVR-Anfragen enden dann mit -32100), und meldet den Wechsel
+     * nicht. Deshalb wird nach dem Verbinden nachgefragt: Abstand und längste Dauer in Sekunden.
+     */
+    private const WaitInterval = 5;
+    private const WaitTimeout = 60;
+
+    /** Abstand zum Einlesen der Listen in Sekunden, normal und während einer Sendersuche. */
+    private const RefreshInterval = 900;
+    private const RefreshIntervalScan = 60;
 
     /**
      * Die Tabellen der Instanz: alte Eigenschaft mit der ID des Konfigurations-Skripts (bis 3.02, nur noch in Migrate vorhanden),
@@ -174,6 +202,13 @@ class KodiPVR extends KodiBase
         $this->WebHookSecretTv = '';
         $this->WebHookSecretRadio = '';
         $this->WebHookSecretRecording = '';
+        $this->PVRState = self::StateOffline;
+        $this->PVRWaitUntil = 0;
+        $this->PVRProperties = [];
+        $this->PVRFeatures = [];
+        $this->CurrentChannel = 0;
+        $this->Multi_Channels = [];
+        $this->Multi_Recordings = [];
         $this->RegisterPropertyBoolean(KodiProperties::ShowIsAvailable, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowIsRecording, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowDoRecording, true);
@@ -189,6 +224,7 @@ class KodiPVR extends KodiBase
         $this->RegisterPropertyInteger(KodiProperties::ShowMaxRecording, 20);
         $this->RegisterPropertyInteger(KodiProperties::RecordingThumbSize, 100);
         $this->RegisterTimer(KodiTimers::RefreshLists, 0, 'KODIPVR_RefreshAll(' . $this->InstanceID . ');');
+        $this->RegisterTimer(KodiTimers::WaitForPVR, 0, 'IPS_RequestAction(' . $this->InstanceID . ', \'' . KodiTimers::WaitForPVR . '\', true);');
 
         foreach (self::Tables as $Prefix => $Table) {
             $this->RegisterTableProperties($Prefix, $this->GetDefaultPVRTable($Prefix));
@@ -285,16 +321,10 @@ class KodiPVR extends KodiBase
             $this->UnregisterHook(KodiHooks::Recordinglist . $this->InstanceID);
         }
 
-        if ($this->ReadPropertyBoolean(KodiProperties::ShowRecordinglist) || $this->ReadPropertyBoolean(KodiProperties::ShowRadioChannellist) || $this->ReadPropertyBoolean(KodiProperties::ShowTVChannellist)) {
-            if ($this->HasActiveParent()) {
-                $this->SetTimerInterval(KodiTimers::RefreshLists, 15 * 60 * 1000);
-            } else {
-                $this->SetTimerInterval(KodiTimers::RefreshLists, 0);
-            }
-        } else {
-            $this->SetTimerInterval(KodiTimers::RefreshLists, 0);
-        }
+        $this->RegisterTile();
         parent::ApplyChanges();
+        // Die Ereignisse des Players melden den laufenden Sender
+        $this->SetReceiveDataFilter('.*"Namespace":"(' . self::$Namespace . '|Player)".*');
     }
 
     /**
@@ -679,15 +709,36 @@ class KodiPVR extends KodiBase
     }
 
     /**
-     * IPS-Instanz-Funktion 'KODIPVR_RefreshAll'. Erzeugt alle HTML-Tabellen neu
+     * IPS-Instanz-Funktion 'KODIPVR_RefreshAll'. Liest Sender und Aufnahmen neu ein, aktualisiert die Kachel und erzeugt alle HTML-Tabellen neu.
      *
      * @access public
      */
     public function RefreshAll(): void
     {
-        $this->RefreshTVChannellist();
-        $this->RefreshRadioChannellist();
-        $this->RefreshRecordinglist();
+        if (!$this->RequestProperties(['properties' => static::$Properties])) {
+            return;
+        }
+        $this->SetTimerInterval(KodiTimers::WaitForPVR, 0);
+        $this->PVRState = self::StateReady;
+        $this->SetTimerInterval(KodiTimers::RefreshLists, (($this->PVRProperties['scanning'] ?? false) ? self::RefreshIntervalScan : self::RefreshInterval) * 1000);
+
+        $TV = $this->LoadChannels('tv');
+        $Radio = $this->LoadChannels('radio');
+        $Recordings = $this->GetRecordings();
+        if (($TV !== false) && ($Radio !== false)) {
+            $this->Multi_Channels = array_merge($this->GetTileChannels($TV, 'tv'), $this->GetTileChannels($Radio, 'radio'));
+        }
+        if ($Recordings !== false) {
+            $this->Multi_Recordings = $this->GetTileRecordings($Recordings);
+        }
+        $this->LoadFeatures();
+        $this->LoadCurrentChannel();
+        $this->PushTile();
+
+        // Die HTML-Tabellen laden jedes Bild einzeln, deshalb erst nach der Kachel
+        $this->RefreshTVChannellist($TV ?: []);
+        $this->RefreshRadioChannellist($Radio ?: []);
+        $this->RefreshRecordinglist($Recordings ?: []);
     }
 
     /**
@@ -733,6 +784,31 @@ class KodiPVR extends KodiBase
                 $this->UpdateFormField(self::Tables[self::TablePrefixRecording]['Panel'], 'visible', (bool) $Value);
                 $this->UpdateFormField('RecordingRow3', 'visible', (bool) $Value);
                 return;
+            case KodiTimers::WaitForPVR:
+                $this->WaitForPVR();
+                return;
+            case KodiActions::TileReload:
+                $this->PushTile();
+                return;
+            case KodiActions::TileImage:
+                $this->SendTileImage($Value);
+                return;
+            case KodiActions::TileRefresh:
+                $this->RefreshAll();
+                return;
+            case KodiActions::TileStart:
+                $this->StartTileItem($Value);
+                return;
+            case KodiActions::TileRecord:
+                if ($this->IsTileVariableSwitchable(KodiVariables::Record) && $this->Record((bool) $Value, 'current')) {
+                    $this->RefreshTileDelayed();
+                }
+                return;
+            case KodiActions::TileScan:
+                if ($this->IsTileVariableSwitchable(KodiVariables::Scan) && $this->Scan()) {
+                    $this->RefreshTileDelayed();
+                }
+                return;
             default:
                 trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
         }
@@ -758,14 +834,7 @@ class KodiPVR extends KodiBase
             return;
         }
         $this->SendDebug($_GET['TYP'] . ' HOOK', $_GET['ID'], 0);
-        $KodiData = new Kodi_RPC_Data('Player');
-        if ($_GET['TYP'] == 'recording') {
-            $KodiData->Open(['item' => ['recordingid' => (int) $_GET['ID']]]);
-        } else {
-            $KodiData->Open(['item' => ['channelid' => (int) $_GET['ID']]]);
-        }
-        $ret = $this->Send($KodiData);
-        echo $ret;
+        echo $this->Open($_GET['TYP'] == 'recording' ? 'recordingid' : 'channelid', (int) $_GET['ID']);
     }
 
     /**
@@ -777,25 +846,88 @@ class KodiPVR extends KodiBase
     protected function IOChangeState(int $State): void
     {
         $this->SetTimerInterval(KodiTimers::RefreshLists, 0);
+        $this->SetTimerInterval(KodiTimers::WaitForPVR, 0);
+        $this->PVRState = self::StateOffline;
+        $this->CurrentChannel = 0;
         if ($State == IS_ACTIVE) {
             if (!$this->PVRAvaiable()) {
                 $State = IS_EBASE + 1;
+                $this->PVRState = self::StateNone;
             }
         }
         $this->SetStatus($State);
-        parent::IOChangeState($State);
-        if ($State == IS_ACTIVE) {
-            $this->RefreshTVChannellist();
-            $this->RefreshRadioChannellist();
-            $this->RefreshRecordinglist();
-            if ($this->ReadPropertyBoolean(KodiProperties::ShowRecordinglist) || $this->ReadPropertyBoolean(KodiProperties::ShowRadioChannellist) || $this->ReadPropertyBoolean(KodiProperties::ShowTVChannellist)) {
-                $this->SetTimerInterval(KodiTimers::RefreshLists, 15 * 60 * 1000);
-            }
+        // Nicht parent::IOChangeState: Die Eigenschaften fragt WaitForPVR ab, weil TV/Radio beim Start von Kodi später bereit ist
+        $this->SendDebug('ParentChangeState', $State, 0);
+        if ($State != IS_ACTIVE) {
+            $this->PushTile();
+            return;
         }
+        $this->PVRState = self::StateWaiting;
+        $this->PVRWaitUntil = time() + self::WaitTimeout;
+        $this->WaitForPVR();
     }
     ################## PRIVATE
+
     /**
-     * Dekodiert die empfangenen Events und Antworten auf 'GetProperties'.
+     * Daten der Kachel (siehe KodiBase\Tile).
+     *
+     * @access protected
+     * @return array Die Daten der Kachel.
+     */
+    protected function GetTileData(): array
+    {
+        $State = $this->HasActiveParent() ? $this->PVRState : self::StateOffline;
+        $Channels = [];
+        foreach ($this->Multi_Channels ?: [] as $Channel) {
+            $Channel['img'] = $Channel['img'] == '' ? '' : $this->GetTileImageId($Channel['img']);
+            $Channels[] = $Channel;
+        }
+        $Recordings = [];
+        foreach ($this->Multi_Recordings ?: [] as $Recording) {
+            $Recording['img'] = $Recording['img'] == '' ? '' : $this->GetTileImageId($Recording['img']);
+            $Recordings[] = $Recording;
+        }
+        $Features = $this->PVRFeatures;
+        return [
+            'online'     => $State == self::StateReady,
+            'state'      => $State,
+            'channel'    => $this->CurrentChannel,
+            'record'     => ($Features['record'] ?? true) && $this->IsTileVariableSwitchable(KodiVariables::Record),
+            'scan'       => ($Features['scan'] ?? true) && $this->IsTileVariableSwitchable(KodiVariables::Scan),
+            'scanning'   => $this->PVRProperties['scanning'] ?? false,
+            'channels'   => $Channels,
+            'recordings' => $Recordings
+        ];
+    }
+
+    /**
+     * Texte der Kachel (siehe KodiBase\Tile).
+     *
+     * @access protected
+     * @return string[]
+     */
+    protected function GetTileTextKeys(): array
+    {
+        return [
+            'TV', 'Radio', 'Recordings', 'Channels', 'No channels', 'No matches', 'Now playing', 'Up next', 'Reload channels',
+            'Record', 'Stop recording', 'Recording is in progress', 'Start channel search', 'Channel search active',
+            'Kodi unreachable', 'TV and radio are starting', 'PVR not ready', 'No active PVR addon'
+        ];
+    }
+
+    /**
+     * Senderlogos und Bilder der Aufnahmen, welche die Kachel anfordern darf.
+     *
+     * @access protected
+     * @return string[]
+     */
+    protected function GetTileImagePaths(): array
+    {
+        return array_values(array_filter(array_merge(array_column($this->Multi_Channels ?: [], 'img'), array_column($this->Multi_Recordings ?: [], 'img'))));
+    }
+
+    /**
+     * Dekodiert die empfangenen Events des Players (laufender Sender) und Antworten auf 'GetProperties'.
      *
      * @access protected
      * @param string $Method RPC-Funktion ohne Namespace
@@ -805,8 +937,22 @@ class KodiPVR extends KodiBase
     {
         switch ($Method) {
             case 'GetProperties':
+                $Properties = $this->PVRProperties;
                 foreach ($KodiPayload as $param => $value) {
+                    $Properties[$param] = (bool) $value;
                     $this->SetValueBoolean($param, $value);
+                }
+                $this->PVRProperties = $Properties;
+                break;
+            case 'OnPlay':
+            case 'OnAVStart':
+            case 'OnAVChange':
+                $this->SetCurrentChannel($this->GetChannelId($KodiPayload));
+                break;
+            case 'OnStop':
+                // Beim Umschalten kann das Ende des alten Senders nach dem Start des neuen eintreffen
+                if (in_array($this->GetChannelId($KodiPayload), [0, $this->CurrentChannel], true)) {
+                    $this->SetCurrentChannel(0);
                 }
                 break;
             default:
@@ -825,6 +971,292 @@ class KodiPVR extends KodiBase
     protected function FilterChannels($Channel): bool
     {
         return !$Channel['hidden'];
+    }
+
+    /**
+     * Fragt nach, ob TV/Radio in Kodi bereit ist, und liest dann die Listen ein.
+     * Solange Kodi noch startet, ist die fehlgeschlagene Abfrage kein Fehler und wird still wiederholt.
+     * Erst nach Ablauf der Wartezeit wird genau ein Fehler gemeldet.
+     *
+     * @access private
+     */
+    private function WaitForPVR(): void
+    {
+        if (($this->PVRState != self::StateWaiting) || !$this->HasActiveParent()) {
+            $this->SetTimerInterval(KodiTimers::WaitForPVR, 0);
+            return;
+        }
+        $Error = '';
+        $this->PVRProperties = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$Error): bool
+        {
+            $Error = $errstr;
+            return true;
+        }, E_USER_NOTICE | E_USER_WARNING);
+        try {
+            $this->RequestProperties(['properties' => static::$Properties]);
+        } finally {
+            restore_error_handler();
+        }
+        // Während der Abfrage kann die Verbindung abgebrochen sein
+        if ($this->PVRState != self::StateWaiting) {
+            return;
+        }
+        if ($this->PVRProperties['available'] ?? false) {
+            $this->SetTimerInterval(KodiTimers::WaitForPVR, 0);
+            $this->RefreshAll();
+            return;
+        }
+        if (time() < $this->PVRWaitUntil) {
+            $this->SendDebug('WaitForPVR', $Error, 0);
+            $this->SetTimerInterval(KodiTimers::WaitForPVR, self::WaitInterval * 1000);
+            $this->PushTile();
+            return;
+        }
+        $this->SetTimerInterval(KodiTimers::WaitForPVR, 0);
+        $this->PVRState = self::StateFailed;
+        $this->PushTile();
+        trigger_error(trim(sprintf($this->Translate('TV and radio in Kodi were not ready after %d seconds.'), self::WaitTimeout) . ' ' . $Error), E_USER_NOTICE);
+    }
+
+    /**
+     * Liest alle Sender mit laufender und folgender Sendung.
+     *
+     * @access private
+     * @param string $ChannelTyp [enum 'tv', 'radio'] Kanaltyp welcher gelesen werden soll.
+     * @return false|array Die Sender oder false bei Fehler.
+     */
+    private function LoadChannels(string $ChannelTyp): false|array
+    {
+        $KodiData = new Kodi_RPC_Data(self::$Namespace);
+        $KodiData->GetChannels(['channelgroupid' => 'all' . $ChannelTyp, 'properties' => array_merge(static::$ChannelItemListFull, ['channelnumber', 'isrecording'])]);
+        $ret = $this->SendDirect($KodiData);
+        if (is_null($ret)) {
+            return false;
+        }
+        return $ret->limits->total > 0 ? $KodiData->ToArray($ret->channels) : [];
+    }
+
+    /**
+     * Liest, ob ein PVR-Addon aufnehmen und Sender suchen kann. Ohne Antwort (ältere Kodi-Version) bietet die Kachel beides an.
+     *
+     * @access private
+     */
+    private function LoadFeatures(): void
+    {
+        $Clients = false;
+        set_error_handler(static fn (): bool => true);
+        try {
+            $Clients = $this->GetClients();
+        } finally {
+            restore_error_handler();
+        }
+        $Features = ['record' => true, 'scan' => true];
+        if ($Clients !== false) {
+            $Features = ['record' => false, 'scan' => false];
+            foreach ($Clients as $Client) {
+                // Kodi nimmt einen laufenden Sender über einen Timer auf
+                $Features['record'] = $Features['record'] || (($Client['supportsrecordings'] ?? false) && ($Client['supportstimers'] ?? false));
+                $Features['scan'] = $Features['scan'] || ($Client['supportschannelscan'] ?? false);
+            }
+        }
+        $this->PVRFeatures = $Features;
+    }
+
+    /**
+     * Fragt den laufenden Sender ab. Danach melden ihn die Ereignisse des Players.
+     *
+     * @access private
+     */
+    private function LoadCurrentChannel(): void
+    {
+        $KodiData = new Kodi_RPC_Data('Player');
+        $KodiData->GetActivePlayers();
+        $Players = $this->SendDirect($KodiData);
+        $ChannelId = 0;
+        foreach (is_array($Players) ? $Players : [] as $Player) {
+            $KodiData = new Kodi_RPC_Data('Player');
+            $KodiData->GetItem(['playerid' => $Player->playerid]);
+            $ret = $this->SendDirect($KodiData);
+            $ChannelId = is_object($ret) ? $this->GetChannelId($ret) : 0;
+            if ($ChannelId > 0) {
+                break;
+            }
+        }
+        $this->CurrentChannel = $ChannelId;
+    }
+
+    /**
+     * Liefert die ID des Senders aus einem Ereignis des Players.
+     *
+     * @access private
+     * @param mixed $Payload Daten mit dem Feld `item`.
+     * @return int ID des Senders, 0 wenn kein Sender läuft.
+     */
+    private function GetChannelId(mixed $Payload): int
+    {
+        return (($Payload->item->type ?? '') == 'channel') ? (int) ($Payload->item->id ?? 0) : 0;
+    }
+
+    /**
+     * Übernimmt den laufenden Sender und zeigt ihn in der Kachel an.
+     *
+     * @access private
+     * @param int $ChannelId ID des Senders, 0 wenn keiner läuft.
+     */
+    private function SetCurrentChannel(int $ChannelId): void
+    {
+        if ($this->CurrentChannel !== $ChannelId) {
+            $this->CurrentChannel = $ChannelId;
+            $this->PushTileMessage(['type' => 'channel', 'id' => $ChannelId]);
+        }
+    }
+
+    /**
+     * Startet die Wiedergabe eines Senders oder einer Aufnahme.
+     *
+     * @access private
+     * @param string $Key `channelid` oder `recordingid`.
+     * @param int $Id Die ID des Senders oder der Aufnahme.
+     * @return mixed Die Antwort von Kodi, null bei Fehler.
+     */
+    private function Open(string $Key, int $Id): mixed
+    {
+        $KodiData = new Kodi_RPC_Data('Player');
+        $KodiData->Open(['item' => [$Key => $Id]]);
+        return $this->Send($KodiData);
+    }
+
+    /**
+     * Startet einen Eintrag aus der Kachel. Nur Einträge aus den Listen der Instanz sind erlaubt.
+     *
+     * @access private
+     * @param mixed $Value JSON-Text [Art, ID], RequestAction nimmt nur einfache Werte an.
+     */
+    private function StartTileItem(mixed $Value): void
+    {
+        $Request = is_string($Value) ? json_decode($Value, true) : null;
+        $Kind = $Request[0] ?? null;
+        $Id = $Request[1] ?? null;
+        $Items = match ($Kind) {
+            'channel'   => $this->Multi_Channels ?: [],
+            'recording' => $this->Multi_Recordings ?: [],
+            default     => []
+        };
+        if (!in_array($Id, array_column($Items, 'id'), true)) {
+            trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+            return;
+        }
+        $this->Open($Kind . 'id', $Id);
+    }
+
+    /**
+     * Liest die Daten der Kachel kurz nach einer Bedienung neu ein, Kodi startet Aufnahme und Suche verzögert.
+     *
+     * @access private
+     */
+    private function RefreshTileDelayed(): void
+    {
+        $this->RegisterOnceTimer(KodiTimers::RefreshTile, 'usleep(2000000); IPS_RequestAction(' . $this->InstanceID . ', \'' . KodiActions::TileRefresh . '\', true);');
+    }
+
+    /**
+     * Kürzt die Sender auf die Felder der Kachel. Versteckte Sender entfallen.
+     *
+     * @access private
+     * @param array $Channels Sender von Kodi.
+     * @param string $ChannelTyp [enum 'tv', 'radio'] Kanaltyp der Sender.
+     * @return array Sender für die Kachel (img ist der Pfad in Kodi).
+     */
+    private function GetTileChannels(array $Channels, string $ChannelTyp): array
+    {
+        $Result = [];
+        foreach ($Channels as $Channel) {
+            if ($Channel['hidden'] ?? false) {
+                continue;
+            }
+            $Result[] = [
+                'id'   => (int) $Channel['channelid'],
+                'type' => $ChannelTyp,
+                'no'   => (int) ($Channel['channelnumber'] ?? 0),
+                'name' => trim((string) ($Channel['label'] ?? $Channel['channel'] ?? '')),
+                'img'  => (string) ($Channel['thumbnail'] ?? ''),
+                'rec'  => (bool) ($Channel['isrecording'] ?? false),
+                'now'  => $this->GetTileBroadcast($Channel['broadcastnow'] ?? null),
+                'next' => $this->GetTileBroadcast($Channel['broadcastnext'] ?? null)
+            ];
+        }
+        return $Result;
+    }
+
+    /**
+     * Kürzt eine Sendung auf Titel, Beginn und Ende.
+     *
+     * @access private
+     * @param mixed $Broadcast Sendung von Kodi, null ohne Programmdaten.
+     * @return null|array Sendung für die Kachel oder null.
+     */
+    private function GetTileBroadcast(mixed $Broadcast): ?array
+    {
+        $Title = trim((string) ($Broadcast['title'] ?? ''));
+        $Start = $this->GetTimestamp($Broadcast['starttime'] ?? '');
+        $End = $this->GetTimestamp($Broadcast['endtime'] ?? '');
+        if (($Title == '') || ($End <= $Start)) {
+            return null;
+        }
+        $Episode = trim((string) ($Broadcast['episodename'] ?? ''));
+        return ['t' => $Title . ($Episode == '' ? '' : ' - ' . $Episode), 's' => $Start, 'e' => $End];
+    }
+
+    /**
+     * Kürzt die Aufnahmen auf die Felder der Kachel, neueste zuerst.
+     *
+     * @access private
+     * @param array $Recordings Aufnahmen von Kodi.
+     * @return array Aufnahmen für die Kachel (img ist der Pfad in Kodi).
+     */
+    private function GetTileRecordings(array $Recordings): array
+    {
+        $Result = [];
+        foreach ($Recordings as $Recording) {
+            $Result[] = [
+                'id'      => (int) $Recording['recordingid'],
+                'name'    => trim((string) ($Recording['title'] ?? '')) ?: (string) ($Recording['label'] ?? ''),
+                'channel' => (string) ($Recording['channel'] ?? ''),
+                'start'   => $this->GetTimestamp($Recording['starttime'] ?? ''),
+                'length'  => (int) ($Recording['runtime'] ?? 0),
+                'img'     => (string) ($Recording['art']['thumb'] ?? $Recording['icon'] ?? '')
+            ];
+        }
+        usort($Result, static fn (array $a, array $b): int => $b['start'] <=> $a['start']);
+        return $Result;
+    }
+
+    /**
+     * Wandelt eine Zeitangabe von Kodi (UTC) in einen Zeitstempel.
+     *
+     * @access private
+     * @param string $Time Zeit im Format `Y-m-d H:i:s`.
+     * @return int Der Zeitstempel, 0 ohne gültige Angabe.
+     */
+    private function GetTimestamp(string $Time): int
+    {
+        $DateTime = DateTime::createFromFormat('Y-m-d H:i:s', $Time, new DateTimeZone('UTC'));
+        return $DateTime === false ? 0 : $DateTime->getTimestamp();
+    }
+
+    /**
+     * Kürzt eine Liste auf die eingestellte Anzahl der HTML-Tabelle (0 = alle).
+     *
+     * @access private
+     * @param array $Items Die vollständige Liste.
+     * @param string $Property Eigenschaft mit der Anzahl.
+     * @return array Die gekürzte Liste.
+     */
+    private function LimitTableItems(array $Items, string $Property): array
+    {
+        $Max = $this->ReadPropertyInteger($Property);
+        return $Max > 0 ? array_slice($Items, 0, $Max) : $Items;
     }
 
     /**
@@ -856,27 +1288,16 @@ class KodiPVR extends KodiBase
      * Erzeugt aus der Liste der TV-Kanäle eine HTML-Tabelle für eine ~HTMLBox-Variable.
      *
      * @access private
+     * @param array $Channels Alle Kanäle aus Kodi, leer lässt die Tabelle unverändert.
      */
-    private function RefreshTVChannellist(): void
+    private function RefreshTVChannellist(array $Channels): void
     {
-        if (!$this->ReadPropertyBoolean(KodiProperties::ShowTVChannellist)) {
+        if ((count($Channels) == 0) || !$this->ReadPropertyBoolean(KodiProperties::ShowTVChannellist)) {
             return;
         }
         $Config = $this->GetTableConfig(self::TablePrefixTV);
 
-        $Max = $this->ReadPropertyInteger(KodiProperties::ShowMaxTVChannels);
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetChannels(['channelgroupid' => 'alltv', 'properties' => static::$ChannelItemListFull, 'limits' => ['end' => $Max]]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return;
-        }
-        if ($ret->limits->total == 0) {
-            return;
-        }
-        $Channels = $KodiData->ToArray($ret->channels);
-
-        $Data = array_filter($Channels, [$this, 'FilterChannels'], ARRAY_FILTER_USE_BOTH);
+        $Data = array_filter($this->LimitTableItems($Channels, KodiProperties::ShowMaxTVChannels), [$this, 'FilterChannels'], ARRAY_FILTER_USE_BOTH);
 
         $NewSecretTV = base64_encode(openssl_random_pseudo_bytes(12));
         $this->WebHookSecretTv = $NewSecretTV;
@@ -950,27 +1371,16 @@ class KodiPVR extends KodiBase
      * Erzeugt aus der Liste der Radio Kanäle eine HTML-Tabelle für eine ~HTMLBox-Variable.
      *
      * @access private
+     * @param array $Channels Alle Kanäle aus Kodi, leer lässt die Tabelle unverändert.
      */
-    private function RefreshRadioChannellist(): void
+    private function RefreshRadioChannellist(array $Channels): void
     {
-        if (!$this->ReadPropertyBoolean(KodiProperties::ShowRadioChannellist)) {
+        if ((count($Channels) == 0) || !$this->ReadPropertyBoolean(KodiProperties::ShowRadioChannellist)) {
             return;
         }
         $Config = $this->GetTableConfig(self::TablePrefixRadio);
 
-        $Max = $this->ReadPropertyInteger(KodiProperties::ShowMaxRadioChannels);
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetChannels(['channelgroupid' => 'allradio', 'properties' => static::$ChannelItemListFull, 'limits' => ['end' => $Max]]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return;
-        }
-        if ($ret->limits->total == 0) {
-            return;
-        }
-        $Channels = $KodiData->ToArray($ret->channels);
-
-        $Data = array_filter($Channels, [$this, 'FilterChannels'], ARRAY_FILTER_USE_BOTH);
+        $Data = array_filter($this->LimitTableItems($Channels, KodiProperties::ShowMaxRadioChannels), [$this, 'FilterChannels'], ARRAY_FILTER_USE_BOTH);
 
         $NewSecretRadio = base64_encode(openssl_random_pseudo_bytes(12));
         $this->WebHookSecretRadio = $NewSecretRadio;
@@ -1045,25 +1455,16 @@ class KodiPVR extends KodiBase
      * Erzeugt aus der Liste der Aufzeichnungen eine HTML-Tabelle für eine ~HTMLBox-Variable.
      *
      * @access private
+     * @param array $Recordings Alle Aufnahmen aus Kodi, leer lässt die Tabelle unverändert.
      */
-    private function RefreshRecordinglist(): void
+    private function RefreshRecordinglist(array $Recordings): void
     {
-        if (!$this->ReadPropertyBoolean(KodiProperties::ShowRecordinglist)) {
+        if ((count($Recordings) == 0) || !$this->ReadPropertyBoolean(KodiProperties::ShowRecordinglist)) {
             return;
         }
         $Config = $this->GetTableConfig(self::TablePrefixRecording);
 
-        $Max = $this->ReadPropertyInteger(KodiProperties::ShowMaxRecording);
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetRecordings(['properties' => static::$RecordingItemList, 'limits' => ['end' => $Max]]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return;
-        }
-        if ($ret->limits->total == 0) {
-            return;
-        }
-        $Data = $KodiData->ToArray($ret->recordings);
+        $Data = $this->LimitTableItems($Recordings, KodiProperties::ShowMaxRecording);
 
         $NewSecretRecording = base64_encode(openssl_random_pseudo_bytes(12));
         $this->WebHookSecretRecording = $NewSecretRecording;

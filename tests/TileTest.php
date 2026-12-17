@@ -14,6 +14,7 @@ use PHPUnit\Framework\TestCase;
 class TileTest extends TestCase
 {
     private const PlaylistGUID = '{7D73D0FF-0CC7-43D0-A196-0D6143E52756}';
+    private const PVRGUID = '{9D73D46E-7B80-4814-A7B2-31768DC6AB7E}';
     private const Items = [
         ['type' => 'song', 'title' => 'Eins', 'artist' => ['A', 'B'], 'album' => 'Album', 'duration' => 61, 'thumbnail' => 'image://one/'],
         ['type' => 'song', 'title' => 'Zwei </script>', 'artist' => [], 'albumartist' => ['C'], 'album' => '', 'duration' => 0, 'thumbnail' => 'image://one/'],
@@ -187,6 +188,163 @@ class TileTest extends TestCase
         foreach (['["plugin.c",true]', 'plugin.a', '[]', true] as $Value) {
             $this->Instance->RequestAction('TileEnable', $Value);
         }
+    }
+
+    public function testPVR(): void
+    {
+        $this->createInstance(self::PVRGUID);
+        $Broadcast = ['title' => 'Film', 'episodename' => 'Teil 1', 'starttime' => '2026-12-17 19:15:00', 'endtime' => '2026-12-17 20:45:00'];
+        $this->Instance->Multi_Channels = array_merge(
+            $this->call('GetTileChannels', [
+                ['channelid' => 5, 'label' => 'Eins', 'channelnumber' => 1, 'hidden' => false, 'thumbnail' => 'image://eins/', 'isrecording' => true, 'broadcastnow' => $Broadcast],
+                ['channelid' => 6, 'label' => 'Versteckt', 'hidden' => true, 'thumbnail' => '']
+            ], 'tv'),
+            $this->call('GetTileChannels', [['channelid' => 7, 'label' => 'Welle', 'hidden' => false, 'thumbnail' => '']], 'radio')
+        );
+        $this->Instance->Multi_Recordings = $this->call('GetTileRecordings', [
+            ['recordingid' => 1, 'title' => 'Alt', 'starttime' => '2026-01-01 00:00:00', 'runtime' => 60],
+            ['recordingid' => 2, 'title' => 'Neu', 'starttime' => '2026-02-01 00:00:00', 'runtime' => 90, 'art' => ['thumb' => 'image://neu/']]
+        ]);
+        $Data = $this->call('GetTileData');
+        $this->assertFalse($Data['online']);
+        $this->assertSame('offline', $Data['state']);
+        $this->assertSame([5, 7], array_column($Data['channels'], 'id'));
+        $this->assertSame(['tv', 'radio'], array_column($Data['channels'], 'type'));
+        // Kodi liefert die Zeiten in UTC
+        $this->assertSame(['t' => 'Film - Teil 1', 's' => gmmktime(19, 15, 0, 12, 17, 2026), 'e' => gmmktime(20, 45, 0, 12, 17, 2026)], $Data['channels'][0]['now']);
+        $this->assertNull($Data['channels'][0]['next']);
+        $this->assertSame(['Neu', 'Alt'], array_column($Data['recordings'], 'name'));
+        $this->assertSame(['image://eins/', 'image://neu/'], $this->call('GetTileImagePaths'));
+        $this->assertStringNotContainsString('image://', $this->Instance->GetVisualizationTile(), 'Pfade bleiben im Modul');
+
+        // Nur Einträge aus den Listen lassen sich starten
+        $Message = $this->Instance->Translate('Invalid Value.') . PHP_EOL;
+        $this->expectOutputString(str_repeat($Message, 6));
+        foreach (['["channel",6]', '["channel","5"]', '["recording",5]', '["file",5]', '5', 5] as $Value) {
+            $this->Instance->RequestAction('TileStart', $Value);
+        }
+    }
+
+    /**
+     * Der laufende Sender folgt den Ereignissen des Players.
+     */
+    public function testPVRCurrentChannel(): void
+    {
+        $this->createInstance(self::PVRGUID);
+        $Event = static fn (string $Type, int $Id): object => (object) ['item' => (object) ['type' => $Type, 'id' => $Id]];
+        $this->call('Decode', 'OnPlay', $Event('channel', 5));
+        $this->assertSame(5, $this->call('GetTileData')['channel']);
+        $this->call('Decode', 'OnPlay', $Event('channel', 7));
+        $this->call('Decode', 'OnStop', $Event('channel', 5));
+        $this->assertSame(7, $this->call('GetTileData')['channel'], 'Ende des alten Senders nach dem Umschalten');
+        $this->call('Decode', 'OnStop', $Event('channel', 7));
+        $this->assertSame(0, $this->call('GetTileData')['channel']);
+        $this->call('Decode', 'OnPlay', $Event('movie', 5));
+        $this->assertSame(0, $this->call('GetTileData')['channel']);
+    }
+
+    /**
+     * Nach dem Start von Kodi ist TV/Radio später bereit: still nachfragen, nach Ablauf der Wartezeit genau ein Fehler.
+     */
+    public function testPVRWaitsForKodi(): void
+    {
+        $Module = new class(0) extends KodiPVR {
+            public array $Buffers = [];
+            public array $Timers = [];
+            public array $Pushed = [];
+            public bool $Available = false;
+            public int $Refreshed = 0;
+
+            public function __construct(int $InstanceID)
+            {
+                $this->InstanceID = $InstanceID;
+            }
+
+            public function __set(string $Name, mixed $Value): void
+            {
+                $this->Buffers[$Name] = $Value;
+            }
+
+            public function &__get(string $Name): mixed
+            {
+                return $this->Buffers[$Name];
+            }
+
+            public function RefreshAll(): void
+            {
+                $this->Refreshed++;
+            }
+
+            public function Translate(string $Text): string
+            {
+                return $Text;
+            }
+
+            public function Wait(): void
+            {
+                (new ReflectionMethod(KodiPVR::class, 'WaitForPVR'))->invoke($this);
+            }
+
+            protected function HasActiveParent(): bool
+            {
+                return true;
+            }
+
+            protected function SetTimerInterval(string $Ident, int $Milliseconds): bool
+            {
+                $this->Timers[$Ident] = $Milliseconds;
+                return true;
+            }
+
+            protected function RequestProperties(array $Params): bool
+            {
+                if ($this->Available) {
+                    $this->PVRProperties = ['available' => true];
+                    return true;
+                }
+                trigger_error('Error (-32100)', E_USER_NOTICE);
+                return false;
+            }
+
+            protected function SendDebug(string $Message, mixed $Data, int $Format): bool
+            {
+                return true;
+            }
+
+            protected function PushTile(): void
+            {
+                $this->Pushed[] = $this->PVRState;
+            }
+        };
+        $Errors = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$Errors): bool
+        {
+            $Errors[] = $errstr;
+            return true;
+        });
+        try {
+            $Module->PVRState = 'waiting';
+            $Module->PVRWaitUntil = time() + 60;
+            $Module->Wait();
+            $this->assertSame([], $Errors, 'Während des Starts keine Meldung');
+            $this->assertSame(5000, $Module->Timers['WaitForPVR']);
+
+            $Module->Available = true;
+            $Module->Wait();
+            $this->assertSame(1, $Module->Refreshed);
+            $this->assertSame(0, $Module->Timers['WaitForPVR']);
+
+            $Module->Available = false;
+            $Module->PVRWaitUntil = time() - 1;
+            $Module->Wait();
+            $Module->Wait();
+        } finally {
+            restore_error_handler();
+        }
+        $this->assertSame(['TV and radio in Kodi were not ready after 60 seconds. Error (-32100)'], $Errors, 'Genau ein Fehler');
+        $this->assertSame(0, $Module->Timers['WaitForPVR']);
+        $this->assertSame(['waiting', 'failed'], $Module->Pushed);
+        $this->assertSame(1, $Module->Refreshed);
     }
 
     public function testRemote(): void

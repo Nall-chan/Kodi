@@ -37,6 +37,7 @@ Ermöglicht das Verwalten, Steuern und Darstellen von Live-TV/Radio, Aufnahmen u
 - Auslesen und Wiedergeben von Aufnahmen.
 - Steuern und Überwachen von Aufnahmen und Timern.
 - Kanalsuche / Scan ausführen.
+- Eigene Instanz-Kachel mit Kanälen, laufender und folgender Sendung und Aufnahmen für die Kachel-Visualisierung.
 
 ## 2. Voraussetzungen
 
@@ -110,6 +111,22 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 ## 6. Visualisierung
 
 ### Kachel Visualisierung
+
+Die Instanz hat eine eigene Kachel mit den Kanälen und Aufnahmen aus Kodi. Ein Klick schaltet auf den Kanal um bzw. startet die Aufnahme. Der laufende Kanal ist markiert.
+
+- In der kleinsten Größe (1 × 1) zeigt sie nur die Nummer und den Namen des laufenden Kanals, ohne Wiedergabe die Anzahl der Kanäle.
+- Liefert das PVR-Addon ein Programm (EPG), erscheint die laufende Sendung mit Fortschrittsbalken, mit genug Platz auch die folgende Sendung.
+- Mit genug Platz kommen die Auswahl `TV`, `Radio` und `Aufzeichnungen`, die Suche und `↻` dazu. Angeboten wird nur, was es in Kodi gibt.
+- `Aufnehmen` nimmt den laufenden Kanal auf, das Symbol mit der Antenne startet die Kanalsuche. Beides erscheint nur, wenn das PVR-Addon es unterstützt und die zugehörige Statusvariable (`Aufnahme aktueller Kanal` bzw. `Kanalsuche starten`) vorhanden und bedienbar ist.
+- Die Listen werden alle 15 Minuten neu gelesen, `↻` liest sie sofort neu ein.
+- Nach dem Start von Kodi dauert es einige Sekunden, bis TV und Radio bereit sind. So lange zeigt die Kachel `TV und Radio starten`.
+- Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
+- Die eigene Kachel hängt nicht von den Eigenschaften `Zeige TV-Kanalliste`, `Zeige Radio-Kanalliste` und `Zeige Aufnahmeliste` ab.
+
+> [!NOTE]  
+> Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+**Statusvariablen:**
 
 ![Kachel Liste](imgs/tile_list.png)  
 
@@ -321,7 +338,7 @@ Liefert `true` bei Erfolg, sonst `false`.
 void KODIPVR_RefreshAll(integer $InstanzID);
 ```
 
-Erzeugt alle HTML-Tabellen neu
+Liest Kanäle und Aufnahmen neu ein, aktualisiert die Kachel und erzeugt alle HTML-Tabellen neu.
 
 ---
 
