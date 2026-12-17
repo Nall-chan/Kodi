@@ -134,7 +134,7 @@ button.row:hover:not(:disabled, .busy) { background: var(--line); }
 .browse .crumb { display: flex; align-items: center; gap: 2px; flex: 1 1 auto; min-width: 0; font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--text); }
 /* Wird es eng, kürzen sich zuerst die übergeordneten Ebenen */
 .browse .crumb > * { flex: 0 3 auto; min-width: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.browse .crumb .here { flex-shrink: 1; }
+.browse .crumb .here { flex-shrink: 1; padding: 4px; }
 .browse .crumb > :first-child { flex-shrink: 0; max-width: 40%; }
 .browse .crumb .sep { flex-shrink: 0; min-width: 0; color: var(--muted); }
 .browse .crumb button { padding: 4px; border-radius: 8px; font-size: inherit; color: var(--muted); }
