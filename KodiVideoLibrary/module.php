@@ -207,12 +207,9 @@ class KodiVideoLibrary extends KodiBase
      */
     public function ApplyChanges(): void
     {
-        $this->RegisterProfileIntegerEx(KodiProfiles::Action, '', '', '', [
-            [0, $this->Translate('Execute'), '', -1]
-        ]);
-
+        $Button = KodiPresentations::Button($this->Translate('Execute'));
         if ($this->ReadPropertyBoolean(KodiProperties::ShowDoScan)) {
-            $this->RegisterVariableInteger(KodiVariables::DoScan, $this->Translate('Search for new / changed content'), KodiProfiles::Action, 1);
+            $this->RegisterVariableInteger(KodiVariables::DoScan, $this->Translate('Search for new / changed content'), $Button, 1);
             $this->EnableAction(KodiVariables::DoScan);
         } else {
             $this->UnregisterVariable(KodiVariables::DoScan);
@@ -225,7 +222,7 @@ class KodiVideoLibrary extends KodiBase
         }
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowDoClean)) {
-            $this->RegisterVariableInteger(KodiVariables::DoClean, $this->Translate('Clean up the database'), KodiProfiles::Action, 3);
+            $this->RegisterVariableInteger(KodiVariables::DoClean, $this->Translate('Clean up the database'), $Button, 3);
             $this->EnableAction(KodiVariables::DoClean);
         } else {
             $this->UnregisterVariable(KodiVariables::DoClean);
@@ -237,6 +234,7 @@ class KodiVideoLibrary extends KodiBase
             $this->UnregisterVariable(KodiVariables::Clean);
         }
 
+        $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
         parent::ApplyChanges();
     }
 
@@ -313,16 +311,7 @@ class KodiVideoLibrary extends KodiBase
      */
     public function GetEpisodes(): false|array
     {
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetEpisodes(['properties' => static::$EpisodeItemListSmall]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return false;
-        }
-        if ($ret->limits->total > 0) {
-            return $KodiData->ToArray($ret->episodes);
-        }
-        return [];
+        return $this->GetFullList('GetEpisodes', static::$EpisodeItemListSmall, 'episodes', 'KODIVIDEOLIB_GetEpisodesEx');
     }
 
     /**
@@ -407,16 +396,7 @@ class KodiVideoLibrary extends KodiBase
      */
     public function GetMovies(): false|array
     {
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetMovies(['properties' => $this->ListFields(static::$MovieItemList)]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return false;
-        }
-        if ($ret->limits->total > 0) {
-            return $KodiData->ToArray($ret->movies);
-        }
-        return [];
+        return $this->GetFullList('GetMovies', $this->ListFields(static::$MovieItemList), 'movies', 'KODIVIDEOLIB_GetMoviesEx');
     }
 
     /**
@@ -458,16 +438,7 @@ class KodiVideoLibrary extends KodiBase
      */
     public function GetMovieSets(): false|array
     {
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetMovieSets(['properties' => static::$SetItemList]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return false;
-        }
-        if ($ret->limits->total > 0) {
-            return $KodiData->ToArray($ret->sets);
-        }
-        return [];
+        return $this->GetFullList('GetMovieSets', static::$SetItemList, 'sets', 'KODIVIDEOLIB_GetMovieSetsEx');
     }
 
     /**
@@ -509,16 +480,7 @@ class KodiVideoLibrary extends KodiBase
      */
     public function GetMusicVideos(): false|array
     {
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetMusicVideos(['properties' => $this->ListFields(static::$MusicVideoItemList)]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return false;
-        }
-        if ($ret->limits->total > 0) {
-            return $KodiData->ToArray($ret->musicvideos);
-        }
-        return [];
+        return $this->GetFullList('GetMusicVideos', $this->ListFields(static::$MusicVideoItemList), 'musicvideos', 'KODIVIDEOLIB_GetMusicVideosEx');
     }
 
     /**
@@ -682,16 +644,7 @@ class KodiVideoLibrary extends KodiBase
      */
     public function GetTVShows(): false|array
     {
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetTVShows(['properties' => $this->ListFields(static::$TvShowItemList)]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return false;
-        }
-        if ($ret->limits->total > 0) {
-            return $KodiData->ToArray($ret->tvshows);
-        }
-        return [];
+        return $this->GetFullList('GetTVShows', $this->ListFields(static::$TvShowItemList), 'tvshows', 'KODIVIDEOLIB_GetTVShowsEx');
     }
 
     /**

@@ -118,7 +118,7 @@ bool KODIAPP_SetVolume(integer $InstanzID, integer $Value);
 Setzt die Lautstärke (0 - 100).  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Value`: Neue Lautstärke
+- `$Value`: Neue Lautstärke in Prozent, ganze Zahl von `0` (stumm) bis `100` (voll).
 
 Hinweis: Werte außerhalb von 0 bis 100 (getestet: 150) lehnt Kodi mit -32602 ab.
 
@@ -211,11 +211,10 @@ $Profile = KODIAPP_GetCurrentProfile(12345);
 bool KODIAPP_RequestState(integer $InstanzID, string $Ident);
 ```
 
-Fordert den Wert einer Statusvariable an.  
-Es ist der Ident der Statusvariable zu übergeben (`Volume`, `Mute`, `Name`, `Version`).  
+Fragt Werte von Kodi ab und aktualisiert die zugehörigen Statusvariablen.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Ident`: Enthält den Names des "properties" welches angefordert werden soll.
+- `$Ident`: `volume`, `muted`, `name`, `version` oder `ALL` für alle Werte (Groß- und Kleinschreibung beachten).
 
 ## 8. Aktionen
 

@@ -25,7 +25,9 @@
             "Kodi unreachable.": "Kodi ist nicht erreichbar.",
             "Error (%d) on %s: %s": "Fehler (%d) bei %s: %s",
             "%s is deprecated and will be removed in version 4.0. Use %s instead.": "%s ist veraltet und wird in Version 4.0 entfernt. Bitte %s verwenden.",
-            "Start must be 0 or higher and count must be 1 or higher.": "Start muss 0 oder größer und die Anzahl 1 oder größer sein."
+            "Start must be 0 or higher and count must be 1 or higher.": "Start muss 0 oder größer und die Anzahl 1 oder größer sein.",
+            "The page is too large. Please reduce the number of entries.": "Die Seite ist zu groß. Bitte die Anzahl der Einträge verringern.",
+            "The list with %d entries is too large. Please use %s to read it page by page.": "Die Liste mit %d Einträgen ist zu groß. Bitte %s verwenden, um sie seitenweise zu lesen."
         }
     }
 }

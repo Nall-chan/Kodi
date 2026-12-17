@@ -71,7 +71,7 @@ Die Liste im Aktionsbereich zeigt alle von Kodi gemeldeten und von Symcon steuer
 - Das Symbol in der Spalte `Hilfe` zeigt bei einem Klick die Hilfe von Kodi zu dieser Einstellung an (nur vorhanden, wenn Kodi einen Hilfetext liefert).
 - Die Spalte `Variablen-ID` zeigt die ID der Statusvariable, sofern eine angelegt wurde.
 - Das Stift-Symbol in der Spalte `Erzeugen` legt nach einer Rückfrage die Statusvariable zur Einstellung an. Es wird nur angezeigt, wenn noch keine Variable existiert und die Einstellung als Variable abbildbar ist.
-- Das Mülleimer-Symbol in der Spalte `Löschen` löscht nach einer Rückfrage die Statusvariable der Einstellung wieder. Es wird nur angezeigt, wenn eine Variable existiert. Ein dazu angelegtes Profil wird mit entfernt.
+- Das Mülleimer-Symbol in der Spalte `Löschen` löscht nach einer Rückfrage die Statusvariable der Einstellung wieder. Es wird nur angezeigt, wenn eine Variable existiert. Ein von einer älteren Version dazu angelegtes Profil wird mit entfernt.
 
 ## 5. Statusvariablen
 
@@ -151,7 +151,8 @@ bool KODISETTINGS_SetSettingValueString(integer $InstanzID, string $Setting, str
 Schreibt den Wert in die angegebene Einstellung (`$Setting`).  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Value`: Der Wert der zu schreibenden Einstellung.
+- `$Setting`: Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
+- `$Value`: Der neue Wert. Erlaubte Werte und Grenzen stehen in `KODISETTINGS_GetSettings` bei der Einstellung.
 
 Hinweis: Der Typ muss zur Einstellung passen: `slideshow.staytime` ist eine Ganzzahl, `SetSettingValueBoolean`, `SetSettingValueString` und `SetSettingValueFloat` wurden von Kodi mit -32602 "Invalid params" abgelehnt. Ein Wert außerhalb des erlaubten Bereichs (getestet: 9999) meldet die Funktion mit "Fehler beim setzen der Einstellung.".
 
@@ -171,7 +172,7 @@ bool KODISETTINGS_SetSettingValueFloat(integer $InstanzID, string $Setting, floa
 Setzt eine Einstellung vom Typ number (Kommazahl).  
 
 - `$Setting`: Die Id der Einstellung (`id`) aus `KODISETTINGS_GetSettings`.
-- `$Value`: Der Wert der zu schreibenden Einstellung.
+- `$Value`: Der neue Wert als Kommazahl. Erlaubte Grenzen stehen in `KODISETTINGS_GetSettings` bei der Einstellung.
 
 Rückgabe: True bei Erfolg, false bei Fehler.
 
@@ -200,7 +201,7 @@ mixed KODISETTINGS_GetSkinSettingValue(integer $InstanzID, string $Setting);
 
 Liefert den Wert einer Einstellung des aktiven Skins.  
 
-- `$Setting`: Die Id der Skin-Einstellung (aus GetSkinSettings).
+- `$Setting`: Die Id der Skin-Einstellung (`id`) aus `KODISETTINGS_GetSkinSettings`. Welche es gibt, hängt vom aktiven Skin ab.
 
 Rückgabe: Wert (bool oder string) oder NULL bei Fehler.
 
@@ -220,10 +221,17 @@ bool KODISETTINGS_SetSkinSettingValueBoolean(integer $InstanzID, string $Setting
 
 Setzt eine boolesche Einstellung des aktiven Skins.  
 
-- `$Setting`: Die Id der Skin-Einstellung (aus GetSkinSettings).
-- `$Value`: Der neue Wert.
+- `$Setting`: Die Id der Skin-Einstellung (`id`) aus `KODISETTINGS_GetSkinSettings`. Welche es gibt, hängt vom aktiven Skin ab.
+- `$Value`: `true` oder `false`. Nur für Einstellungen mit `type` = `boolean`.
 
 Rückgabe: True bei Erfolg, false bei Fehler.
+
+Beispiel:
+
+```php
+KODISETTINGS_SetSkinSettingValueBoolean(12345, 'AutoScroll', true); // true
+// KODISETTINGS_GetSkinSettingValue(12345, 'AutoScroll') liefert danach true
+```
 
 ---
 
@@ -233,8 +241,8 @@ bool KODISETTINGS_SetSkinSettingValueString(integer $InstanzID, string $Setting,
 
 Setzt eine Text-Einstellung des aktiven Skins.  
 
-- `$Setting`: Die Id der Skin-Einstellung (aus GetSkinSettings).
-- `$Value`: Der neue Wert.
+- `$Setting`: Die Id der Skin-Einstellung (`id`) aus `KODISETTINGS_GetSkinSettings`. Welche es gibt, hängt vom aktiven Skin ab.
+- `$Value`: Der neue Text. Nur für Einstellungen mit `type` = `string`.
 
 Rückgabe: True bei Erfolg, false bei Fehler.
 

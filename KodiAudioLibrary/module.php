@@ -144,12 +144,9 @@ class KodiAudioLibrary extends KodiBase
      */
     public function ApplyChanges(): void
     {
-        $this->RegisterProfileIntegerEx(KodiProfiles::Action, '', '', '', [
-            [0, $this->Translate('Execute'), '', -1]
-        ]);
-
+        $Button = KodiPresentations::Button($this->Translate('Execute'));
         if ($this->ReadPropertyBoolean(KodiProperties::ShowDoScan)) {
-            $this->RegisterVariableInteger(KodiVariables::DoScan, $this->Translate('Search for new / changed content'), KodiProfiles::Action, 1);
+            $this->RegisterVariableInteger(KodiVariables::DoScan, $this->Translate('Search for new / changed content'), $Button, 1);
             $this->EnableAction(KodiVariables::DoScan);
         } else {
             $this->UnregisterVariable(KodiVariables::DoScan);
@@ -162,7 +159,7 @@ class KodiAudioLibrary extends KodiBase
         }
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowDoClean)) {
-            $this->RegisterVariableInteger(KodiVariables::DoClean, $this->Translate('Clean up the database'), KodiProfiles::Action, 3);
+            $this->RegisterVariableInteger(KodiVariables::DoClean, $this->Translate('Clean up the database'), $Button, 3);
             $this->EnableAction(KodiVariables::DoClean);
         } else {
             $this->UnregisterVariable(KodiVariables::DoClean);
@@ -174,6 +171,7 @@ class KodiAudioLibrary extends KodiBase
             $this->UnregisterVariable(KodiVariables::Clean);
         }
 
+        $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
         parent::ApplyChanges();
     }
 
@@ -250,16 +248,7 @@ class KodiAudioLibrary extends KodiBase
      */
     public function GetAlbums(): false|array
     {
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetAlbums(['properties' => static::$AlbumItemListSmall]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return false;
-        }
-        if ($ret->limits->total > 0) {
-            return $KodiData->ToArray($ret->albums);
-        }
-        return [];
+        return $this->GetFullList('GetAlbums', static::$AlbumItemListSmall, 'albums', 'KODIAUDIOLIB_GetAlbumsEx');
     }
 
     /**
@@ -301,16 +290,7 @@ class KodiAudioLibrary extends KodiBase
      */
     public function GetArtists(): false|array
     {
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetArtists(['properties' => static::$ArtistItemList]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return false;
-        }
-        if ($ret->limits->total > 0) {
-            return $KodiData->ToArray($ret->artists);
-        }
-        return [];
+        return $this->GetFullList('GetArtists', static::$ArtistItemList, 'artists', 'KODIAUDIOLIB_GetArtistsEx');
     }
 
     /**
@@ -471,16 +451,20 @@ class KodiAudioLibrary extends KodiBase
      */
     public function GetRecentlyPlayedSongs(): false|array
     {
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetRecentlyPlayedSongs(['properties' => static::$SongItemList]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return false;
-        }
-        if ($ret->limits->total > 0) {
-            return $KodiData->ToArray($ret->songs);
-        }
-        return [];
+        return $this->GetFullList('GetRecentlyPlayedSongs', static::$SongItemList, 'songs', 'KODIAUDIOLIB_GetRecentlyPlayedSongsEx');
+    }
+
+    /**
+     * IPS-Instanz-Funktion 'KODIAUDIOLIB_GetRecentlyPlayedSongsEx'. Liest eine Seite der zuletzt gespielten Lieder (für große Bibliotheken).
+     *
+     * @access public
+     * @param int $Start Index des ersten gelieferten Eintrags (beginnend bei 0).
+     * @param int $Count Maximale Anzahl der gelieferten Einträge.
+     * @return false|array Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+     */
+    public function GetRecentlyPlayedSongsEx(int $Start, int $Count): false|array
+    {
+        return $this->GetListPage('GetRecentlyPlayedSongs', static::$SongItemList, 'songs', $Start, $Count);
     }
 
     /**
@@ -509,16 +493,7 @@ class KodiAudioLibrary extends KodiBase
      */
     public function GetSongs(): false|array
     {
-        $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->GetSongs(['properties' => static::$SongItemList]);
-        $ret = $this->SendDirect($KodiData);
-        if (is_null($ret)) {
-            return false;
-        }
-        if ($ret->limits->total > 0) {
-            return $KodiData->ToArray($ret->songs);
-        }
-        return [];
+        return $this->GetFullList('GetSongs', static::$SongItemList, 'songs', 'KODIAUDIOLIB_GetSongsEx');
     }
 
     /**

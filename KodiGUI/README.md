@@ -128,7 +128,7 @@ bool KODIGUI_ActivateWindow(integer $InstanzID, string $Window);
 Aktiviert ein bestimmtes Fenster in Kodi.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Window`: Das zu aktivierende Fenster
+- `$Window`: Name des Fensters, z. B. `home`, `videos`, `music`, `pictures`, `programs`, `tvchannels`, `tvguide`, `radiochannels`, `radioguide`, `favouritesbrowser`, `filemanager`, `weather`, `systeminfo`, `settings` oder `shutdownmenu`.
 
 Hinweis: Ein unbekannter Fenstername wird von Kodi mit -32602 abgelehnt.
 
@@ -146,8 +146,8 @@ bool KODIGUI_ActivateWindowEx(integer $InstanzID, string $Window, string $Parame
 
 Aktiviert ein Fenster mit einem Parameter (z.B. einem Pfad oder einer Datenbank-URL wie musicdb://albums/).  
 
-- `$Window`: Das zu aktivierende Fenster
-- `$Parameter`: Der Parameter für das Fenster
+- `$Window`: Name des Fensters, z. B. `home`, `videos`, `music`, `pictures`, `programs`, `tvchannels`, `tvguide`, `radiochannels`, `radioguide`, `favouritesbrowser`, `filemanager`, `weather`, `systeminfo`, `settings` oder `shutdownmenu`.
+- `$Parameter`: Ziel innerhalb des Fensters: ein Name wie `movietitles`, ein Pfad oder eine Datenbank-URL wie `musicdb://albums/235/`.
 
 Rückgabe: true bei Erfolg, sonst false.
 
@@ -219,7 +219,7 @@ false|array KODIGUI_GetInfoLabels(integer $InstanzID, array $Labels);
 
 Liest InfoLabels von Kodi aus (z.B. 'System.BuildVersion', 'Player.Title', 'Weather.Temperature').  
 
-- `$Labels`: Liste der InfoLabels.
+- `$Labels`: Array mit den Namen der InfoLabels. Alle Namen stehen in der [Dokumentation von Kodi](https://kodi.wiki/view/InfoLabels).
 
 Rückgabe: Array InfoLabel => Wert (String) oder false bei Fehler.
 
@@ -240,7 +240,7 @@ false|array KODIGUI_GetInfoBooleans(integer $InstanzID, array $Booleans);
 
 Liest boolesche Bedingungen von Kodi aus (z.B. 'Player.Playing', 'System.ScreenSaverActive').  
 
-- `$Booleans`: Liste der Bedingungen.
+- `$Booleans`: Array mit den Namen der Bedingungen. Alle Namen stehen in der [Dokumentation von Kodi](https://kodi.wiki/view/List_of_boolean_conditions).
 
 Rückgabe: Array Bedingung => Wert oder false bei Fehler.
 
@@ -257,11 +257,10 @@ $Werte = KODIGUI_GetInfoBooleans(12345, ['System.ScreenSaverActive', 'Player.Has
 bool KODIGUI_RequestState(integer $InstanzID, string $Ident);
 ```
 
-Fordert den Wert einer Statusvariable an.  
-Es ist der Ident der Statusvariable zu übergeben (`CurrentWindow`, `CurrentControl`, `Skin`, `Fullscreen`).  
+Fragt Werte von Kodi ab und aktualisiert die zugehörigen Statusvariablen.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Ident`: Enthält den Names des "properties" welches angefordert werden soll.
+- `$Ident`: `currentwindow`, `currentcontrol`, `skin`, `fullscreen` oder `ALL` für alle Werte (Groß- und Kleinschreibung beachten).
 
 ## 8. Aktionen
 

@@ -320,7 +320,7 @@ class KodiInput extends KodiBase
         }
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowNavigationButtons)) {
-            $this->RegisterProfileIntegerEx(KodiProfiles::Navigation, '', '', '', [
+            $this->RegisterVariableInteger(KodiVariables::NavRemote, $this->Translate('Navigation'), KodiPresentations::Selection([
                 [1, '<', '', -1],
                 [2, '>', '', -1],
                 [3, '^', '', -1],
@@ -328,23 +328,21 @@ class KodiInput extends KodiBase
                 [5, 'OK', '', -1],
                 [6, $this->Translate('Back'), '', -1],
                 [7, 'Home', '', -1]
-            ]);
-            $this->RegisterVariableInteger(KodiVariables::NavRemote, $this->Translate('Navigation'), KodiProfiles::Navigation, 2);
+            ]), 2);
             $this->EnableAction(KodiVariables::NavRemote);
         } else {
             $this->UnregisterVariable(KodiVariables::NavRemote);
         }
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowControlButtons)) {
-            $this->RegisterProfileIntegerEx(KodiProfiles::Control, '', '', '', [
+            $this->RegisterVariableInteger(KodiVariables::CtrlRemote, $this->Translate('Control'), KodiPresentations::Selection([
                 [1, '<<', '', -1],
                 [2, $this->Translate('Menu'), '', -1],
                 [3, 'Play', '', -1],
                 [4, 'Pause', '', -1],
                 [5, 'Stop', '', -1],
                 [6, '>>', '', -1]
-            ]);
-            $this->RegisterVariableInteger(KodiVariables::CtrlRemote, $this->Translate('Control'), KodiProfiles::Control, 3);
+            ]), 3);
             $this->EnableAction(KodiVariables::CtrlRemote);
         } else {
             $this->UnregisterVariable(KodiVariables::CtrlRemote);
@@ -367,6 +365,9 @@ class KodiInput extends KodiBase
         }
 
         $this->RegisterTile();
+        // bis Version 3.12 genutzt
+        $this->UnregisterLegacyProfile(KodiProfiles::Navigation);
+        $this->UnregisterLegacyProfile(KodiProfiles::Control);
         parent::ApplyChanges();
         // Vorhandene Referenzen hat parent::ApplyChanges entfernt
         if ($this->GetSystemInstance() > 0) {

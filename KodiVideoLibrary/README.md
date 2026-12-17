@@ -150,7 +150,7 @@ array|false KODIVIDEOLIB_GetMovies(integer $InstanzID);
 Liest alle Filme aus.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
-Hinweis: Bei einer großen Bibliothek überschreitet die Rückgabe das Limit von 1 MB für Instanz-Funktionen ("Output-Buffer exceeds Limit", Rückgabe `false`). Dann `GetMoviesEx` mit Start und Anzahl verwenden.
+Hinweis: Die Rückgabe von Instanz-Funktionen ist auf 1 MB begrenzt. Passt die Liste nicht hinein, meldet die Funktion „Die Liste mit … Einträgen ist zu groß“ und liefert `false`. Dann `KODIVIDEOLIB_GetMoviesEx` verwenden.
 
 ---
 
@@ -160,8 +160,8 @@ false|array KODIVIDEOLIB_GetMoviesEx(integer $InstanzID, integer $Start, integer
 
 Liest eine Seite der Filme (für große Bibliotheken).  
 
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
+- `$Start`: Nummer des ersten Eintrags, `0` ist der Anfang der Liste. Für die nächste Seite `$Start` um `$Count` erhöhen, bis `total` erreicht ist.
+- `$Count`: Höchstzahl der Einträge pro Seite (mindestens `1`). Passt die Seite nicht in die Rückgabe (1 MB), meldet die Funktion „Die Seite ist zu groß“; dann `$Count` verringern.
 
 Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
 
@@ -181,7 +181,7 @@ array|false KODIVIDEOLIB_GetMovieDetails(integer $InstanzID, integer $MovieId);
 Liest die Eigenschaften eines Films aus.  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 
-- `$MovieId`: MovieID des zu lesenden Films.
+- `$MovieId`: Die Id des Films (`movieid`) aus `KODIVIDEOLIB_GetMovies`.
 
 Hinweis: Eine unbekannte ID meldet Kodi als Fehler -32602 "Invalid params".
 
@@ -199,7 +199,7 @@ false|array KODIVIDEOLIB_GetRecentlyAddedMovies(integer $InstanzID);
 
 Liest die Eigenschaften der zuletzt hinzugefügten Filme aus.  
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+Rückgabe: Array mit den Daten oder `false` bei Fehler.
 
 Beispiel:
 
@@ -216,7 +216,7 @@ false|array KODIVIDEOLIB_GetMovieSets(integer $InstanzID);
 
 Liest die Eigenschaften aller Film-Sets.  
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+Rückgabe: Array mit den Daten oder `false` bei Fehler.
 
 Beispiel:
 
@@ -233,8 +233,8 @@ false|array KODIVIDEOLIB_GetMovieSetsEx(integer $InstanzID, integer $Start, inte
 
 Liest eine Seite der Film-Sets (für große Bibliotheken).  
 
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
+- `$Start`: Nummer des ersten Eintrags, `0` ist der Anfang der Liste. Für die nächste Seite `$Start` um `$Count` erhöhen, bis `total` erreicht ist.
+- `$Count`: Höchstzahl der Einträge pro Seite (mindestens `1`). Passt die Seite nicht in die Rückgabe (1 MB), meldet die Funktion „Die Seite ist zu groß“; dann `$Count` verringern.
 
 Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
 
@@ -253,9 +253,9 @@ false|array KODIVIDEOLIB_GetMovieSetDetails(integer $InstanzID, integer $SetId);
 
 Liest die Eigenschaften eines Film-Sets aus.  
 
-- `$SetId`: SetId des zu lesenden Film-Sets.
+- `$SetId`: Die Id des Film-Sets (`setid`) aus `KODIVIDEOLIB_GetMovieSets`.
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+Rückgabe: Array mit den Daten oder `false` bei Fehler.
 
 Beispiel:
 
@@ -273,7 +273,7 @@ array|false KODIVIDEOLIB_GetTVShows(integer $InstanzID);
 Liest alle TV-Serien aus.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
-Hinweis: Bei einer großen Bibliothek überschreitet die Rückgabe das Limit von 1 MB für Instanz-Funktionen ("Output-Buffer exceeds Limit", Rückgabe `false`). Dann `GetTVShowsEx` mit Start und Anzahl verwenden.
+Hinweis: Die Rückgabe von Instanz-Funktionen ist auf 1 MB begrenzt. Passt die Liste nicht hinein, meldet die Funktion „Die Liste mit … Einträgen ist zu groß“ und liefert `false`. Dann `KODIVIDEOLIB_GetTVShowsEx` verwenden.
 
 ---
 
@@ -283,8 +283,8 @@ false|array KODIVIDEOLIB_GetTVShowsEx(integer $InstanzID, integer $Start, intege
 
 Liest eine Seite der TV-Serien (für große Bibliotheken).  
 
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
+- `$Start`: Nummer des ersten Eintrags, `0` ist der Anfang der Liste. Für die nächste Seite `$Start` um `$Count` erhöhen, bis `total` erreicht ist.
+- `$Count`: Höchstzahl der Einträge pro Seite (mindestens `1`). Passt die Seite nicht in die Rückgabe (1 MB), meldet die Funktion „Die Seite ist zu groß“; dann `$Count` verringern.
 
 Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
 
@@ -304,7 +304,7 @@ array|false KODIVIDEOLIB_GetTVShowDetails(integer $InstanzID, integer $TvShowId)
 Liest die Eigenschaften einer TV-Serie aus.  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 
-- `$TvShowId`: TvShowId der zu lesenden TV-Serie.
+- `$TvShowId`: Die Id der Serie (`tvshowid`) aus `KODIVIDEOLIB_GetTVShows`.
 
 Beispiel:
 
@@ -320,7 +320,7 @@ false|array KODIVIDEOLIB_GetInProgressTVShows(integer $InstanzID);
 
 Liest die Eigenschaften aller angefangenen TV-Serien aus.  
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+Rückgabe: Array mit den Daten oder `false` bei Fehler.
 
 Beispiel:
 
@@ -337,9 +337,9 @@ false|array KODIVIDEOLIB_GetSeasons(integer $InstanzID, integer $TvShowId);
 
 Liest die Eigenschaften aller Staffeln einer TV-Serie aus.  
 
-- `$TvShowId`: TvShowId der zu lesenden Serie.
+- `$TvShowId`: Die Id der Serie (`tvshowid`) aus `KODIVIDEOLIB_GetTVShows`.
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+Rückgabe: Array mit den Daten oder `false` bei Fehler.
 
 Beispiel:
 
@@ -356,9 +356,9 @@ false|array KODIVIDEOLIB_GetSeasonDetails(integer $InstanzID, integer $SeasonId)
 
 Liest die Eigenschaften einer Staffel aus.  
 
-- `$SeasonId`: SeasonId der zu lesenden Staffel (aus GetSeasons, nicht die Staffelnummer).
+- `$SeasonId`: Die Id der Staffel (`seasonid`) aus `KODIVIDEOLIB_GetSeasons`, nicht die Staffelnummer.
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+Rückgabe: Array mit den Daten oder `false` bei Fehler.
 
 Beispiel:
 
@@ -376,7 +376,7 @@ array|false KODIVIDEOLIB_GetEpisodes(integer $InstanzID);
 Liest alle Episoden aus.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
-Hinweis: Der Aufruf lief im Test nicht in einer vertretbaren Zeit durch (Abbruch nach über 60 Sekunden). Bei großen Bibliotheken `GetEpisodesEx` mit Start und Anzahl verwenden.
+Hinweis: Die Rückgabe von Instanz-Funktionen ist auf 1 MB begrenzt. Passt die Liste nicht hinein, meldet die Funktion „Die Liste mit … Einträgen ist zu groß“ und liefert `false`. Dann `KODIVIDEOLIB_GetEpisodesEx` verwenden. Bei sehr vielen Episoden dauert schon das Lesen einer Seite mehrere Sekunden.
 
 ---
 
@@ -386,8 +386,8 @@ false|array KODIVIDEOLIB_GetEpisodesEx(integer $InstanzID, integer $Start, integ
 
 Liest eine Seite der Episoden (für große Bibliotheken).  
 
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
+- `$Start`: Nummer des ersten Eintrags, `0` ist der Anfang der Liste. Für die nächste Seite `$Start` um `$Count` erhöhen, bis `total` erreicht ist.
+- `$Count`: Höchstzahl der Einträge pro Seite (mindestens `1`). Passt die Seite nicht in die Rückgabe (1 MB), meldet die Funktion „Die Seite ist zu groß“; dann `$Count` verringern.
 
 Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
 
@@ -407,7 +407,7 @@ array|false KODIVIDEOLIB_GetEpisodeDetails(integer $InstanzID, integer $EpisodeI
 Liest die Eigenschaften einer Episode aus.  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 
-- `$EpisodeId`: EpisodenID der zu lesenden Episode.
+- `$EpisodeId`: Die Id der Episode (`episodeid`) aus `KODIVIDEOLIB_GetEpisodes` bzw. `KODIVIDEOLIB_GetEpisodesEx`.
 
 Beispiel:
 
@@ -423,7 +423,7 @@ false|array KODIVIDEOLIB_GetRecentlyAddedEpisodes(integer $InstanzID);
 
 Liest die Eigenschaften der zuletzt hinzugefügten Episoden aus.  
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+Rückgabe: Array mit den Daten oder `false` bei Fehler.
 
 Beispiel:
 
@@ -440,7 +440,7 @@ false|array KODIVIDEOLIB_GetMusicVideos(integer $InstanzID);
 
 Liest die Eigenschaften aller Musikvideos.  
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+Rückgabe: Array mit den Daten oder `false` bei Fehler.
 
 Beispiel:
 
@@ -457,8 +457,8 @@ false|array KODIVIDEOLIB_GetMusicVideosEx(integer $InstanzID, integer $Start, in
 
 Liest eine Seite der Musikvideos (für große Bibliotheken).  
 
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
+- `$Start`: Nummer des ersten Eintrags, `0` ist der Anfang der Liste. Für die nächste Seite `$Start` um `$Count` erhöhen, bis `total` erreicht ist.
+- `$Count`: Höchstzahl der Einträge pro Seite (mindestens `1`). Passt die Seite nicht in die Rückgabe (1 MB), meldet die Funktion „Die Seite ist zu groß“; dann `$Count` verringern.
 
 Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
 
@@ -477,9 +477,9 @@ false|array KODIVIDEOLIB_GetMusicVideoDetails(integer $InstanzID, integer $Music
 
 Liest die Eigenschaften eines Musikvideos aus.  
 
-- `$MusicVideoId`: MusicVideoId des zu lesenden Musikvideos.
+- `$MusicVideoId`: Die Id des Musikvideos (`musicvideoid`) aus `KODIVIDEOLIB_GetMusicVideos`.
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+Rückgabe: Array mit den Daten oder `false` bei Fehler.
 
 Beispiel:
 
@@ -495,7 +495,7 @@ false|array KODIVIDEOLIB_GetRecentlyAddedMusicVideos(integer $InstanzID);
 
 Liest die Eigenschaften der zuletzt hinzugefügten Filme aus.  
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+Rückgabe: Array mit den Daten oder `false` bei Fehler.
 
 Beispiel:
 
@@ -510,13 +510,12 @@ $Videos = KODIVIDEOLIB_GetRecentlyAddedMusicVideos(12345); // 3 Einträge
 false|array KODIVIDEOLIB_GetGenres(integer $InstanzID, string $Type);
 ```
 
-Liest die Eigenschaften aller Genres aus.  
-enum["movie"=Filme, "tvshow"=Serien, "musicvideo"=Musikvideos]  
-* @return array | bool Array mit den Daten oder false bei Fehlern.  
+Liest alle Genres eines Medientyps aus.  
+Liefert ein Array bei Erfolg, sonst `false`.
 
-- `$Type`: Der Typ der zu suchenden Genres.
+- `$Type`: Medientyp: `movie` (Filme), `tvshow` (Serien) oder `musicvideo` (Musikvideos).
 
-Hinweis: Gültige Werte für `$Type`: `movie`, `tvshow` und `musicvideo`; ein anderer Wert wird von Kodi mit -32602 ("Received value does not match any of the defined enum values") abgelehnt.
+Hinweis: Ein anderer Wert wird von Kodi mit -32602 ("Received value does not match any of the defined enum values") abgelehnt.
 
 Beispiel:
 
@@ -532,13 +531,12 @@ false|array KODIVIDEOLIB_GetTags(integer $InstanzID, string $Type);
 ```
 
 Liest alle Tags eines Medientyps aus.  
-enum["movie"=Filme, "tvshow"=Serien, "musicvideo"=Musikvideos]  
 
-- `$Type`: Der Typ der Medien.
+- `$Type`: Medientyp: `movie` (Filme), `tvshow` (Serien) oder `musicvideo` (Musikvideos).
 
-Rückgabe: | bool Array mit den Daten oder false bei Fehlern.
+Rückgabe: Array mit den Daten oder `false` bei Fehler.
 
-Hinweis: Gültige Werte für `$Type`: `movie`, `tvshow` und `musicvideo`. Gibt es keine Tags, ist die Rückgabe ein leeres Array (im Test bei `tvshow` und `musicvideo`).
+Hinweis: Gibt es keine Tags, ist die Rückgabe ein leeres Array (im Test bei `tvshow` und `musicvideo`).
 
 Beispiel:
 

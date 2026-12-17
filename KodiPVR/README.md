@@ -142,6 +142,7 @@ Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
 
 ![Kachel HTML-Box TV Kanäle](imgs/tile_html_TVChannellist.png)  
 ![Kachel HTML-Box Radio Kanäle](imgs/tile_html_RadioChannellist.png)  
+![Kachel HTML-Box Aufnahmen](imgs/tile_html_Recordinglist.png)  
 
 ### WebFront Visualisierung
 
@@ -199,7 +200,7 @@ false|array KODIPVR_GetChannelGroups(integer $InstanzID, string $ChannelTyp);
 
 Liest alle Kanalgruppen.  
 
-- `$ChannelTyp`: [enum 'tv', 'radio'] Kanaltyp welcher gelesen werden soll.
+- `$ChannelTyp`: Kanaltyp: `tv` oder `radio`.
 
 Rückgabe: Ein Array mit den Daten oder FALSE bei Fehler.
 
@@ -379,7 +380,8 @@ bool KODIPVR_Record(integer $InstanzID, bool $Record, string $Channel);
 Startet (`$Record = true`) oder stoppt (`$Record = false`) eine Aufnahme auf dem angegebenen Kanal.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Channel`: Kanalname.
+- `$Record`: `true` startet, `false` beendet die Aufnahme.
+- `$Channel`: `current` für den laufenden Kanal oder die Id des Kanals (`channelid`) aus `KODIPVR_GetChannels`. Ein Kanalname ist nicht möglich.
 
 ### Sonstiges
 
@@ -404,9 +406,9 @@ Liest Kanäle und Aufnahmen neu ein, aktualisiert die Kachel und erzeugt alle HT
 bool KODIPVR_RequestState(integer $InstanzID, string $Ident);
 ```
 
-Frage eine oder mehrere Properties eines Namespace ab.  
+Fragt Werte von Kodi ab und aktualisiert die zugehörigen Statusvariablen.  
 
-- `$Ident`: Enthält den Names des 'properties' welches angefordert werden soll.
+- `$Ident`: `available` (TV/Radio verfügbar), `recording` (Aufnahme läuft), `scanning` (Kanalsuche läuft) oder `ALL` für alle Werte.
 
 Rückgabe: true bei erfolgreicher Ausführung, sonst false.
 

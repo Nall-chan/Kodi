@@ -8,6 +8,7 @@ eval('declare(strict_types=1);namespace KodiBase {?>' . file_get_contents(__DIR_
 eval('declare(strict_types=1);namespace KodiBase {?>' . file_get_contents(__DIR__ . '/../libs/helper/AttributeArrayHelper.php') . '}');
 
 require_once __DIR__ . '/KodiConstants.php';  // Konstanten
+require_once __DIR__ . '/KodiPresentations.php';  // Darstellungen der Statusvariablen
 require_once __DIR__ . '/DebugHelper.php';  // diverse Klassen
 require_once __DIR__ . '/KodiRPCClass.php';  // diverse Klassen
 require_once __DIR__ . '/HTMLTableHelper.php';  // HTML-Tabellen
@@ -51,6 +52,11 @@ abstract class KodiBase extends IPSModuleStrict
             \KodiBase\InstanceStatus::RegisterParent as IORegisterParent;
             \KodiBase\InstanceStatus::RequestAction as IORequestAction;
         }
+
+    /** Größte Rückgabe einer Instanz-Funktion als JSON in Byte (1 MB, abzüglich einer Reserve) */
+    protected const MaxResultSize = 1047552;
+    /** Einträge je Anfrage beim Lesen vollständiger Listen */
+    protected const ListPageSize = 500;
 
     protected static $Namespace;
     protected static $PartialProperties;
@@ -337,10 +343,52 @@ abstract class KodiBase extends IPSModuleStrict
         if (is_null($ret)) {
             return false;
         }
-        return [
+        $Page = [
             'total' => (int) $ret->limits->total,
             'items' => property_exists($ret, $ResultKey) ? $KodiData->ToArray($ret->{$ResultKey}) : []
         ];
+        if (strlen((string) json_encode($Page)) > self::MaxResultSize) {
+            trigger_error($this->Translate('The page is too large. Please reduce the number of entries.'), E_USER_NOTICE);
+            return false;
+        }
+        return $Page;
+    }
+
+    /**
+     * Liest eine vollständige Liste aus einer Kodi-Datenbank. Die Liste wird seitenweise gelesen, damit große
+     * Bibliotheken weder den Speicher füllen noch das Zeitlimit überschreiten. Passt das Ergebnis nicht in die Rückgabe
+     * einer Instanz-Funktion (1 MB), wird abgebrochen und auf die Funktion zum seitenweisen Lesen verwiesen.
+     *
+     * @access protected
+     * @param string $Method RPC-Methode im Namespace des Moduls, z.B. 'GetMovies'.
+     * @param array $Fields Die anzufordernden Felder.
+     * @param string $ResultKey Schlüssel der Liste in der Antwort, z.B. 'movies'.
+     * @param string $PageFunction Instanz-Funktion zum seitenweisen Lesen, z.B. 'KODIVIDEOLIB_GetMoviesEx'.
+     * @return false|array Array mit den Einträgen oder false bei Fehler.
+     */
+    protected function GetFullList(string $Method, array $Fields, string $ResultKey, string $PageFunction): false|array
+    {
+        $Items = [];
+        $Size = 0;
+        do {
+            $Start = count($Items);
+            $KodiData = new Kodi_RPC_Data(static::$Namespace, $Method, ['properties' => $Fields, 'limits' => ['start' => $Start, 'end' => $Start + self::ListPageSize]]);
+            $ret = $this->SendDirect($KodiData);
+            if (is_null($ret)) {
+                return false;
+            }
+            $Page = property_exists($ret, $ResultKey) ? $KodiData->ToArray($ret->{$ResultKey}) : [];
+            $Total = (int) $ret->limits->total;
+            $Size += strlen((string) json_encode($Page));
+            // Bei sehr langen Listen steht schon nach der ersten Seite fest, dass das Ergebnis nicht passt (Hochrechnung mit Reserve)
+            $Expected = (count($Page) > 0) ? $Size / ($Start + count($Page)) * $Total : 0;
+            if (($Size > self::MaxResultSize) || ($Expected > 2 * self::MaxResultSize)) {
+                trigger_error(sprintf($this->Translate('The list with %d entries is too large. Please use %s to read it page by page.'), $Total, $PageFunction), E_USER_NOTICE);
+                return false;
+            }
+            array_push($Items, ...array_values($Page));
+        } while ((count($Page) > 0) && (count($Items) < $Total));
+        return $Items;
     }
 
     /**
@@ -658,6 +706,24 @@ abstract class KodiBase extends IPSModuleStrict
             return true;
         }
         return false;
+    }
+
+    /**
+     * Entfernt ein bis Version 3.12 genutztes Profil, sofern es keine Variable mehr verwendet.
+     * UnregisterProfile prüft die Variablen der eigenen Instanz nicht, der Nutzer kann das Profil
+     * dort aber als eigenes Profil eingetragen haben.
+     *
+     * @access protected
+     * @param string $Name Der Name des Profils.
+     */
+    protected function UnregisterLegacyProfile(string $Name): void
+    {
+        foreach (IPS_GetVariableList() as $VariableId) {
+            if (IPS_GetVariable($VariableId)['VariableCustomProfile'] == $Name) {
+                return;
+            }
+        }
+        $this->UnregisterProfile($Name);
     }
 
     /**

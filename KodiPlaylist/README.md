@@ -186,11 +186,11 @@ $Listen = KODIPLAYLIST_GetPlaylists(12345); // 3 Einträge
 false|array KODIPLAYLIST_GetItem(integer $InstanzID, integer $Index);
 ```
 
-Gibt ein Eintrag der Playlist zurück.  
+Liest einen Eintrag der Playlist.  
 
-- `$Index`: Index des Items welche gelesen werden soll.
+- `$Index`: Position des Eintrags in der Playlist (beginnend bei `0`).
 
-Rückgabe: Das Array mit den Eigenschaften des Item, im Fehlerfall `false`.
+Rückgabe: Array mit einem Element, das die Eigenschaften des Eintrags enthält, im Fehlerfall `false`.
 
 Beispiel:
 
@@ -284,7 +284,7 @@ Fügt in der Playlist alle Items eines Artist ein.
 Alle anderen Einträge werden automatisch nach hinten verschoben.  
 
 - `$ArtistId`: Die Id des Künstlers (`artistid`) aus `KODIAUDIOLIB_GetArtists`.
-- `$Position`: Startposition des Album in der Playlist.
+- `$Position`: Position, ab der eingefügt wird (beginnend bei `0`, `0` = vor dem ersten Titel).
 
 Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
 
@@ -307,7 +307,7 @@ Fügt in der Playlist alle Item eines Verzeichnisses ein.
 Alle anderen Einträge werden automatisch nach hinten verschoben.  
 
 - `$Directory`: Pfad des Verzeichnisses aus Sicht von Kodi, z.B. aus `KODIFILES_GetSources`.
-- `$Position`: Startposition des Album in der Playlist.
+- `$Position`: Position, ab der eingefügt wird (beginnend bei `0`, `0` = vor dem ersten Titel).
 
 Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
 
@@ -321,7 +321,7 @@ Fügt in der Playlist alle Item eines Verzeichnisses, sowie dessen Unterverzeich
 Alle anderen Einträge werden automatisch nach hinten verschoben.  
 
 - `$Directory`: Pfad des Verzeichnisses aus Sicht von Kodi, z.B. aus `KODIFILES_GetSources`.
-- `$Position`: Startposition des Album in der Playlist.
+- `$Position`: Position, ab der eingefügt wird (beginnend bei `0`, `0` = vor dem ersten Titel).
 
 Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
 
@@ -335,7 +335,7 @@ Fügt in der Playlist eine Episode ein.
 Alle anderen Einträge werden automatisch nach hinten verschoben.  
 
 - `$EpisodeId`: Die Id der Episode (`episodeid`) aus `KODIVIDEOLIB_GetEpisodes`.
-- `$Position`: Startposition des Album in der Playlist.
+- `$Position`: Position, ab der eingefügt wird (beginnend bei `0`, `0` = vor dem ersten Titel).
 
 Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
 
@@ -349,7 +349,7 @@ Fügt in der Playlist eine komplettes Genre ein.
 Alle anderen Einträge werden automatisch nach hinten verschoben.  
 
 - `$GenreId`: Die Id des Genres (`genreid`) aus `KODIAUDIOLIB_GetGenres` bzw. `KODIVIDEOLIB_GetGenres`.
-- `$Position`: Startposition des Album in der Playlist.
+- `$Position`: Position, ab der eingefügt wird (beginnend bei `0`, `0` = vor dem ersten Titel).
 
 Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
 
@@ -363,7 +363,7 @@ Fügt in der Playlist ein Filme ein.
 Alle anderen Einträge werden automatisch nach hinten verschoben.  
 
 - `$MovieId`: Die Id des Films (`movieid`) aus `KODIVIDEOLIB_GetMovies`.
-- `$Position`: Startposition des Album in der Playlist.
+- `$Position`: Position, ab der eingefügt wird (beginnend bei `0`, `0` = vor dem ersten Titel).
 
 Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
 
@@ -377,7 +377,7 @@ Fügt in der Playlist ein Musicvideo ein.
 Alle anderen Einträge werden automatisch nach hinten verschoben.  
 
 - `$MusicvideoId`: Die Id des Musikvideos (`musicvideoid`) aus `KODIVIDEOLIB_GetMusicVideos`.
-- `$Position`: Startposition des Album in der Playlist.
+- `$Position`: Position, ab der eingefügt wird (beginnend bei `0`, `0` = vor dem ersten Titel).
 
 Rückgabe: TRUE bei erfolgreicher Ausführung, sonst FALSE.
 
@@ -393,7 +393,7 @@ Fügt Einträge an einer bestimmten Position in die Playlist ein.
 Liefert `true` bei Erfolg, sonst `false`.
 
 - `$SongId`: Die Id des Songs (`songid`) aus `KODIAUDIOLIB_GetSongs`.
-- `$Position`: Position in der Playlist, an der eingefügt wird (beginnend bei 0).
+- `$Position`: Position, ab der eingefügt wird (beginnend bei `0`, `0` = vor dem ersten Titel).
 - `$AlbumId`: Die Id des Albums (`albumid`) aus `KODIAUDIOLIB_GetAlbums`.
 - `$File`: Pfad der Datei aus Sicht von Kodi, z.B. aus `KODIFILES_GetDirectory`.
 
@@ -406,7 +406,7 @@ bool KODIPLAYLIST_Remove(integer $InstanzID, integer $Position);
 Entfernt einen Eintrag an der angegebenen Position aus der Playlist.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Position`: Position in der Playlist, an der eingefügt wird (beginnend bei 0).
+- `$Position`: Position des zu entfernenden Eintrags (beginnend bei `0`).
 
 Hinweis: Der Index wird nicht geprüft: auch `Remove(12345, 99999)` lieferte `true`.
 
@@ -425,8 +425,8 @@ bool KODIPLAYLIST_Swap(integer $InstanzID, integer $Position1, integer $Position
 Tauscht zwei Einträge innerhalb der Playlist.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Position1`: | $Position2 Positionen der Einträge welche untereinander getauscht werden.
-- `$Position2`: Die zweite Position in der Playlist.
+- `$Position1`: Position des ersten Eintrags (beginnend bei `0`).
+- `$Position2`: Position des zweiten Eintrags (beginnend bei `0`).
 
 Beispiel:
 

@@ -208,6 +208,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 - TV/Radio: Eigene Instanz-Kachel mit Kanälen, laufender und folgender Sendung, Aufnahmen und Suche, ein Klick schaltet um.  
 - Fernbedienung: Eigene Instanz-Kachel mit Steuerkreuz, Lautstärke, Medientasten, Schnellwahl (Filme, Serien, Musik, Favoriten) und Texteingabe. Die Taste für Ein/Aus öffnet das Ausschaltmenü von Kodi und schaltet bei ausgeschaltetem Kodi über die neu auswählbare Instanz `Kodi System` ein.  
 - Konfigurator: Gibt der Fernbedienung die Instanz `Kodi System` am gleichen Splitter vor.  
+- Audio-Datenbank: `KODIAUDIOLIB_GetRecentlyPlayedSongsEx` liest die zuletzt gespielten Songs seitenweise.  
 
 **Änderungen**
 
@@ -215,11 +216,16 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 - Die Einstellungen der HTML-Boxen stehen in den Formularen im Bereich `HTML-Box (WebFront)`. Favoriten, Erweiterungen, Playlist und TV/Radio lesen ihre Daten jetzt auch bei ausgeschalteter HTML-Box, `KODIFAV_RefreshFavoriteList` liefert dann `true` statt `false`.  
 - Splitter: Beim Neuladen des Moduls (z. B. nach einem Update) erscheint nur noch dann ein Fehler, wenn vorher eine Verbindung zu Kodi bestand.  
 - System: `KODISYS_WakeUp` und `KODISYS_Power` melden einen Fehler, wenn keine Aktion zum Einschalten ausgewählt ist.  
+- Player: `Play`, `Pause` und `Stop` melden ohne Wiedergabe einheitlich „Player nicht aktiv“. `Play` startet dann die Playlist des Players, sofern sie nicht leer ist.  
+- Audio- und Video-Datenbank: Ist eine Liste (z. B. `GetSongs`, `GetMovies`, `GetEpisodes`) zu groß für die Rückgabe, nennt die Fehlermeldung die Funktion zum seitenweisen Lesen. Bisher endeten die Aufrufe mit einem Speicherfehler oder liefen sehr lange.  
+- Statusvariablen nutzen Darstellungen statt eigener Profile (z. B. Geschwindigkeit, Audiospur, Untertitel, Playlist-Position und die Variablen mit „Ausführen“). Nicht mehr verwendete Profile des Moduls werden entfernt, selbst eingetragene Profile bleiben erhalten.  
+- Einstellungen: Vorhandene Statusvariablen behalten ihr Profil, neu angelegte erhalten eine Darstellung.  
 
 **Behobene falsche Werte in Statusvariablen**
 
 - Fernbedienung „Eingabe erwartet“ blieb nach dem Ende der Eingabe eingeschaltet.  
 - Player: Die Laufzeit blieb stehen, wenn beim Verbinden schon eine Wiedergabe lief.  
+- TV/Radio: Die HTML-Box der Aufnahmen zeigte die Startzeit in UTC statt in Ortszeit.  
 
 **Fehlerbehebungen**
 
@@ -229,6 +235,8 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 - Playlist: Nach dem Entfernen eines Eintrags stimmten die Positionen der folgenden Einträge nicht mehr.  
 - Fernbedienung: „Menü“ der Statusvariable „Steuerung“ und die Auswurftaste der HTML-Box hatten keine Funktion.  
 - System: Die Schaltfläche „Ausschalten“ im Formular schaltete ein.  
+- Player: Nach dem Verbinden galt jeder Player als aktiv, auch wenn nichts lief. Liefen Diashow und Musik gleichzeitig, wurde nur ein Player erkannt.  
+- TV/Radio: `KODIPVR_Record` mit einer Kanal-ID lehnte Kodi ab.  
 
 **Version 3.12:**  
 

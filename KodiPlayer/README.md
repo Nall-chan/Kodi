@@ -207,8 +207,10 @@ bool KODIPLAYER_Pause(integer $InstanzID);
 bool KODIPLAYER_Stop(integer $InstanzID);
 ```
 
-Steuert die Wiedergabe.  
+Steuert die Wiedergabe. `Play` setzt eine pausierte Wiedergabe fort. Läuft nichts, startet `Play` die Playlist des Players.  
 Liefert `true` bei Erfolg, sonst `false`.
+
+Hinweis: Ohne laufende oder pausierte Wiedergabe melden `Pause` und `Stop` „Player nicht aktiv“, `Play` nur bei leerer Playlist.
 
 Beispiel:
 
@@ -252,7 +254,8 @@ bool KODIPLAYER_SetPosition(integer $InstanzID, integer $Value);
 
 Springt auf eine Position innerhalb der Wiedergabe.  
 
-- `$Value`: Position in Prozent (0 bis 100).  
+- `$Value`: Position als Anteil der Gesamtlaufzeit in Prozent, ganze Zahl von `0` (Anfang) bis `100` (Ende). Bei einem Titel von 4 Minuten springt `50` auf 2:00.
+
 Liefert `true` bei Erfolg, sonst `false`.
 
 Beispiel:
@@ -270,7 +273,7 @@ bool KODIPLAYER_SetSpeed(integer $InstanzID, integer $Value);
 Setzt die Abspielgeschwindigkeit (`-32`, `-16`, `-8`, `-4`, `-2`, `0`, `1`, `2`, `4`, `8`, `16`, `32`).  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Value`: Geschwindigkeit.
+- `$Value`: Faktor der Geschwindigkeit: `1` = normal, `2` bis `32` = Vorlauf, negative Werte = Rücklauf, `0` = Pause.
 
 Hinweis: Beim Bilder-Player meldet `SetSpeed` den Fehler "Fehler beim senden von Play.".
 
@@ -303,7 +306,7 @@ bool KODIPLAYER_SetRepeat(integer $InstanzID, integer $Value);
 Setzt den Wiederholungsmodus (`0` = aus, `1` = Titel, `2` = Alle).  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Value`: Modus der Wiederholung.
+- `$Value`: `0` = aus, `1` = aktueller Titel, `2` = gesamte Playlist.
 
 Hinweis: Werte außerhalb von 0 bis 2 meldet die Funktion mit "Value muss zwischen 0 und 2 liegen.".
 
@@ -322,7 +325,7 @@ bool KODIPLAYER_SetShuffle(integer $InstanzID, bool $Value);
 De-/Aktiviert den Zufallsmodus.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Value`: True für Zufallswiedergabe aktiv, false für desaktiv.
+- `$Value`: True für Zufallswiedergabe aktiv, false für inaktiv.
 
 Beispiel:
 
@@ -339,7 +342,7 @@ bool KODIPLAYER_SetPartymode(integer $InstanzID, bool $Value);
 De-/Aktiviert den Partymodus.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Value`: True für Partymodus aktiv, false für desaktiv.
+- `$Value`: True für Partymodus aktiv, false für inaktiv.
 
 Beispiel:
 
@@ -606,7 +609,7 @@ bool KODIPLAYER_SetAudioStream(integer $InstanzID, integer $Value);
 Aktiviert die Audiospur mit dem übergebenen Index.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Value`: Index des zu aktivierenden Audiostream.
+- `$Value`: Index der Audiospur, beginnend bei `0`. Er entspricht dem Wert der Statusvariable „Audiospur“.
 
 Hinweis: Beim Audio-Player meldet Kodi -32100 "Failed to execute method".
 
@@ -624,7 +627,7 @@ bool KODIPLAYER_SetVideoStream(integer $InstanzID, integer $Value);
 
 Wechselt die Videospur (nur bei Medien mit mehreren Videospuren).  
 
-- `$Value`: Index der Videospur (Variable „Videospur“ bzw. KODIPLAYER_GetItem).
+- `$Value`: Index der Videospur, beginnend bei `0`. Er entspricht dem Wert der Statusvariable „Videospur“.
 
 Rückgabe: True bei Erfolg, sonst false.
 
@@ -643,7 +646,7 @@ bool KODIPLAYER_SetSubtitle(integer $InstanzID, integer $Value);
 Aktiviert den Untertitel mit dem übergebenen Index. `-1` deaktiviert den Untertitel.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Value`: Index des zu aktivierenden Untertitels, -1 für keinen.
+- `$Value`: Index des Untertitels, beginnend bei `0`, oder `-1` für keinen. Er entspricht dem Wert der Statusvariable „Untertitel“.
 
 Hinweis: Beim Audio-Player meldet Kodi -32100 "Failed to execute method". Beim Video-Player lehnte Kodi `SetSubtitle(12345, 0)` mit -32602 "Invalid params" ab.
 

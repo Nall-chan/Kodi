@@ -161,7 +161,8 @@ Startet das in `$AddonId` übergebene Addon mit Parametern.
 Die zu übergebenden Parameter an das Addon müssen als JSON-String in `$Params` übergeben werden.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Params`: Die zu übergebenden Parameter an das AddOn als JSON-String.
+- `$AddonId`: Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
+- `$Params`: Parameter als JSON-Text. Welche Parameter es gibt, legt das jeweilige Addon fest.
 
 Hinweis: Ein leerer String als `$Parameter` lehnt Kodi ab (Fehler -32602 "Received value is null"), die Funktion liefert dann `false`. Gilt auch für `KODIADDONS_ExecuteAddonExWait`.
 
@@ -174,7 +175,8 @@ bool KODIADDONS_ExecuteAddonExWait(integer $InstanzID, string $AddonId, string $
 Startet das in `$AddonId` übergebene Addon mit Parametern und wartet auf die Ausführung.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Params`: Die zu übergebenden Parameter an das AddOn als JSON-String.
+- `$AddonId`: Die Id des Addons (`addonid`) aus `KODIADDONS_GetAddons`.
+- `$Params`: Parameter als JSON-Text. Welche Parameter es gibt, legt das jeweilige Addon fest.
 
 ---
 
@@ -251,9 +253,9 @@ Hinweis: Eine unbekannte Addon-ID meldet Kodi als Fehler -32602 "Invalid params"
 bool KODIADDONS_RequestState(integer $InstanzID, string $Ident);
 ```
 
-Frage eine oder mehrere Properties eines Namespace ab.  
+Liest die Liste der Erweiterungen neu ein.  
 
-- `$Ident`: Enthält den Names des "properties" welches angefordert werden soll.
+- `$Ident`: Ohne Bedeutung, z. B. `ALL`.
 
 Rückgabe: true bei erfolgreicher Ausführung, sonst false.
 

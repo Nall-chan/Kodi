@@ -84,23 +84,15 @@ class KodiSystem extends KodiBase
      */
     public function ApplyChanges(): void
     {
-
-        $this->RegisterProfileIntegerEx(KodiProfiles::Action, '', '', '', [
-            [0, $this->Translate('Execute'), '', -1]
-        ]);
         $this->RegisterVariableBoolean(KodiVariables::Power, $this->Translate('Power'), '~Switch', 0);
         $this->EnableAction(KodiVariables::Power);
-        $this->RegisterVariableInteger(KodiVariables::Suspend, $this->Translate('Standby'), KodiProfiles::Action, 1);
-        $this->EnableAction(KodiVariables::Suspend);
-        $this->RegisterVariableInteger(KodiVariables::Hibernate, $this->Translate('Hibernate'), KodiProfiles::Action, 2);
-        $this->EnableAction(KodiVariables::Hibernate);
-        $this->RegisterVariableInteger(KodiVariables::Reboot, $this->Translate('Reboot'), KodiProfiles::Action, 3);
-        $this->EnableAction(KodiVariables::Reboot);
-        $this->RegisterVariableInteger(KodiVariables::Shutdown, $this->Translate('Shutdown'), KodiProfiles::Action, 4);
-        $this->EnableAction(KodiVariables::Shutdown);
-        $this->RegisterVariableInteger(KodiVariables::EjectOpticalDrive, $this->Translate('Eject optical drive'), KodiProfiles::Action, 5);
-        $this->EnableAction(KodiVariables::EjectOpticalDrive);
+        $this->RegisterButton(KodiVariables::Suspend, true);
+        $this->RegisterButton(KodiVariables::Hibernate, true);
+        $this->RegisterButton(KodiVariables::Reboot, true);
+        $this->RegisterButton(KodiVariables::Shutdown, true);
+        $this->RegisterButton(KodiVariables::EjectOpticalDrive, true);
         $this->RegisterVariableBoolean(KodiVariables::LowBatteryEvent, $this->Translate('Low battery event'), '', 6);
+        $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
         parent::ApplyChanges();
     }
 
@@ -361,11 +353,7 @@ class KodiSystem extends KodiBase
                     if (!property_exists($KodiPayload, $Property)) {
                         continue;
                     }
-                    if ((bool) $KodiPayload->{$Property}) {
-                        $this->EnableAction($Ident);
-                    } else {
-                        $this->DisableAction($Ident);
-                    }
+                    $this->RegisterButton($Ident, (bool) $KodiPayload->{$Property});
                 }
                 break;
             case 'Power':
@@ -437,5 +425,29 @@ class KodiSystem extends KodiBase
         }
         return false;
     }
-}
 
+    /**
+     * Legt die Statusvariable einer Aktion an bzw. aktualisiert ihre Bedienbarkeit.
+     * Darstellung und Aktion gehören zusammen, weil es die Aufzählung nur für bedienbare Variablen gibt.
+     *
+     * @access private
+     * @param string $Ident Ident der Statusvariable.
+     * @param bool $Switchable True, wenn Kodi die Aktion auf diesem System ausführen kann.
+     */
+    private function RegisterButton(string $Ident, bool $Switchable): void
+    {
+        [$Name, $Position] = match ($Ident) {
+            KodiVariables::Suspend           => ['Standby', 1],
+            KodiVariables::Hibernate         => ['Hibernate', 2],
+            KodiVariables::Reboot            => ['Reboot', 3],
+            KodiVariables::Shutdown          => ['Shutdown', 4],
+            KodiVariables::EjectOpticalDrive => ['Eject optical drive', 5]
+        };
+        $this->RegisterVariableInteger($Ident, $this->Translate($Name), KodiPresentations::Button($this->Translate('Execute'), $Switchable), $Position);
+        if ($Switchable) {
+            $this->EnableAction($Ident);
+        } else {
+            $this->DisableAction($Ident);
+        }
+    }
+}

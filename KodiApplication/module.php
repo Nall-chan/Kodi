@@ -51,10 +51,7 @@ class KodiApplication extends KodiBase
      */
     public function ApplyChanges(): void
     {
-        $this->RegisterProfileIntegerEx(KodiProfiles::Action, '', '', '', [
-            [0, $this->Translate('Execute'), '', -1]
-        ]);
-
+        $Button = KodiPresentations::Button($this->Translate('Execute'));
         if ($this->ReadPropertyBoolean(KodiProperties::ShowName)) {
             $this->RegisterVariableString(KodiVariables::Name, $this->Translate('Name'), '', 0);
         } else {
@@ -68,7 +65,7 @@ class KodiApplication extends KodiBase
         }
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowExit)) {
-            $this->RegisterVariableInteger(KodiVariables::Quit, $this->Translate('Quit Kodi'), KodiProfiles::Action, 2);
+            $this->RegisterVariableInteger(KodiVariables::Quit, $this->Translate('Quit Kodi'), $Button, 2);
             $this->EnableAction(KodiVariables::Quit);
         } else {
             $this->UnregisterVariable(KodiVariables::Quit);
@@ -80,6 +77,7 @@ class KodiApplication extends KodiBase
         $this->RegisterVariableInteger(KodiVariables::Volume, $this->Translate('Volume'), '~Volume', 4);
         $this->EnableAction(KodiVariables::Volume);
 
+        $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
         parent::ApplyChanges();
     }
 

@@ -309,11 +309,7 @@ class KodiPlayer extends KodiBase
             if ($CoverID > 0) {
                 @IPS_DeleteMedia($CoverID, true);
             }
-            //Profile löschen
-            $this->UnregisterProfile(KodiProfiles::AudioStream($this->InstanceID));
-            $this->UnregisterProfile(KodiProfiles::Subtitels($this->InstanceID));
-            $this->UnregisterProfile(KodiProfiles::Speed($this->InstanceID));
-            $this->UnregisterProfile($this->GetVideoStreamProfile());
+            $this->UnregisterLegacyProfiles();
         }
         parent::Destroy();
     }
@@ -353,10 +349,6 @@ class KodiPlayer extends KodiBase
     public function ApplyChanges(): void
     {
         $this->PlayerId = $this->ReadPropertyInteger(KodiProperties::PlayerID);
-        $this->UnregisterProfile(KodiProfiles::Repeat);
-        $this->UnregisterProfile(KodiProfiles::Status);
-
-        $this->RegisterProfileInteger(KodiProfiles::Intensity, 'Intensity', '', ' %', 0, 100, 1);
 
         switch ($this->PlayerId) {
             case self::Audio:
@@ -366,25 +358,7 @@ class KodiPlayer extends KodiBase
                 $this->UnregisterVariable(KodiVariables::Plot);
                 $this->UnregisterVariable(KodiVariables::AudioStream);
                 $this->UnregisterVariable(KodiVariables::Subtitle);
-                $this->UnregisterProfile(KodiProfiles::AudioStream($this->InstanceID));
-                $this->UnregisterProfile(KodiProfiles::Subtitels($this->InstanceID));
                 $this->UnregisterVideoVariables();
-
-                $this->RegisterProfileIntegerEx(KodiProfiles::Speed($this->InstanceID), 'Intensity', '', '', [
-                    [-32, '32 <<', '', -1],
-                    [-16, '16 <<', '', -1],
-                    [-8, '8 <<', '', -1],
-                    [-4, '4 <<', '', -1],
-                    [-2, '2 <<', '', -1],
-                    [-1, '1 <<', '', -1],
-                    [0, 'Pause', '', 0x0000FF],
-                    [1, 'Play', '', 0x00FF00],
-                    [2, '2 >>', '', -1],
-                    [4, '4 >>', '', -1],
-                    [8, '8 >>', '', -1],
-                    [16, '16 >>', '', -1],
-                    [32, '32 >>', '', -1]
-                ]);
 
                 $this->RegisterVariableString(KodiVariables::Album, $this->Translate('Album'), '', 15);
                 $this->RegisterVariableInteger(KodiVariables::Track, $this->Translate('Track'), '', 16);
@@ -407,38 +381,15 @@ class KodiPlayer extends KodiBase
                 $this->UnregisterVariable(KodiVariables::Artist);
                 $this->UnregisterVariable(KodiVariables::Lyrics);
 
-                $this->RegisterProfileIntegerEx(KodiProfiles::AudioStream($this->InstanceID), '', '', '', [
-                    [0, '1', '', -1]
-                ]);
-                $this->RegisterProfileIntegerEx(KodiProfiles::Speed($this->InstanceID), 'Intensity', '', '', [
-                    [-32, '32 <<', '', -1],
-                    [-16, '16 <<', '', -1],
-                    [-8, '8 <<', '', -1],
-                    [-4, '4 <<', '', -1],
-                    [-2, '2 <<', '', -1],
-                    [-1, '1 <<', '', -1],
-                    [0, 'Pause', '', 0x0000FF],
-                    [1, 'Play', '', 0x00FF00],
-                    [2, '2 >>', '', -1],
-                    [4, '4 >>', '', -1],
-                    [8, '8 >>', '', -1],
-                    [16, '16 >>', '', -1],
-                    [32, '32 >>', '', -1]
-                ]);
-
                 $this->RegisterVariableString(KodiVariables::ShowTitle, $this->Translate('Series'), '', 13);
                 $this->RegisterVariableString(KodiVariables::Channel, $this->Translate('Channel'), '', 13);
                 $this->RegisterVariableInteger(KodiVariables::Season, $this->Translate('Season'), '', 15);
                 $this->RegisterVariableInteger(KodiVariables::Episode, $this->Translate('Episode'), '', 16);
 
                 $this->RegisterVariableString(KodiVariables::Plot, $this->Translate('Plot'), '~TextBox', 19);
-                $this->RegisterVariableInteger(KodiVariables::AudioStream, $this->Translate('Audiostream'), KodiProfiles::AudioStream($this->InstanceID), 30);
+                $this->RegisterSelection(KodiVariables::AudioStream, [[0, '1', '', -1]]);
 
-                $this->RegisterProfileIntegerEx(KodiProfiles::Subtitels($this->InstanceID), '', '', '', [
-                    [-1, $this->Translate('Off'), '', -1],
-                    [0, 'Extern', '', -1]
-                ]);
-                $this->RegisterVariableInteger(KodiVariables::Subtitle, $this->Translate('Active subtitle'), KodiProfiles::Subtitels($this->InstanceID), 41);
+                $this->RegisterSelection(KodiVariables::Subtitle, [[-1, $this->Translate('Off'), '', -1], [0, 'Extern', '', -1]]);
                 $this->RegisterVideoVariables();
                 $this->RegisterVariableBoolean(KodiVariables::PartyMode, $this->Translate('Partymode'), '~Switch', 13);
                 $this->EnableAction(KodiVariables::PartyMode);
@@ -458,8 +409,6 @@ class KodiPlayer extends KodiBase
                 $this->UnregisterVariable(KodiVariables::Plot);
                 $this->UnregisterVariable(KodiVariables::AudioStream);
                 $this->UnregisterVariable(KodiVariables::Subtitle);
-                $this->UnregisterProfile(KodiProfiles::AudioStream($this->InstanceID));
-                $this->UnregisterProfile(KodiProfiles::Subtitels($this->InstanceID));
 
                 $this->UnregisterVariable(KodiVariables::Album);
                 $this->UnregisterVariable(KodiVariables::Track);
@@ -476,12 +425,6 @@ class KodiPlayer extends KodiBase
                 $this->UnregisterVideoVariables();
                 $this->UnregisterVariable(KodiVariables::Tempo);
 
-                $this->RegisterProfileIntegerEx(KodiProfiles::Speed($this->InstanceID), 'Intensity', '', '', [
-                    [-1, $this->Translate('Back'), '', -1],
-                    [0, 'Pause', '', 0x0000FF],
-                    [1, $this->Translate('Forward'), '', 0x00FF00],
-                ]);
-
                 break;
         }
         $this->RegisterVariableBoolean(KodiVariables::Shuffled, $this->Translate('Shuffle'), '~Shuffle', 12);
@@ -490,20 +433,21 @@ class KodiPlayer extends KodiBase
         $this->RegisterVariableString(KodiVariables::Label, $this->Translate('Title'), '~Song', 14);
         $this->RegisterVariableInteger(KodiVariables::Status, $this->Translate('Status'), '~PlaybackPreviousNext', 3);
         $this->EnableAction(KodiVariables::Status);
-        $this->RegisterVariableInteger(KodiVariables::Speed, $this->Translate('Speed'), KodiProfiles::Speed($this->InstanceID), 10);
+        $this->RegisterSelection(KodiVariables::Speed, $this->GetSpeedOptions());
         $this->RegisterVariableFloat(KodiVariables::Percentage, $this->Translate('Position'), '~Progress', 26);
         $this->EnableAction(KodiVariables::Percentage);
 
         if (($this->PlayerId != self::Picture) && $this->ReadPropertyBoolean(KodiProperties::ShowTempo)) {
             // Kodi bietet die Tempi 0,8 bis 1,5 an (Einstellung im Player-Menü)
-            $this->RegisterProfileFloat(KodiProfiles::Tempo, 'Speedo', '', ' x', 0.8, 1.5, 0.1, 1);
-            $this->RegisterVariableFloat(KodiVariables::Tempo, $this->Translate('Tempo'), KodiProfiles::Tempo, 34);
+            $this->RegisterVariableFloat(KodiVariables::Tempo, $this->Translate('Tempo'), KodiPresentations::Slider(0.8, 1.5, 0.1, ' x', 1, 'Speedo'), 34);
             $this->EnableAction(KodiVariables::Tempo);
         } else {
             $this->UnregisterVariable(KodiVariables::Tempo);
         }
 
         $this->SetCover('');
+
+        $this->UnregisterLegacyProfiles();
 
         parent::ApplyChanges();
 
@@ -771,7 +715,7 @@ class KodiPlayer extends KodiBase
 
     /**
      * IPS-Instanz-Funktion 'KODIPLAYER_Play'.
-     * Starte die Wiedergabe des aktuelle pausierten Items.
+     * Setzt die pausierte Wiedergabe fort. Ohne laufende Wiedergabe startet die Playlist des Players.
      *
      * @access public
      * @return bool True bei Erfolg, sonst false.
@@ -779,11 +723,16 @@ class KodiPlayer extends KodiBase
     public function Play(): bool
     {
         if (!$this->isActive) {
-            if (!$this->LoadPlaylist()) {
-                trigger_error($this->Translate('Error on send play.'), E_USER_NOTICE);
+            // Kodi quittiert auch eine leere Playlist mit OK, startet dann aber nichts
+            $Size = $this->GetPlaylistSize();
+            if ($Size === false) {
                 return false;
             }
-            return true;
+            if ($Size == 0) {
+                trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+                return false;
+            }
+            return $this->LoadPlaylist();
         }
 
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -1529,7 +1478,9 @@ class KodiPlayer extends KodiBase
     {
         parent::IOChangeState($State);
         if ($State == IS_ACTIVE) {
-            $this->isActive = true;
+            if (!$this->getActivePlayer()) {
+                return;
+            }
             $this->RunDelayed(KodiTimers::RequestStateAll, 0, 'KODIPLAYER_RequestState(' . $this->InstanceID . ',"ALL");');
             $this->RunDelayed(KodiTimers::GetItem, 0, 'IPS_RequestAction(' . $this->InstanceID . ',"' . KodiActions::GetItem . '",0);');
         } else {
@@ -1625,12 +1576,11 @@ class KodiPlayer extends KodiBase
                             if ($this->PlayerId != self::Video) {
                                 break;
                             }
-                            $this->CreateSubtitleProfil($value);
-                            if (count($value) == 0) {
-                                $this->DisableAction(KodiVariables::Subtitle);
-                            } else {
-                                $this->EnableAction(KodiVariables::Subtitle);
-                            }
+                            $this->RegisterSelection(
+                                KodiVariables::Subtitle,
+                                $this->GetStreamOptions($value, [[-1, $this->Translate('Off'), '', -1]]),
+                                count($value) > 0
+                            );
                             break;
                         case 'subtitleenabled':
                             if ($this->PlayerId != self::Video) {
@@ -1655,12 +1605,7 @@ class KodiPlayer extends KodiBase
                             if ($this->PlayerId != self::Video) {
                                 break;
                             }
-                            $this->CreateAudioProfil($value);
-                            if (count($value) == 1) {
-                                $this->DisableAction(KodiVariables::AudioStream);
-                            } else {
-                                $this->EnableAction(KodiVariables::AudioStream);
-                            }
+                            $this->RegisterSelection(KodiVariables::AudioStream, $this->GetStreamOptions($value), count($value) > 1);
                             break;
                         case 'currentaudiostream':
                             if ($this->PlayerId != self::Video) {
@@ -1680,12 +1625,10 @@ class KodiPlayer extends KodiBase
                             if ($this->PlayerId != self::Video) {
                                 break;
                             }
-                            $this->CreateVideoProfil($value);
-                            if (count($value) > 1) {
-                                $this->EnableAction(KodiVariables::VideoStream);
-                            } else {
-                                $this->DisableAction(KodiVariables::VideoStream);
+                            if (@$this->GetIDForIdent(KodiVariables::VideoStream) === false) {
+                                break;
                             }
+                            $this->RegisterSelection(KodiVariables::VideoStream, $this->GetVideoStreamOptions($value), count($value) > 1);
                             break;
                         case 'currentvideostream':
                             if ($this->PlayerId != self::Video) {
@@ -1761,11 +1704,7 @@ class KodiPlayer extends KodiBase
                             break;
 
                         case 'canchangespeed':
-                            if ((bool) $value) {
-                                $this->EnableAction(KodiVariables::Speed);
-                            } else {
-                                $this->DisableAction(KodiVariables::Speed);
-                            }
+                            $this->RegisterSelection(KodiVariables::Speed, $this->GetSpeedOptions(), (bool) $value);
                             break;
                             //ignore
                         case 'canrotate':
@@ -2293,15 +2232,28 @@ class KodiPlayer extends KodiBase
         $KodiData->GetActivePlayers();
         $ret = @$this->SendDirect($KodiData);
 
-        if (is_null($ret) || (count($ret) == 0)) {
-            $this->isActive = false;
-        } else {
-            $this->isActive = ((int) $ret[0]->playerid == $this->PlayerId);
-        }
+        // Es können mehrere Player gleichzeitig aktiv sein, z.B. Diashow und Musik
+        $this->isActive = is_array($ret) && in_array($this->PlayerId, array_map('intval', array_column($ret, 'playerid')), true);
 
         $this->SendDebug('getActivePlayer', $this->isActive, 0);
 
         return $this->isActive;
+    }
+
+    /**
+     * Fragt die Anzahl der Einträge in der Playlist des Players ab.
+     *
+     * @access private
+     * @return int|false Anzahl der Einträge, false bei einem Fehler.
+     */
+    private function GetPlaylistSize(): int|false
+    {
+        $KodiData = new Kodi_RPC_Data('Playlist', 'GetProperties', ['playlistid' => $this->PlayerId, 'properties' => ['size']]);
+        $ret = $this->SendDirect($KodiData);
+        if (is_null($ret)) {
+            return false;
+        }
+        return (int) $ret->size;
     }
 
     /**
@@ -2398,6 +2350,9 @@ class KodiPlayer extends KodiBase
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
         $KodiData->Open($Params);
         $ret = $this->Send($KodiData);
+        if (is_null($ret)) {
+            return false;
+        }
         if ($ret === 'OK') {
             return true;
         }
@@ -2406,67 +2361,104 @@ class KodiPlayer extends KodiBase
     }
 
     /**
-     * Erzeugt aus einem Objekt ein Array für ein IPS-Variablenprofil
+     * Legt eine Statusvariable mit fester Auswahl an bzw. aktualisiert ihre Werte und ihre Bedienbarkeit.
+     * Darstellung und Aktion gehören zusammen, weil es die Aufzählung nur für bedienbare Variablen gibt.
      *
      * @access private
-     * @param array $Data Die Daten der Einträge.
-     * @param array $Assoziation Optionale Zuordnung von Werten zu Texten.
-     * @return array Werteliste für das Variablenprofil.
+     * @param string $Ident Ident der Statusvariable (Speed, AudioStream, VideoStream oder Subtitle).
+     * @param array $Options Liste der Werte, je Eintrag [Wert, Text, Symbol, Farbe].
+     * @param null|bool $Switchable Variable ist bedienbar, null behält den bisherigen Zustand.
      */
-    private function CreateProfilArray(array $Data, array $Assoziation = []): array
+    private function RegisterSelection(string $Ident, array $Options, ?bool $Switchable = null): void
     {
-        foreach ($Data as $item) {
-            if ($item->language == '') {
-                if (property_exists($item, 'name')) {
-                    $Assoziation[] = [$item->index, $item->name, '', -1];
-                } else {
-                    $Assoziation[] = [$item->index, 'Unbekannt', '', -1];
-                }
-            } else {
-                if (property_exists($item, 'name')) {
-                    $Assoziation[] = [$item->index, $item->language . ' - ' . $item->name, '', -1];
-                } else {
-                    $Assoziation[] = [$item->index, $item->language, '', -1];
-                }
-            }
+        [$Name, $Icon, $Position] = match ($Ident) {
+            KodiVariables::Speed       => ['Speed', 'Intensity', 10],
+            KodiVariables::AudioStream => ['Audiostream', '', 30],
+            KodiVariables::VideoStream => ['Videostream', '', 31],
+            KodiVariables::Subtitle    => ['Active subtitle', '', 41]
+        };
+        if ($Switchable === null) {
+            $VariableId = @$this->GetIDForIdent($Ident);
+            $Switchable = ($VariableId !== false) && (IPS_GetVariable($VariableId)['VariableAction'] > 0);
         }
-        return $Assoziation;
+        $this->RegisterVariableInteger($Ident, $this->Translate($Name), KodiPresentations::Selection($Options, $Icon, $Switchable), $Position);
+        if ($Switchable) {
+            $this->EnableAction($Ident);
+        } else {
+            $this->DisableAction($Ident);
+        }
     }
 
     /**
-     * Erzeugt aus einem Objekt von Untertiteln ein IPS-Variablenprofil.
+     * Liefert die Auswahl der Geschwindigkeiten für den Player-Typ der Instanz.
      *
      * @access private
-     * @param array $Subtitles Die Untertitel-Streams des Players.
+     * @return array Liste der Werte, je Eintrag [Wert, Text, Symbol, Farbe].
      */
-    private function CreateSubtitleProfil(array $Subtitles): void
+    private function GetSpeedOptions(): array
     {
-        $Assoziation[0] = [-1, 'Aus', '', -1];
-        $Assoziation = $this->CreateProfilArray($Subtitles, $Assoziation);
-        $this->RegisterProfileIntegerEx(KodiProfiles::Subtitels($this->InstanceID), '', '', '', $Assoziation);
+        if ($this->PlayerId == self::Picture) {
+            return [
+                [-1, $this->Translate('Back'), '', -1],
+                [0, 'Pause', '', 0x0000FF],
+                [1, $this->Translate('Forward'), '', 0x00FF00]
+            ];
+        }
+        return [
+            [-32, '32 <<', '', -1],
+            [-16, '16 <<', '', -1],
+            [-8, '8 <<', '', -1],
+            [-4, '4 <<', '', -1],
+            [-2, '2 <<', '', -1],
+            [-1, '1 <<', '', -1],
+            [0, 'Pause', '', 0x0000FF],
+            [1, 'Play', '', 0x00FF00],
+            [2, '2 >>', '', -1],
+            [4, '4 >>', '', -1],
+            [8, '8 >>', '', -1],
+            [16, '16 >>', '', -1],
+            [32, '32 >>', '', -1]
+        ];
     }
 
     /**
-     * Erzeugt aus einem Objekt von Audiostreams ein IPS-Variablenprofil.
+     * Erzeugt aus den Audiospuren oder Untertiteln des Players eine Auswahl.
      *
      * @access private
-     * @param array $AudioStream Die Audio-Streams des Players.
+     * @param array $Streams Die Spuren (Objekte mit index, language und name).
+     * @param array $Options Einträge, die vor den Spuren stehen (optional).
+     * @return array Liste der Werte, je Eintrag [Wert, Text, Symbol, Farbe].
      */
-    private function CreateAudioProfil(array $AudioStream): void
+    private function GetStreamOptions(array $Streams, array $Options = []): array
     {
-        $Assoziation = $this->CreateProfilArray($AudioStream);
-        $this->RegisterProfileIntegerEx(KodiProfiles::AudioStream($this->InstanceID), '', '', '', $Assoziation);
+        foreach ($Streams as $Stream) {
+            $Name = implode(' - ', array_filter([(string) ($Stream->language ?? ''), (string) ($Stream->name ?? '')], static fn (string $Part): bool => $Part !== ''));
+            $Options[] = [(int) $Stream->index, $Name === '' ? $this->Translate('Unknown') : $Name, '', -1];
+        }
+        return count($Options) > 0 ? $Options : [[0, '1', '', -1]];
     }
 
     /**
-     * Liefert den Namen des Profils für die Videospuren dieser Instanz.
+     * Entfernt die bis Version 3.12 genutzten Profile, sofern sie keine andere Variable verwendet.
      *
      * @access private
-     * @return string Profilname
      */
-    private function GetVideoStreamProfile(): string
+    private function UnregisterLegacyProfiles(): void
     {
-        return KodiProfiles::VideoStream($this->InstanceID);
+        foreach ([
+            KodiProfiles::Repeat,
+            KodiProfiles::Status,
+            KodiProfiles::Intensity,
+            KodiProfiles::Tempo,
+            KodiProfiles::AudioDelay,
+            KodiProfiles::ViewMode,
+            KodiProfiles::Speed($this->InstanceID),
+            KodiProfiles::AudioStream($this->InstanceID),
+            KodiProfiles::VideoStream($this->InstanceID),
+            KodiProfiles::Subtitels($this->InstanceID)
+        ] as $Profile) {
+            $this->UnregisterLegacyProfile($Profile);
+        }
     }
 
     /**
@@ -2477,29 +2469,23 @@ class KodiPlayer extends KodiBase
     private function RegisterVideoVariables(): void
     {
         if ($this->ReadPropertyBoolean(KodiProperties::ShowVideoStream)) {
-            if (!IPS_VariableProfileExists($this->GetVideoStreamProfile())) {
-                $this->RegisterProfileIntegerEx($this->GetVideoStreamProfile(), '', '', '', [[0, '1', '', -1]]);
-            }
-            $this->RegisterVariableInteger(KodiVariables::VideoStream, $this->Translate('Videostream'), $this->GetVideoStreamProfile(), 31);
+            $this->RegisterSelection(KodiVariables::VideoStream, [[0, '1', '', -1]]);
         } else {
             $this->UnregisterVariable(KodiVariables::VideoStream);
-            $this->UnregisterProfile($this->GetVideoStreamProfile());
         }
         if ($this->ReadPropertyBoolean(KodiProperties::ShowAudioDelay)) {
             // Kodi: Vielfache von 0,025 s, Standardbereich +/-10 s (Schema Player.SetAudioDelay)
-            $this->RegisterProfileFloat(KodiProfiles::AudioDelay, 'Clock', '', ' s', -10, 10, 0.025, 3);
-            $this->RegisterVariableFloat(KodiVariables::AudioDelay, $this->Translate('Audio delay'), KodiProfiles::AudioDelay, 32);
+            $this->RegisterVariableFloat(KodiVariables::AudioDelay, $this->Translate('Audio delay'), KodiPresentations::Slider(-10.0, 10.0, 0.025, ' s', 3, 'Clock'), 32);
             $this->EnableAction(KodiVariables::AudioDelay);
         } else {
             $this->UnregisterVariable(KodiVariables::AudioDelay);
         }
         if ($this->ReadPropertyBoolean(KodiProperties::ShowViewMode)) {
-            $Associations = [];
+            $Options = [];
             foreach (self::ViewModes as $Index => $Mode) {
-                $Associations[] = [$Index, $this->Translate('ViewMode.' . $Mode), '', -1];
+                $Options[] = [$Index, $this->Translate('ViewMode.' . $Mode), '', -1];
             }
-            $this->RegisterProfileIntegerEx(KodiProfiles::ViewMode, 'Image', '', '', $Associations);
-            $this->RegisterVariableInteger(KodiVariables::ViewMode, $this->Translate('View mode'), KodiProfiles::ViewMode, 33);
+            $this->RegisterVariableInteger(KodiVariables::ViewMode, $this->Translate('View mode'), KodiPresentations::Selection($Options, 'Image'), 33);
             $this->EnableAction(KodiVariables::ViewMode);
         } else {
             $this->UnregisterVariable(KodiVariables::ViewMode);
@@ -2516,7 +2502,6 @@ class KodiPlayer extends KodiBase
         $this->UnregisterVariable(KodiVariables::VideoStream);
         $this->UnregisterVariable(KodiVariables::AudioDelay);
         $this->UnregisterVariable(KodiVariables::ViewMode);
-        $this->UnregisterProfile($this->GetVideoStreamProfile());
     }
 
     /**
@@ -2598,17 +2583,15 @@ class KodiPlayer extends KodiBase
     }
 
     /**
-     * Erzeugt aus einem Array von Videospuren ein IPS-Variablenprofil.
+     * Erzeugt aus den Videospuren des Players eine Auswahl.
      *
      * @access private
-     * @param array $VideoStreams Die Video-Streams des Players.
+     * @param array $VideoStreams Die Videospuren (Objekte mit index, language, name, width und height).
+     * @return array Liste der Werte, je Eintrag [Wert, Text, Symbol, Farbe].
      */
-    private function CreateVideoProfil(array $VideoStreams): void
+    private function GetVideoStreamOptions(array $VideoStreams): array
     {
-        if (@$this->GetIDForIdent(KodiVariables::VideoStream) === false) {
-            return;
-        }
-        $Associations = [];
+        $Options = [];
         foreach ($VideoStreams as $Stream) {
             $Name = trim(($Stream->language ?? '') . ' ' . ($Stream->name ?? ''));
             if ($Name == '') {
@@ -2617,11 +2600,8 @@ class KodiPlayer extends KodiBase
             if (($Stream->width ?? 0) > 0) {
                 $Name .= ' (' . $Stream->width . 'x' . $Stream->height . ')';
             }
-            $Associations[] = [$Stream->index, $Name, '', -1];
+            $Options[] = [(int) $Stream->index, $Name, '', -1];
         }
-        if (count($Associations) == 0) {
-            $Associations[] = [0, '1', '', -1];
-        }
-        $this->RegisterProfileIntegerEx($this->GetVideoStreamProfile(), '', '', '', $Associations);
+        return count($Options) > 0 ? $Options : [[0, '1', '', -1]];
     }
 }

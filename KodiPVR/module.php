@@ -258,9 +258,7 @@ class KodiPVR extends KodiBase
      */
     public function ApplyChanges(): void
     {
-        $this->RegisterProfileIntegerEx(KodiProfiles::Action, '', '', '', [
-            [0, $this->Translate('Execute'), '', -1]
-        ]);
+        $Button = KodiPresentations::Button($this->Translate('Execute'));
         if ($this->ReadPropertyBoolean(KodiProperties::ShowIsAvailable)) {
             $this->RegisterVariableBoolean(KodiVariables::Available, $this->Translate('Available'), '', 1);
         } else {
@@ -287,7 +285,7 @@ class KodiPVR extends KodiBase
         }
 
         if ($this->ReadPropertyBoolean(KodiProperties::ShowDoScanning)) {
-            $this->RegisterVariableInteger(KodiVariables::Scan, $this->Translate('Start channel search'), KodiProfiles::Action, 6);
+            $this->RegisterVariableInteger(KodiVariables::Scan, $this->Translate('Start channel search'), $Button, 6);
             $this->EnableAction(KodiVariables::Scan);
         } else {
             $this->UnregisterVariable(KodiVariables::Scan);
@@ -322,6 +320,7 @@ class KodiPVR extends KodiBase
         }
 
         $this->RegisterTile();
+        $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
         parent::ApplyChanges();
         // Die Ereignisse des Players melden den laufenden Sender
         $this->SetReceiveDataFilter('.*"Namespace":"(' . self::$Namespace . '|Player)".*');
@@ -372,13 +371,14 @@ class KodiPVR extends KodiBase
      *
      * @access public
      * @param bool $Record True für starten, false zum stoppen.
-     * @param string $Channel Kanalname.
+     * @param string $Channel 'current' für den laufenden Kanal oder die Kanal-ID (`channelid`) aus `KODIPVR_GetChannels`.
      * @return bool true bei erfolgreicher Ausführung, sonst false.
      */
     public function Record(bool $Record, string $Channel): bool
     {
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
-        $KodiData->Record(['record' => $Record, 'channel' => $Channel]);
+        // Kodi erwartet 'current' oder die Kanal-ID als Zahl
+        $KodiData->Record(['record' => $Record, 'channel' => ctype_digit($Channel) ? (int) $Channel : $Channel]);
         $ret = $this->Send($KodiData);
         if (is_null($ret)) {
             return false;
@@ -1486,6 +1486,11 @@ class KodiPVR extends KodiBase
                             }
                         }
                     }
+                }
+                $Start = $this->GetTimestamp((string) ($Line['Starttime'] ?? ''));
+                if ($Start > 0) {
+                    // Kodi liefert UTC, angezeigt wird die Ortszeit
+                    $Line['Starttime'] = date('Y-m-d H:i:s', $Start);
                 }
                 $Line['Runtime'] = $this->ConvertTime($Line['Runtime']);
                 $LineSecret = rawurlencode(base64_encode(sha1($NewSecretRecording . '0' . $Line['Recordingid'], true)));

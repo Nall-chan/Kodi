@@ -228,7 +228,7 @@ class KodiPlaylist extends KodiBase
     public function Destroy(): void
     {
         if (!IPS_InstanceExists($this->InstanceID)) {
-            $this->UnregisterProfile(KodiProfiles::Tracklist($this->InstanceID));
+            $this->UnregisterLegacyProfile(KodiProfiles::Tracklist($this->InstanceID));
         }
         parent::Destroy();
     }
@@ -249,9 +249,9 @@ class KodiPlaylist extends KodiBase
             $this->UnregisterVariable(KodiVariables::Playlist);
             $this->UnregisterHook(KodiHooks::Playlist . $this->InstanceID);
         }
-        $this->RegisterProfileInteger(KodiProfiles::Tracklist($this->InstanceID), '', '', '', 1, 1, 1);
-        $this->RegisterVariableInteger(KodiVariables::Position, $this->Translate('Playlist position'), KodiProfiles::Tracklist($this->InstanceID), 1);
+        $this->RegisterPosition(1);
         $this->EnableAction(KodiVariables::Position);
+        $this->UnregisterLegacyProfile(KodiProfiles::Tracklist($this->InstanceID)); // bis Version 3.12 genutzt
         $this->RegisterVariableString(KodiVariables::CurrentPlaylist, $this->Translate('Playlist'), '~Playlist', 3);
         $this->EnableAction(KodiVariables::CurrentPlaylist);
         $this->Multi_Playlist = [];
@@ -1090,6 +1090,19 @@ class KodiPlaylist extends KodiBase
     }
 
     /**
+     * Legt die Statusvariable der aktuellen Position an bzw. passt ihren Wertebereich an die Länge der Playlist an.
+     *
+     * @access private
+     * @param int $Count Anzahl der Einträge in der Playlist.
+     */
+    private function RegisterPosition(int $Count): void
+    {
+        // Minimum und Maximum dürfen nicht gleich sein, deshalb beginnt der Bereich bei höchstens einem Eintrag bei 0 (keine Position)
+        $Presentation = KodiPresentations::Slider($Count > 1 ? 1 : 0, max(1, $Count), 1);
+        $this->RegisterVariableInteger(KodiVariables::Position, $this->Translate('Playlist position'), $Presentation, 1);
+    }
+
+    /**
      * Erzeugt aus der Playlist eine HTML-Tabelle für eine ~HTMLBox-Variable.
      *
      * @access private
@@ -1105,15 +1118,7 @@ class KodiPlaylist extends KodiBase
             return;
         }
         $this->SendDebug('RefreshPlaylist', $Data, 0);
-        $Name = KodiProfiles::Tracklist($this->InstanceID);
-        if (!IPS_VariableProfileExists($Name)) {
-            IPS_CreateVariableProfile($Name, 1);
-            IPS_SetVariableProfileValues($Name, (count($Data) == 0 ? 0 : 1), count($Data), 1);
-        } else {
-            if (IPS_GetVariableProfile($Name)['MaxValue'] != count($Data)) {
-                IPS_SetVariableProfileValues($Name, (count($Data) == 0 ? 0 : 1), count($Data), 1);
-            }
-        }
+        $this->RegisterPosition(count($Data));
         $CurrentIndex = $this->GetValue(KodiVariables::Position);
         if (count($Data) == 0) {
             $this->SetValue(KodiVariables::CurrentPlaylist, '');

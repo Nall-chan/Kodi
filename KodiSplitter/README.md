@@ -106,7 +106,7 @@ Holt ein Bild vom Kodi-Webfront.
 > [!WARNING]
 > Veraltet, wird mit Version 4.0 entfernt. Stattdessen `KODIRPC_GetImageBase64` verwenden. Bilddaten sind kein gültiger Text, je nach Symcon-Version kommt deshalb statt des Bildes `false` an.
 
-- `$path`: Pfad des Bildes.
+- `$path`: Pfad des Bildes, z. B. der Wert `thumbnail` aus den Datenbank-Funktionen.
 
 Rückgabe: Bildinhalt als Bytestring.  
 
@@ -119,7 +119,7 @@ string|false KODIRPC_GetImageBase64(integer $InstanzID, string $path);
 Holt ein Bild vom Kodi-Webfront.  
 Die Bilddaten sind Base64-kodiert und kommen dadurch in jeder Symcon-Version unverändert an.  
 
-- `$path`: Pfad des Bildes (image://-Pfad oder roher Pfad, z.B. smb://, http://, special://).
+- `$path`: Pfad des Bildes, z. B. der Wert `thumbnail` aus den Datenbank-Funktionen (`image://…`) oder ein direkter Pfad (`smb://…`, `http://…`, `special://…`).
 
 Rückgabe: Bildinhalt Base64-kodiert oder false bei Fehler.  
 

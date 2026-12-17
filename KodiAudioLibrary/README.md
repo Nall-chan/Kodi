@@ -150,7 +150,7 @@ array|false KODIAUDIOLIB_GetAlbums(integer $InstanzID);
 Liest alle Alben aus der Datenbank aus.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
-Hinweis: Bei 1806 Alben liefert die Funktion rund 760 KB. Bei deutlich größeren Bibliotheken wird das Limit von 1 MB für die Rückgabe von Instanz-Funktionen überschritten, dann `GetAlbumsEx` mit Start und Anzahl verwenden.
+Hinweis: Die Rückgabe von Instanz-Funktionen ist auf 1 MB begrenzt. Passt die Liste nicht hinein, meldet die Funktion „Die Liste mit … Einträgen ist zu groß“ und liefert `false`. Dann `KODIAUDIOLIB_GetAlbumsEx` verwenden. 1806 Alben ergeben rund 760 KB.
 
 Beispiel:
 
@@ -167,8 +167,8 @@ false|array KODIAUDIOLIB_GetAlbumsEx(integer $InstanzID, integer $Start, integer
 
 Liest eine Seite der Alben (für große Bibliotheken).  
 
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
+- `$Start`: Nummer des ersten Eintrags, `0` ist der Anfang der Liste. Für die nächste Seite `$Start` um `$Count` erhöhen, bis `total` erreicht ist.
+- `$Count`: Höchstzahl der Einträge pro Seite (mindestens `1`). Passt die Seite nicht in die Rückgabe (1 MB), meldet die Funktion „Die Seite ist zu groß“; 500 Einträge sind bei Alben, Künstlern und Songs unkritisch.
 
 Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
 
@@ -188,7 +188,7 @@ array|false KODIAUDIOLIB_GetAlbumDetails(integer $InstanzID, integer $AlbumID);
 Liest die Eigenschaften eines Albums aus.  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 
-- `$AlbumID`: AlbumID des zu lesenden Alben.
+- `$AlbumID`: Die Id des Albums (`albumid`) aus `KODIAUDIOLIB_GetAlbums`.
 
 | Index                    |   Typ    | Beschreibung              |
 | :----------------------- | :------: | :------------------------ |
@@ -213,14 +213,28 @@ Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 | fanart                   |  string  | Pfad zum Fanart           |
 | thumbnail                |  string  | Pfad zum Cover            |
 
+Beispiel:
+
+```php
+$Album = KODIAUDIOLIB_GetAlbumDetails(12345, 251);
+// ['albumid' => 251, 'title' => 'Kibou ni Tsuite', 'displayartist' => 'NO NAME', 'artistid' => [201], 'genre' => ['Jpop'], 'year' => 2012, ...] (20 Felder)
+```
+
 ---
 
 ```php
 array|false KODIAUDIOLIB_GetRecentlyAddedAlbums(integer $InstanzID);
 ```
 
-Liest die zuletzt hinzugefügten Alben aus.  
-Liefert ein Array bei Erfolg, sonst `false`.
+Liest die zuletzt hinzugefügten Alben aus, das neueste zuerst. Die Anzahl begrenzt Kodi (im Test 25).  
+Liefert ein Array bei Erfolg, sonst `false`. Die Felder sind dieselben wie bei `KODIAUDIOLIB_GetAlbumDetails`.
+
+Beispiel:
+
+```php
+$Alben = KODIAUDIOLIB_GetRecentlyAddedAlbums(12345); // 25 Einträge
+// $Alben[0]: ['albumid' => 8055, 'label' => 'Die dunklen Fälle des Harry Dresden 17: Titanenkampf', 'displayartist' => 'Jim Butcher', 'year' => 2024, ...]
+```
 
 ---
 
@@ -228,8 +242,15 @@ Liefert ein Array bei Erfolg, sonst `false`.
 array|false KODIAUDIOLIB_GetRecentlyPlayedAlbums(integer $InstanzID);
 ```
 
-Liest die zuletzt abgespielten Alben aus.  
-Liefert ein Array bei Erfolg, sonst `false`.
+Liest die zuletzt abgespielten Alben aus, das zuletzt gespielte zuerst. Die Anzahl begrenzt Kodi (im Test 20).  
+Liefert ein Array bei Erfolg, sonst `false`. Die Felder sind dieselben wie bei `KODIAUDIOLIB_GetAlbumDetails`.
+
+Beispiel:
+
+```php
+$Alben = KODIAUDIOLIB_GetRecentlyPlayedAlbums(12345); // 20 Einträge
+// $Alben[0]: ['albumid' => 251, 'label' => 'Kibou ni Tsuite', 'displayartist' => 'NO NAME', 'playcount' => 2, ...]
+```
 
 ### Künstler
 
@@ -255,8 +276,8 @@ false|array KODIAUDIOLIB_GetArtistsEx(integer $InstanzID, integer $Start, intege
 
 Liest eine Seite der Interpreten (für große Bibliotheken).  
 
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
+- `$Start`: Nummer des ersten Eintrags, `0` ist der Anfang der Liste. Für die nächste Seite `$Start` um `$Count` erhöhen, bis `total` erreicht ist.
+- `$Count`: Höchstzahl der Einträge pro Seite (mindestens `1`). Passt die Seite nicht in die Rückgabe (1 MB), meldet die Funktion „Die Seite ist zu groß“; 500 Einträge sind bei Alben, Künstlern und Songs unkritisch.
 
 Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
 
@@ -276,7 +297,7 @@ array|false KODIAUDIOLIB_GetArtistDetails(integer $InstanzID, integer $ArtistID)
 Liest die Eigenschaften eines Künstlers aus.  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 
-- `$ArtistID`: ArtistID des zu lesenden Künstlers.
+- `$ArtistID`: Die Id des Künstlers (`artistid`) aus `KODIAUDIOLIB_GetArtists`.
 
 | Index               |   Typ    | Beschreibung         |
 | :------------------ | :------: | :------------------- |
@@ -312,7 +333,7 @@ array|false KODIAUDIOLIB_GetSongs(integer $InstanzID);
 Liest alle Songs aus.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
-Hinweis: Bei der Testbibliothek (über 1800 Alben) bricht die Funktion mit einem Speicherfehler ab (Limit von 128 MB). Dort `GetSongsEx` mit Start und Anzahl verwenden.
+Hinweis: Die Rückgabe von Instanz-Funktionen ist auf 1 MB begrenzt. Passt die Liste nicht hinein, meldet die Funktion „Die Liste mit … Einträgen ist zu groß“ und liefert `false`. Dann `KODIAUDIOLIB_GetSongsEx` verwenden. Das ist ab etwa 1100 Songs der Fall.
 
 ---
 
@@ -322,8 +343,8 @@ false|array KODIAUDIOLIB_GetSongsEx(integer $InstanzID, integer $Start, integer 
 
 Liest eine Seite der Lieder (für große Bibliotheken).  
 
-- `$Start`: Erster Eintrag (ab 0).
-- `$Count`: Anzahl der Einträge.
+- `$Start`: Nummer des ersten Eintrags, `0` ist der Anfang der Liste. Für die nächste Seite `$Start` um `$Count` erhöhen, bis `total` erreicht ist.
+- `$Count`: Höchstzahl der Einträge pro Seite (mindestens `1`). Passt die Seite nicht in die Rückgabe (1 MB), meldet die Funktion „Die Seite ist zu groß“; 500 Einträge sind bei Alben, Künstlern und Songs unkritisch.
 
 Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
 
@@ -343,7 +364,7 @@ array|false KODIAUDIOLIB_GetSongDetails(integer $InstanzID, integer $SongID);
 Liest die Eigenschaften eines Songs aus.  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 
-- `$SongID`: SongID des zu lesenden Songs.
+- `$SongID`: Die Id des Songs (`songid`) aus `KODIAUDIOLIB_GetSongs` bzw. `KODIAUDIOLIB_GetSongsEx`.
 
 Beispiel:
 
@@ -377,7 +398,27 @@ array|false KODIAUDIOLIB_GetRecentlyPlayedSongs(integer $InstanzID);
 Liest die zuletzt abgespielten Songs aus.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
-Hinweis: Bei dieser Bibliothek überschritt die Rückgabe das Limit von 1 MB für Instanz-Funktionen ("Output-Buffer exceeds Limit"), die Funktion lieferte `false`.
+Hinweis: Die Rückgabe von Instanz-Funktionen ist auf 1 MB begrenzt. Passt die Liste nicht hinein, meldet die Funktion „Die Liste mit … Einträgen ist zu groß“ und liefert `false`. Dann `KODIAUDIOLIB_GetRecentlyPlayedSongsEx` verwenden.
+
+---
+
+```php
+false|array KODIAUDIOLIB_GetRecentlyPlayedSongsEx(integer $InstanzID, integer $Start, integer $Count);
+```
+
+Liest eine Seite der zuletzt abgespielten Songs (für große Bibliotheken).  
+
+- `$Start`: Nummer des ersten Eintrags, `0` ist der Anfang der Liste. Für die nächste Seite `$Start` um `$Count` erhöhen, bis `total` erreicht ist.
+- `$Count`: Höchstzahl der Einträge pro Seite (mindestens `1`). Passt die Seite nicht in die Rückgabe (1 MB), meldet die Funktion „Die Seite ist zu groß“; 500 Einträge sind unkritisch.
+
+Rückgabe: Array mit 'total' (Gesamtzahl) und 'items' (Einträge) oder false bei Fehler.
+
+Beispiel:
+
+```php
+$Songs = KODIAUDIOLIB_GetRecentlyPlayedSongsEx(12345, 0, 2);
+// ['items' => [['songid' => 224758, 'label' => 'Kibou ni Tsuite', 'album' => 'Kibou ni Tsuite', 'playcount' => 2, ...], [...]], 'total' => 2382]
+```
 
 ### Genres, Rollen, Quellen und Eigenschaften
 

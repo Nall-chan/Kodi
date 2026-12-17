@@ -129,7 +129,7 @@ array|false KODIFAV_GetFavorites(integer $InstanzID, string $Type);
 Liest die Eigenschaften der Favoriten aus, welche dem übergebenen Typ entsprechen (`all`, `media`, `window`, `script` oder `unknown`).  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 
-- `$Type`: Der Typ der zu suchenden Favoriten.
+- `$Type`: Typ der Favoriten: `all` (alle), `media` (Medien), `window` (Fenster), `script` (Skripte) oder `unknown` (unbekannt).
 
 | Index           |  Typ   | Beschreibung                        |
 | :-------------- | :----: | :---------------------------------- |
@@ -139,8 +139,6 @@ Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 | window          | string | Ziel-Fenster eines Window-Favoriten |
 | windowparameter | string | Parameter für das Ziel-Fenster      |
 | path            | string | Pfad zum Favoriten (Script & Media) |
-
-Hinweis: Getestete Werte für `$Type`: `all`, `media`, `window`, `script` und `unknown`.
 
 Beispiel:
 
@@ -160,7 +158,7 @@ bool KODIFAV_LoadFavoriteMedia(integer $InstanzID, string $Path);
 Lädt einen Favoriten vom Typ Media.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Path`: Der Pfad des Favoriten.
+- `$Path`: Der Wert `path` eines Favoriten vom Typ `media` aus `KODIFAV_GetFavorites`.
 
 Hinweis: Ein leerer Pfad wird von Kodi abgelehnt (Fehler -32602 "Invalid params").
 
@@ -173,7 +171,7 @@ bool KODIFAV_LoadFavoriteScript(integer $InstanzID, string $Script);
 Lädt einen Favoriten vom Typ Script.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Script`: Das Script des Favoriten.
+- `$Script`: Der Wert `path` eines Favoriten vom Typ `script` aus `KODIFAV_GetFavorites` (Id des Skript-Addons, z. B. `script.forum.browser`).
 
 Hinweis: Eine leere Addon-ID wird von Kodi abgelehnt (Fehler -32602 "Invalid params").
 
@@ -186,8 +184,8 @@ bool KODIFAV_LoadFavoriteWindow(integer $InstanzID, string $Window, string $Wind
 Lädt einen Favoriten vom Typ Window.  
 Liefert `true` bei Erfolg, sonst `false`.
 
-- `$Window`: Das Ziel-Fenster des Favoriten.
-- `$WindowParameter`: Die Parameter für das Ziel-Fenster des Favoriten.
+- `$Window`: Der Wert `window` eines Favoriten vom Typ `window` aus `KODIFAV_GetFavorites`, z. B. `music`.
+- `$WindowParameter`: Der Wert `windowparameter` desselben Favoriten, z. B. `musicdb://albums/235/`. Leer, wenn nur das Fenster geöffnet werden soll.
 
 > [!WARNING]
 > Die Funktionen `KODIFAV_LoadFavouriteMedia`, `KODIFAV_LoadFavouriteScript`, `KODIFAV_LoadFavouriteWindow`, `KODIFAV_GetFavourites` und `KODIFAV_RefreshFavouriteList` (Schreibweise „Favourite“) sind veraltet. Sie funktionieren bis Version 4.0 weiter, schreiben aber bei jedem Aufruf eine Warnung ins Log.

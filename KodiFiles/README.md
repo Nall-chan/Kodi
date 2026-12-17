@@ -102,10 +102,11 @@ $Quellen = KODIFILES_GetSources(12345, 'music');
 array|false KODIFILES_GetFileDetails(integer $InstanzID, string $File, string $Media);
 ```
 
-Liefert alle Details einer Datei (`$Media`: `video`, `music`, `pictures`, `files`, `programs`).  
+Liefert alle Details einer Datei.  
 Liefert ein assoziatives Array bei Erfolg, sonst `false`.
 
-- `$File`: Dateipfad und Name der gesuchten Datei.
+- `$File`: Vollständiger Pfad der Datei aus Sicht von Kodi, z. B. der Wert `file` aus `KODIFILES_GetDirectory`.
+- `$Media`: Medientyp: `video`, `music`, `pictures`, `files` oder `programs`. Er bestimmt, welche Felder Kodi liefert.
 
 Beispiel:
 
@@ -123,7 +124,7 @@ array|false KODIFILES_GetDirectory(integer $InstanzID, string $Directory);
 Liefert Inhaltsinformationen zu einem Verzeichnis.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
-- `$Directory`: Verzeichnis welches durchsucht werden soll.
+- `$Directory`: Pfad des Verzeichnisses aus Sicht von Kodi, z. B. der Wert `file` aus `KODIFILES_GetSources`.
 
 Hinweis: Ein nicht erreichbarer oder unbekannter Pfad meldet Kodi als Fehler -32602 "Invalid params".
 
@@ -140,10 +141,11 @@ $Eintraege = KODIFILES_GetDirectory(12345, 'smb://server/freigabe/Bilder/'); // 
 array|false KODIFILES_GetDirectoryDetails(integer $InstanzID, string $Directory, string $Media);
 ```
 
-Liefert alle Details eines Verzeichnisses nach Medien-Typ `$Media`.  
+Liefert den Inhalt eines Verzeichnisses mit allen Details.  
 Liefert ein Array bei Erfolg, sonst `false`.
 
-- `$Directory`: Verzeichnis welches durchsucht werden soll.
+- `$Directory`: Pfad des Verzeichnisses aus Sicht von Kodi, z. B. der Wert `file` aus `KODIFILES_GetSources`.
+- `$Media`: Medientyp: `video`, `music`, `pictures`, `files` oder `programs`. Kodi liefert nur passende Dateien und die Felder dieses Typs.
 
 Beispiel:
 

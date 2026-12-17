@@ -88,7 +88,7 @@ class KodiSettings extends KodiBase
                 if (strpos($VarIdToProfile[$SenderID], KodiProfiles::Prefix) !== 0) {
                     return;
                 }
-                $this->UnregisterProfile($VarIdToProfile[$SenderID]);
+                $this->UnregisterLegacyProfile($VarIdToProfile[$SenderID]);
                 break;
         }
     }
@@ -538,15 +538,9 @@ class KodiSettings extends KodiBase
                             $Data['Profile']['MinValue'] = $Setting['minimum'];
                             $Data['Profile']['MaxValue'] = $Setting['maximum'];
                             $Data['Profile']['StepSize'] = $Setting['step'];
+                            $Data['Profile']['Suffix'] = $Suffix;
                             if (array_key_exists('minimumlabel', $Setting['control'])) {
-                                $Data['Profile']['Associations'][] = [
-                                    $Setting['minimum'], $Setting['control']['minimumlabel'], '', -1
-                                ];
-                                $Data['Profile']['Associations'][] = [
-                                    $Setting['minimum'] + 1, '%d' . $Suffix, '', -1
-                                ];
-                            } else {
-                                $Data['Profile']['Suffix'] = $Suffix;
+                                $Data['Profile']['MinLabel'] = $Setting['control']['minimumlabel'];
                             }
                         }
                         $Creatable = true;
@@ -670,57 +664,42 @@ class KodiSettings extends KodiBase
      */
     private function CreateSettingsVariable(array $VariableData)
     {
-        if (($VariableData['Profile']['Name'] !== '') && ($VariableData['Profile']['Name'][0] !== '~')) {
-            if (array_key_exists('Associations', $VariableData['Profile'])) {
-                $this->RegisterProfileEx(
-                    $VariableData['VarType'],
-                    $VariableData['Profile']['Name'],
-                    '',
-                    '',
-                    $VariableData['Profile']['Suffix'],
-                    $VariableData['Profile']['Associations']
-                );
-                /* ???
-                if ($VariableData['Profile']['MaxValue'] > count($VariableData['Profile']['Associations'])) {
-                }*/
-                if ($VariableData['VarType'] != VARIABLETYPE_STRING) {
-                    IPS_SetVariableProfileValues(
-                        $VariableData['Profile']['Name'],
-                        $VariableData['Profile']['MinValue'],
-                        $VariableData['Profile']['MaxValue'],
-                        $VariableData['Profile']['StepSize']
-                    );
-                }
-            } else {
-                $this->RegisterProfile(
-                    $VariableData['VarType'],
-                    $VariableData['Profile']['Name'],
-                    '',
-                    '',
-                    $VariableData['Profile']['Suffix'],
-                    $VariableData['Profile']['MinValue'],
-                    $VariableData['Profile']['MaxValue'],
-                    $VariableData['Profile']['StepSize'],
-                    $VariableData['Profile']['Digits'] ?? 0
-                );
-            }
-        }
         $this->MaintainVariable(
             $VariableData['Ident'],
             $VariableData['Name'],
             $VariableData['VarType'],
-            $VariableData['Profile']['Name'],
+            $this->GetSettingsPresentation($VariableData),
             0,
             true
         );
-        if (($VariableData['Profile']['Name'] !== '') && ($VariableData['Profile']['Name'][0] !== '~')) {
-            $VarIdToProfile = $this->ReadAttributeArray(KodiAttributes::VarIdToProfileName);
-            $VarId = $this->GetIDForIdent($VariableData['Ident']);
-            $VarIdToProfile[$VarId] = $VariableData['Profile']['Name'];
-            $this->WriteAttributeArray(KodiAttributes::VarIdToProfileName, $VarIdToProfile);
-            $this->RegisterMessage($VarId, VM_DELETE);
-        }
         $this->EnableAction($VariableData['Ident']);
         $this->ReloadForm();
+    }
+
+    /**
+     * Liefert das Systemprofil oder die Darstellung für die Statusvariable einer Einstellung.
+     *
+     * @access private
+     * @param array $VariableData Die Daten der Variable (Ident, Name, Typ, Profil).
+     * @return array|string Darstellung oder Name eines Systemprofils, leer ohne besondere Darstellung.
+     */
+    private function GetSettingsPresentation(array $VariableData): array|string
+    {
+        $Profile = $VariableData['Profile'];
+        if (($Profile['Name'] === '') || ($Profile['Name'][0] === '~')) {
+            return $Profile['Name'];
+        }
+        if (array_key_exists('Associations', $Profile)) {
+            return KodiPresentations::Selection($Profile['Associations']);
+        }
+        return KodiPresentations::Slider(
+            $Profile['MinValue'],
+            $Profile['MaxValue'],
+            $Profile['StepSize'],
+            $Profile['Suffix'],
+            $Profile['Digits'],
+            '',
+            $Profile['MinLabel'] ?? ''
+        );
     }
 }
