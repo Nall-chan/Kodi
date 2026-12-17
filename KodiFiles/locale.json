@@ -12,7 +12,29 @@
             "Instance inactive.": "Instanz ist inaktiv.",
             "Kodi unreachable.": "Kodi ist nicht erreichbar.",
             "Error (%d) on %s: %s": "Fehler (%d) bei %s: %s",
-            "%s is deprecated and will be removed in version 4.0. Use %s instead.": "%s ist veraltet und wird in Version 4.0 entfernt. Bitte %s verwenden."
+            "%s is deprecated and will be removed in version 4.0. Use %s instead.": "%s ist veraltet und wird in Version 4.0 entfernt. Bitte %s verwenden.",
+            "Entries": "Einträge",
+            "Entry": "Eintrag",
+            "Play": "Abspielen",
+            "Append": "Anhängen",
+            "Episode": "Episode",
+            "All": "Alle",
+            "Search": "Suchen",
+            "Cancel": "Abbrechen",
+            "OK": "OK",
+            "Back": "Zurück",
+            "Add to playlist": "An die Playlist anhängen",
+            "Reload": "Neu laden",
+            "Loading …": "Wird geladen …",
+            "Could not be loaded": "Konnte nicht geladen werden",
+            "No entries": "Keine Einträge",
+            "No matches": "Keine Treffer",
+            "Kodi unreachable": "Kodi nicht erreichbar",
+            "Episodes": "Episoden",
+            "Video": "Video",
+            "Music": "Musik",
+            "Pictures": "Bilder",
+            "Sources": "Quellen"
         }
     }
 }

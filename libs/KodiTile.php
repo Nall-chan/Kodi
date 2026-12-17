@@ -54,12 +54,11 @@ trait Tile
             'data'     => $this->GetTileData()
         ];
         $Dir = __DIR__ . '/tile/';
-        $ModuleDir = dirname((new \ReflectionClass($this))->getFileName());
         return strtr((string) file_get_contents($Dir . 'tile.html'), [
             '/*CONFIG*/null' => json_encode($Config, self::$TileJsonFlags),
             '/*STYLE*/'      => (string) file_get_contents($Dir . 'tile.css'),
             '/*CORE*/'       => (string) file_get_contents($Dir . 'tile.js'),
-            '/*MODULE*/'     => (string) file_get_contents($ModuleDir . '/tile.js')
+            '/*MODULE*/'     => $this->GetTileScript()
         ]);
     }
 
@@ -78,6 +77,28 @@ trait Tile
      * @return string[]
      */
     abstract protected function GetTileTextKeys(): array;
+
+    /**
+     * Skript der Kachel nach den gemeinsamen Bausteinen.
+     *
+     * @access protected
+     * @return string
+     */
+    protected function GetTileScript(): string
+    {
+        return $this->GetTileModuleScript();
+    }
+
+    /**
+     * Liest das Skript `tile.js` aus dem Ordner des Moduls.
+     *
+     * @access protected
+     * @return string
+     */
+    protected function GetTileModuleScript(): string
+    {
+        return (string) file_get_contents(dirname((new \ReflectionClass($this))->getFileName()) . '/tile.js');
+    }
 
     /**
      * Meldet die Instanz als Kachel an. Aus ApplyChanges aufrufen.
@@ -151,6 +172,23 @@ trait Tile
     }
 
     /**
+     * Pfad eines von der Kachel angeforderten Bildes.
+     *
+     * @access protected
+     * @param mixed $Id Kennung des Bildes (siehe GetTileImageId).
+     * @return string Pfad des Bildes in Kodi, leer wenn die Kachel dieses Bild nicht anfordern darf.
+     */
+    protected function GetTileImagePath(mixed $Id): string
+    {
+        foreach ($this->GetTileImagePaths() as $Path) {
+            if ($this->GetTileImageId($Path) === $Id) {
+                return $Path;
+            }
+        }
+        return '';
+    }
+
+    /**
      * Sendet ein von der Kachel angefordertes Bild. Fehlt das Bild, erhält die Kachel einen leeren Text und behält das Symbol.
      *
      * @access protected
@@ -158,11 +196,10 @@ trait Tile
      */
     protected function SendTileImage(mixed $Id): void
     {
-        foreach ($this->GetTileImagePaths() as $Path) {
-            if ($this->GetTileImageId($Path) === $Id) {
-                $this->PushTileMessage(['type' => 'image', 'id' => $Id, 'data' => $this->GetTileImageData($Path)]);
-                return;
-            }
+        $Path = $this->GetTileImagePath($Id);
+        if ($Path !== '') {
+            $this->PushTileMessage(['type' => 'image', 'id' => $Id, 'data' => $this->GetTileImageData($Path)]);
+            return;
         }
         // Die Kachel kann eine ältere Liste zeigen, das ist kein Fehler
         $this->SendDebug('TileImage', 'unknown image', 0);

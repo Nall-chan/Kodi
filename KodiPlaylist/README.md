@@ -104,10 +104,11 @@ Die Instanz hat eine eigene Kachel:
 
 - Klein zeigt sie den laufenden Titel, seine Position und die Anzahl der Titel.
 - Maximiert und im Raster ab 3 Zeilen Höhe (300 Pixel) zeigt sie die Titelliste mit Suche, Auswahl der angezeigten Einträge und Gesamtdauer. In schmalen Kacheln (unter 330 Pixel) entfallen Suche und Auswahl. Ein Klick auf einen Titel startet dessen Wiedergabe, der laufende Titel ist hervorgehoben.
+- `×` entfernt einen Titel aus der Playlist. Beim laufenden Titel fehlt die Taste, weil Kodi ihn nicht entfernen lässt. `Leeren` entfernt nach einer Rückfrage alle Titel, in schmalen Kacheln fehlt die Taste.
 - Cover und Bedienung zeigt die Mediaplayer-Kachel der Instanz [Kodi Player](../KodiPlayer/README.md#kachel-visualisierung).
 - Die Schaltfläche `↻` liest die Playlist neu ein. Das ist nach `KODIPLAYLIST_Swap` und nach dem Einfügen mitten in die Playlist nötig, weil Kodi diese Änderungen nicht vollständig meldet.
 - Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
-- Ist die Aktion der Statusvariable `Playlist Position` deaktiviert, zeigt die Kachel die Titel nur an.
+- Ist die Aktion der Statusvariable `Playlist Position` deaktiviert, zeigt die Kachel die Titel nur an, `×` und `Leeren` fehlen.
 - Die eigene Kachel hängt nicht von der Eigenschaft `Playlist als HTML-Box anlegen` ab.
 
 > [!NOTE]  

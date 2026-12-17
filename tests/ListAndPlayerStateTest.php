@@ -172,6 +172,51 @@ class ListAndPlayerStateTest extends TestCase
         }
     }
 
+    /**
+     * Kodi lehnt Abfragen eines gerade beendeten Players ab (-32100), bevor das Ereignis dazu verarbeitet ist.
+     */
+    public function testEndedPlayerIsNoError(): void
+    {
+        $Query = static function (string $Error, array $Active): FakePlayer
+        {
+            $Player = new FakePlayer();
+            $Player->Answer = static function (string $Method) use ($Error, $Active): ?array
+            {
+                if ($Method === 'Player.GetActivePlayers') {
+                    return array_map(static fn (int $Id): object => (object) ['playerid' => $Id], $Active);
+                }
+                trigger_error($Error, E_USER_NOTICE);
+                return null;
+            };
+            $Send = new ReflectionMethod(KodiBase::class, 'SendDirectToPlayer');
+            self::assertNull($Send->invoke($Player, 0, new Kodi_RPC_Data('Player', 'GetProperties', ['playerid' => 0])));
+            return $Player;
+        };
+        $Query('Error (-32100) on Player.GetProperties', [1]);
+        $Query('Error (-32100) on Player.GetProperties', []);
+        $this->assertSame([], $this->Errors, 'Wechsel zu einem anderen Player oder Ende der Wiedergabe');
+        $Query('Error (-32100) on Player.GetProperties', [0, 1]);
+        $this->assertSame(['Error (-32100) on Player.GetProperties'], $this->Errors, 'Der Player läuft: echter Fehler');
+        $Player = $Query('Kodi unreachable.', []);
+        $this->assertCount(2, $this->Errors);
+        $this->assertSame(['Player.GetProperties'], $Player->Calls, 'Keine Folgeanfrage, wenn Kodi nicht erreichbar ist');
+    }
+
+    /**
+     * Typen aus Notifications.Item.Type (Kodi 21). Sender (channel) kommen immer mit channeltype (tv, radio).
+     */
+    public function testItemTypesOfNotificationsAreKnown(): void
+    {
+        $Expected = ['unknown' => -1, 'song' => 0, 'radio' => 0, 'movie' => 1, 'episode' => 1, 'musicvideo' => 1, 'tv' => 1, 'picture' => 2];
+        require_once __DIR__ . '/../KodiPlaylist/module.php';
+        foreach ([KodiPlayer::class, KodiPlaylist::class] as $Class) {
+            $Types = (new ReflectionProperty($Class, 'Playertype'))->getValue();
+            foreach ($Expected as $Type => $PlayerId) {
+                $this->assertSame($PlayerId, $Types[$Type] ?? null, $Class . ': ' . $Type);
+            }
+        }
+    }
+
     public function testPlayStartsPlaylist(): void
     {
         $Player = $this->player(0, [], 3);

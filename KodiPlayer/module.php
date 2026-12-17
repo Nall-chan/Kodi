@@ -261,16 +261,17 @@ class KodiPlayer extends KodiBase
         'albumlabel',
     ];
     protected static $Playertype = [
-        'unknown'   => -1,
-        'song'      => 0,
-        'audio'     => 0,
-        'radio'     => 0,
-        'video'     => 1,
-        'episode'   => 1,
-        'movie'     => 1,
-        'tv'        => 1,
-        'picture'   => 2,
-        'pictures'  => 2
+        'unknown'    => -1,
+        'song'       => 0,
+        'audio'      => 0,
+        'radio'      => 0,
+        'video'      => 1,
+        'episode'    => 1,
+        'movie'      => 1,
+        'musicvideo' => 1,
+        'tv'         => 1,
+        'picture'    => 2,
+        'pictures'   => 2
     ];
 
     /**
@@ -1509,7 +1510,7 @@ class KodiPlayer extends KodiBase
         }
         $KodiData = new Kodi_RPC_Data(static::$Namespace);
         $KodiData->GetProperties($Param);
-        $ret = $this->SendDirect($KodiData);
+        $ret = $this->SendDirectToPlayer($this->PlayerId, $KodiData);
         if (is_null($ret)) {
             $KodiPayload = new stdClass();
             $KodiPayload->player = new stdClass();
@@ -1543,17 +1544,17 @@ class KodiPlayer extends KodiBase
             }
         } else {
             if (property_exists($KodiPayload, 'type')) {
-                if (self::$Playertype[(string) $KodiPayload->type] != $this->PlayerId) {
+                if ((self::$Playertype[(string) $KodiPayload->type] ?? -1) != $this->PlayerId) {
                     return;
                 }
             } else {
                 if (property_exists($KodiPayload, 'item')) {
                     if (property_exists($KodiPayload->item, 'channeltype')) {
-                        if (self::$Playertype[(string) $KodiPayload->item->channeltype] != $this->PlayerId) {
+                        if ((self::$Playertype[(string) $KodiPayload->item->channeltype] ?? -1) != $this->PlayerId) {
                             return;
                         }
                     } else {
-                        if (self::$Playertype[(string) $KodiPayload->item->type] != $this->PlayerId) {
+                        if ((self::$Playertype[(string) $KodiPayload->item->type] ?? -1) != $this->PlayerId) {
                             return;
                         }
                     }
@@ -1807,7 +1808,7 @@ class KodiPlayer extends KodiBase
 
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
         $KodiData->GetItem(['playerid' => $this->PlayerId, 'properties' => self::$ItemList]);
-        $raw = $this->SendDirect($KodiData);
+        $raw = $this->SendDirectToPlayer($this->PlayerId, $KodiData);
 
         if (is_null($raw)) {
             return;

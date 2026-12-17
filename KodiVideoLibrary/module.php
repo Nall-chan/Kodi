@@ -33,6 +33,8 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  */
 class KodiVideoLibrary extends KodiBase
 {
+    use \KodiBase\TileBrowser;
+
     /** Felder, die Listen-Abfragen nicht anfordern (zu groß, z.B. alle Darsteller). Die Get*Details-Funktionen liefern sie weiterhin. */
     public const ListExcludedFields = ['cast', 'streamdetails', 'art'];
 
@@ -198,6 +200,7 @@ class KodiVideoLibrary extends KodiBase
         $this->RegisterPropertyBoolean(KodiProperties::ShowDoClean, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowScan, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowClean, true);
+        $this->RegisterTileBrowser();
     }
 
     /**
@@ -235,6 +238,7 @@ class KodiVideoLibrary extends KodiBase
         }
 
         $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
+        $this->RegisterTile();
         parent::ApplyChanges();
     }
 
@@ -691,6 +695,9 @@ class KodiVideoLibrary extends KodiBase
      */
     protected function ActionHandler(string $Ident, mixed $Value): void
     {
+        if ($this->ProcessTileAction($Ident, $Value)) {
+            return;
+        }
         switch ($Ident) {
             case 'doclean':
                 $this->Clean();
@@ -712,6 +719,7 @@ class KodiVideoLibrary extends KodiBase
      */
     protected function Decode(string $Method, mixed $KodiPayload): void
     {
+        $this->ProcessTileLibraryEvent($Method);
         switch ($Method) {
             case 'OnScanStarted':
                 $this->SetValueBoolean(KodiVariables::Scan, true);
@@ -725,13 +733,153 @@ class KodiVideoLibrary extends KodiBase
             case 'OnUpdate':
             case 'OnExport':
             case 'OnRefresh':
-                // Wird bewusst nur protokolliert (bei einem Scan kommen viele Events)
+                // Die Kachel wertet die Änderungen gesammelt aus (ProcessTileLibraryEvent)
                 $this->SendDebug($Method, $KodiPayload, 0);
                 break;
             case 'OnCleanFinished':
                 $this->SetValueBoolean(KodiVariables::Clean, false);
                 break;
         }
+    }
+
+    ################## TILE
+    /**
+     * Englische Texte der Kachel.
+     *
+     * @access protected
+     * @return string[]
+     */
+    protected function GetTileTextKeys(): array
+    {
+        return array_merge(self::$TileBrowserTexts, ['Movies', 'TV shows', 'Music videos', 'Recently added']);
+    }
+
+    /**
+     * Anzahl der Filme für die kleinste Kachel.
+     *
+     * @access protected
+     * @return null|int Die Anzahl oder null bei Fehler.
+     */
+    protected function GetTileTotal(): ?int
+    {
+        return $this->GetTileList('GetMovies', 'movies', ['limits' => ['start' => 0, 'end' => 1]])['total'] ?? null;
+    }
+
+    /**
+     * Liefert eine Seite einer Ansicht der Kachel: Filme, Serien, Musikvideos, zuletzt Hinzugefügtes, Staffeln und Episoden.
+     *
+     * @access protected
+     * @param string $View Die Ansicht.
+     * @param string $Id Die geöffnete Serie (ID) bzw. Staffel (ID der Serie und Nummer der Staffel, getrennt durch einen Punkt).
+     * @param string $Query Suchtext, leer = alle.
+     * @param int $Start Erster Eintrag.
+     * @param int $Count Anzahl der Einträge.
+     * @return null|array|false Siehe KodiBase\TileBrowser.
+     */
+    protected function GetTilePage(string $View, string $Id, string $Query, int $Start, int $Count): null|array|false
+    {
+        $Params = ['limits' => ['start' => $Start, 'end' => $Start + $Count], 'sort' => ['method' => 'sorttitle', 'ignorearticle' => true]];
+        if ($Query !== '') {
+            $Params['filter'] = ['field' => 'title', 'operator' => 'contains', 'value' => $Query];
+        }
+        switch ($View) {
+            case 'movies':
+                $Page = $this->GetTileList('GetMovies', 'movies', $Params + ['properties' => ['year', 'runtime', 'thumbnail', 'art']]);
+                if ($Page !== null) {
+                    $Page['items'] = array_map([$this, 'GetTileVideo'], $Page['items']);
+                }
+                return $Page;
+            case 'tvshows':
+                $Page = $this->GetTileList('GetTVShows', 'tvshows', $Params + ['properties' => ['year', 'episode', 'thumbnail', 'art']]);
+                if ($Page !== null) {
+                    $Page['items'] = array_map(static fn (array $Show): array => [
+                        'k'     => 'tvshow',
+                        'id'    => (string) $Show['tvshowid'],
+                        't'     => (string) $Show['label'],
+                        's'     => ($Show['year'] ?? 0) > 0 ? (string) $Show['year'] : '',
+                        'n'     => (int) ($Show['episode'] ?? 0),
+                        'img'   => self::GetTilePicture($Show),
+                        'open'  => 'tvshow',
+                        'queue' => true
+                    ], $Page['items']);
+                }
+                return $Page;
+            case 'musicvideos':
+                $Page = $this->GetTileList('GetMusicVideos', 'musicvideos', $Params + ['properties' => ['artist', 'year', 'runtime', 'thumbnail', 'art']]);
+                if ($Page !== null) {
+                    $Page['items'] = array_map([$this, 'GetTileVideo'], $Page['items']);
+                }
+                return $Page;
+            case 'recent':
+                $Movies = $this->GetTileList('GetRecentlyAddedMovies', 'movies', ['properties' => ['year', 'runtime', 'thumbnail', 'art']]);
+                $Episodes = $Movies === null ? null : $this->GetTileList('GetRecentlyAddedEpisodes', 'episodes', ['properties' => ['title', 'showtitle', 'season', 'episode', 'runtime', 'thumbnail', 'art']]);
+                if ($Episodes === null) {
+                    return null;
+                }
+                return $this->SliceTileItems(array_merge(
+                    array_map(fn (array $Movie): array => $this->GetTileVideo($Movie) + ['h' => 'Movies'], $Movies['items']),
+                    array_map(fn (array $Episode): array => $this->GetTileVideo($Episode) + ['h' => 'Episodes'], $Episodes['items'])
+                ), $Query, $Start, $Count);
+            case 'tvshow':
+                $List = $this->GetTileList('GetSeasons', 'seasons', ['tvshowid' => (int) $Id, 'properties' => ['season', 'episode', 'thumbnail', 'art'], 'sort' => ['method' => 'season']]);
+                if ($List === null) {
+                    return null;
+                }
+                return $this->SliceTileItems(array_map(static fn (array $Season): array => [
+                    'k'     => 'season',
+                    'id'    => (int) $Id . '.' . $Season['season'],
+                    't'     => (string) $Season['label'],
+                    'n'     => (int) ($Season['episode'] ?? 0),
+                    'img'   => self::GetTilePicture($Season),
+                    'open'  => 'season',
+                    'queue' => true
+                ], $List['items']), $Query, $Start, $Count);
+            case 'season':
+                $Parts = explode('.', $Id);
+                if (count($Parts) != 2) {
+                    return false;
+                }
+                $List = $this->GetTileList('GetEpisodes', 'episodes', [
+                    'tvshowid'   => (int) $Parts[0],
+                    'season'     => (int) $Parts[1],
+                    'properties' => ['title', 'episode', 'runtime', 'thumbnail', 'art'],
+                    'sort'       => ['method' => 'episode']
+                ]);
+                return $List === null ? null : $this->SliceTileItems(array_map([$this, 'GetTileVideo'], $List['items']), $Query, $Start, $Count);
+        }
+        return false;
+    }
+
+    /**
+     * Eintrag für Player.Open bzw. Playlist.Add. Serien und Staffeln kennt die Playlist von Kodi nicht, angehängt werden ihre Episoden.
+     *
+     * @access protected
+     * @param string $Kind Art des Eintrags.
+     * @param string $Id ID in der Datenbank, bei Staffeln siehe GetTilePage.
+     * @param bool $Queue true zum Anhängen an die Playlist.
+     * @return null|array|false Siehe KodiBase\TileBrowser.
+     */
+    protected function GetTileItem(string $Kind, string $Id, bool $Queue): null|array|false
+    {
+        if (ctype_digit($Id) && in_array($Kind, ['movie', 'episode', 'musicvideo'], true)) {
+            return ['playlist' => 1, 'item' => [$Kind . 'id' => (int) $Id]];
+        }
+        $Pattern = ['tvshow' => '/^(\d+)$/', 'season' => '/^(\d+)\.(\d+)$/'][$Kind] ?? null;
+        if (!$Queue || ($Pattern === null) || (preg_match($Pattern, $Id, $Match) !== 1)) {
+            return false;
+        }
+        $Params = ['tvshowid' => (int) $Match[1], 'sort' => ['method' => 'episode']];
+        if ($Kind == 'season') {
+            $Params['season'] = (int) $Match[2];
+        }
+        $List = $this->GetTileList('GetEpisodes', 'episodes', $Params);
+        if ($List === null) {
+            return null;
+        }
+        if (count($List['items']) == 0) {
+            return false;
+        }
+        return ['playlist' => 1, 'item' => array_map(static fn (array $Episode): array => ['episodeid' => $Episode['episodeid']], $List['items'])];
     }
 
     ################## PRIVATE
@@ -746,5 +894,45 @@ class KodiVideoLibrary extends KodiBase
     private function ListFields(array $Fields): array
     {
         return array_values(array_diff($Fields, self::ListExcludedFields));
+    }
+
+    /**
+     * Film, Episode oder Musikvideo als Eintrag für die Kachel.
+     *
+     * @access private
+     * @param array $Video Eintrag von Kodi. Episoden tragen den Serientitel nur in der Ansicht „Zuletzt hinzugefügt“.
+     * @return array Eintrag, siehe KodiBase\TileBrowser::GetTilePage.
+     */
+    private function GetTileVideo(array $Video): array
+    {
+        $Kind = isset($Video['movieid']) ? 'movie' : (isset($Video['episodeid']) ? 'episode' : 'musicvideo');
+        $Info = ($Video['year'] ?? 0) > 0 ? [(string) $Video['year']] : [];
+        if (isset($Video['showtitle'])) {
+            $Info = [$Video['showtitle'], sprintf('S%02dE%02d', $Video['season'], $Video['episode'])];
+        } elseif (isset($Video['artist'])) {
+            array_unshift($Info, implode(', ', (array) $Video['artist']));
+        }
+        return [
+            'k'     => $Kind,
+            'id'    => (string) $Video[$Kind . 'id'],
+            't'     => (string) (($Video['title'] ?? '') === '' ? $Video['label'] : $Video['title']),
+            's'     => implode(' · ', array_filter($Info, 'strlen')),
+            'no'    => isset($Video['showtitle']) ? 0 : (int) ($Video['episode'] ?? 0),
+            'd'     => (int) ($Video['runtime'] ?? 0),
+            'img'   => self::GetTilePicture($Video),
+            'queue' => true
+        ];
+    }
+
+    /**
+     * Bild eines Eintrags. Serien und Staffeln haben in Kodi nur ein Poster, Episoden nur ein Vorschaubild.
+     *
+     * @access private
+     * @param array $Video Eintrag von Kodi mit 'art' und 'thumbnail'.
+     * @return string Pfad des Bildes, leer wenn es keines gibt.
+     */
+    private static function GetTilePicture(array $Video): string
+    {
+        return (string) (($Video['art']['poster'] ?? '') ?: ($Video['thumbnail'] ?? ''));
     }
 }

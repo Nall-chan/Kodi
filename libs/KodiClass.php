@@ -6,6 +6,7 @@ eval('declare(strict_types=1);namespace KodiBase {?>' . file_get_contents(__DIR_
 eval('declare(strict_types=1);namespace KodiBase {?>' . file_get_contents(__DIR__ . '/../libs/helper/ParentIOHelper.php') . '}');
 eval('declare(strict_types=1);namespace KodiBase {?>' . file_get_contents(__DIR__ . '/../libs/helper/VariableProfileHelper.php') . '}');
 eval('declare(strict_types=1);namespace KodiBase {?>' . file_get_contents(__DIR__ . '/../libs/helper/AttributeArrayHelper.php') . '}');
+eval('declare(strict_types=1);namespace KodiBase {?>' . file_get_contents(__DIR__ . '/../libs/helper/SemaphoreHelper.php') . '}');
 
 require_once __DIR__ . '/KodiConstants.php';  // Konstanten
 require_once __DIR__ . '/KodiPresentations.php';  // Darstellungen der Statusvariablen
@@ -13,6 +14,7 @@ require_once __DIR__ . '/DebugHelper.php';  // diverse Klassen
 require_once __DIR__ . '/KodiRPCClass.php';  // diverse Klassen
 require_once __DIR__ . '/HTMLTableHelper.php';  // HTML-Tabellen
 require_once __DIR__ . '/KodiTile.php';  // Instanz-Kacheln
+require_once __DIR__ . '/KodiTileBrowser.php';  // Instanz-Kacheln zum Durchsuchen
 
 /**
  * Basisklasse für alle Kodi IPS-Instanzklassen.
@@ -621,6 +623,42 @@ abstract class KodiBase extends IPSModuleStrict
             $this->SendDebug('Receive Direct', $ex->getMessage() . "\r\n" . $ex->getTraceAsString(), 0);
             trigger_error($ex->getMessage(), E_USER_NOTICE);
         }
+        return null;
+    }
+
+    /**
+     * Fragt Daten eines Players ab. Endet die Wiedergabe oder wechselt der Player, beantwortet Kodi die Abfrage mit einem
+     * Fehler (-32100), bevor das Ereignis dazu verarbeitet ist. Das ist normaler Betrieb und steht nur im Debug. Läuft der
+     * Player noch oder antwortet Kodi nicht, bleibt es bei der Meldung.
+     *
+     * @access protected
+     * @param int $PlayerId Player, auf den sich die Abfrage bezieht.
+     * @param Kodi_RPC_Data $KodiData Zu versendende Daten.
+     * @return mixed Die Antwort, null bei einem Fehler oder wenn der Player nicht mehr läuft.
+     */
+    protected function SendDirectToPlayer(int $PlayerId, Kodi_RPC_Data $KodiData): mixed
+    {
+        $Error = '';
+        set_error_handler(static function (int $errno, string $errstr) use (&$Error): bool
+        {
+            $Error = $errstr;
+            return true;
+        }, E_USER_NOTICE);
+        try {
+            $ret = $this->SendDirect($KodiData);
+            if ($Error === '') {
+                return $ret;
+            }
+            $Message = $Error;
+            $Players = str_contains($Error, '(-32100)') ? $this->SendDirect(new Kodi_RPC_Data('Player', 'GetActivePlayers')) : null;
+        } finally {
+            restore_error_handler();
+        }
+        if (is_array($Players) && !in_array($PlayerId, array_map('intval', array_column($Players, 'playerid')), true)) {
+            $this->SendDebug('Player not active', $Message, 0);
+            return null;
+        }
+        trigger_error($Message, E_USER_NOTICE);
         return null;
     }
 

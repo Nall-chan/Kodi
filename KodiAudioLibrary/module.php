@@ -24,10 +24,11 @@ require_once __DIR__ . '/../libs/KodiClass.php';  // diverse Klassen
  * @property array $ArtistItemList Alle Eigenschaften von Künstlern
  * @property array $GenreItemList  Alle Eigenschaften von Genres
  * @property array $SongItemList  Alle Eigenschaften von Songs
- * @todo Suche über WF einbauen. String und Int-Var für Text suche in Album/Artist etc... Ergebnis als HTML-Tabelle.
  */
 class KodiAudioLibrary extends KodiBase
 {
+    use \KodiBase\TileBrowser;
+
     /** Eigenschaften von AudioLibrary.GetProperties (Kodi 21). */
     public const LibraryProperties = [
         'missingartistid',
@@ -135,6 +136,7 @@ class KodiAudioLibrary extends KodiBase
         $this->RegisterPropertyBoolean(KodiProperties::ShowDoClean, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowScan, true);
         $this->RegisterPropertyBoolean(KodiProperties::ShowClean, true);
+        $this->RegisterTileBrowser();
     }
 
     /**
@@ -172,6 +174,7 @@ class KodiAudioLibrary extends KodiBase
         }
 
         $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
+        $this->RegisterTile();
         parent::ApplyChanges();
     }
 
@@ -540,6 +543,9 @@ class KodiAudioLibrary extends KodiBase
      */
     protected function ActionHandler(string $Ident, mixed $Value): void
     {
+        if ($this->ProcessTileAction($Ident, $Value)) {
+            return;
+        }
         switch ($Ident) {
             case 'doclean':
                 $this->Clean();
@@ -552,6 +558,124 @@ class KodiAudioLibrary extends KodiBase
         }
     }
 
+    ################## TILE
+    /**
+     * Englische Texte der Kachel.
+     *
+     * @access protected
+     * @return string[]
+     */
+    protected function GetTileTextKeys(): array
+    {
+        return array_merge(self::$TileBrowserTexts, ['Artists', 'Albums', 'Recently added']);
+    }
+
+    /**
+     * Anzahl der Alben für die kleinste Kachel.
+     *
+     * @access protected
+     * @return null|int Die Anzahl oder null bei Fehler.
+     */
+    protected function GetTileTotal(): ?int
+    {
+        return $this->GetTileList('GetAlbums', 'albums', ['limits' => ['start' => 0, 'end' => 1]])['total'] ?? null;
+    }
+
+    /**
+     * Liefert eine Seite einer Ansicht der Kachel: Künstler, Alben, zuletzt hinzugefügte Alben, Alben eines Künstlers und Titel eines Albums.
+     *
+     * @access protected
+     * @param string $View Die Ansicht.
+     * @param string $Id Der geöffnete Künstler bzw. das geöffnete Album.
+     * @param string $Query Suchtext, leer = alle.
+     * @param int $Start Erster Eintrag.
+     * @param int $Count Anzahl der Einträge.
+     * @return null|array|false Siehe KodiBase\TileBrowser.
+     */
+    protected function GetTilePage(string $View, string $Id, string $Query, int $Start, int $Count): null|array|false
+    {
+        $Limits = ['start' => $Start, 'end' => $Start + $Count];
+        switch ($View) {
+            case 'artists':
+                $Params = ['albumartistsonly' => true, 'properties' => ['thumbnail'], 'limits' => $Limits, 'sort' => ['method' => 'artist', 'ignorearticle' => true]];
+                if ($Query !== '') {
+                    $Params['filter'] = ['field' => 'artist', 'operator' => 'contains', 'value' => $Query];
+                }
+                $Page = $this->GetTileList('GetArtists', 'artists', $Params);
+                if ($Page !== null) {
+                    $Page['items'] = array_map(static fn (array $Artist): array => [
+                        'k'     => 'artist',
+                        'id'    => (string) $Artist['artistid'],
+                        't'     => (string) $Artist['label'],
+                        'img'   => (string) ($Artist['thumbnail'] ?? ''),
+                        'open'  => 'artist',
+                        'queue' => true
+                    ], $Page['items']);
+                }
+                return $Page;
+            case 'albums':
+                $Params = ['properties' => ['displayartist', 'year', 'thumbnail'], 'limits' => $Limits, 'sort' => ['method' => 'album', 'ignorearticle' => true]];
+                if ($Query !== '') {
+                    $Params['filter'] = ['or' => [
+                        ['field' => 'album', 'operator' => 'contains', 'value' => $Query],
+                        ['field' => 'albumartist', 'operator' => 'contains', 'value' => $Query]
+                    ]];
+                }
+                $Page = $this->GetTileList('GetAlbums', 'albums', $Params);
+                if ($Page !== null) {
+                    $Page['items'] = $this->GetTileAlbums($Page['items'], true);
+                }
+                return $Page;
+            case 'recent':
+                $List = $this->GetTileList('GetRecentlyAddedAlbums', 'albums', ['properties' => ['displayartist', 'year', 'thumbnail']]);
+                return $List === null ? null : $this->SliceTileItems($this->GetTileAlbums($List['items'], true), $Query, $Start, $Count);
+            case 'artist':
+                $List = $this->GetTileList('GetAlbums', 'albums', [
+                    'filter'     => ['artistid' => (int) $Id],
+                    'properties' => ['displayartist', 'year', 'thumbnail'],
+                    'sort'       => ['method' => 'year']
+                ]);
+                return $List === null ? null : $this->SliceTileItems($this->GetTileAlbums($List['items'], false), $Query, $Start, $Count);
+            case 'album':
+                $List = $this->GetTileList('GetSongs', 'songs', [
+                    'filter'     => ['albumid' => (int) $Id],
+                    'properties' => ['track', 'duration', 'displayartist', 'thumbnail'],
+                    'sort'       => ['method' => 'track']
+                ]);
+                if ($List === null) {
+                    return null;
+                }
+                return $this->SliceTileItems(array_map(static fn (array $Song): array => [
+                    'k'     => 'song',
+                    'id'    => (string) $Song['songid'],
+                    't'     => (string) $Song['label'],
+                    's'     => (string) ($Song['displayartist'] ?? ''),
+                    'no'    => (int) ($Song['track'] ?? 0),
+                    'd'     => (int) ($Song['duration'] ?? 0),
+                    'img'   => (string) ($Song['thumbnail'] ?? ''),
+                    'queue' => true
+                ], $List['items']), $Query, $Start, $Count);
+        }
+        return false;
+    }
+
+    /**
+     * Eintrag für Player.Open bzw. Playlist.Add. Künstler und Alben lassen sich nur anhängen, ein Klick öffnet sie.
+     *
+     * @access protected
+     * @param string $Kind Art des Eintrags.
+     * @param string $Id ID in der Datenbank.
+     * @param bool $Queue true zum Anhängen an die Playlist.
+     * @return null|array|false Siehe KodiBase\TileBrowser.
+     */
+    protected function GetTileItem(string $Kind, string $Id, bool $Queue): null|array|false
+    {
+        if (!ctype_digit($Id) || !in_array($Kind, $Queue ? ['artist', 'album', 'song'] : ['song'], true)) {
+            return false;
+        }
+        return ['playlist' => 0, 'item' => [$Kind . 'id' => (int) $Id]];
+    }
+
     ################## PRIVATE
     /**
      * Dekodiert die empfangenen Events.
@@ -562,6 +686,7 @@ class KodiAudioLibrary extends KodiBase
      */
     protected function Decode(string $Method, mixed $KodiPayload): void
     {
+        $this->ProcessTileLibraryEvent($Method);
         switch ($Method) {
             case 'OnScanStarted':
                 $this->SetValueBoolean(KodiVariables::Scan, true);
@@ -577,9 +702,30 @@ class KodiAudioLibrary extends KodiBase
                 break;
             case 'OnUpdate':
             case 'OnExport':
-                // Wird bewusst nur protokolliert (bei einem Scan kommen viele Events)
+                // Die Kachel wertet die Änderungen gesammelt aus (ProcessTileLibraryEvent)
                 $this->SendDebug($Method, $KodiPayload, 0);
                 break;
         }
+    }
+
+    /**
+     * Alben als Einträge für die Kachel.
+     *
+     * @access private
+     * @param array $Albums Alben von Kodi.
+     * @param bool $ShowArtist Künstler in der Nebenzeile anzeigen.
+     * @return array Einträge, siehe KodiBase\TileBrowser::GetTilePage.
+     */
+    private function GetTileAlbums(array $Albums, bool $ShowArtist): array
+    {
+        return array_map(static fn (array $Album): array => [
+            'k'     => 'album',
+            'id'    => (string) $Album['albumid'],
+            't'     => (string) $Album['label'],
+            's'     => implode(' · ', array_filter([$ShowArtist ? (string) ($Album['displayartist'] ?? '') : '', ($Album['year'] ?? 0) > 0 ? (string) $Album['year'] : ''], 'strlen')),
+            'img'   => (string) ($Album['thumbnail'] ?? ''),
+            'open'  => 'album',
+            'queue' => true
+        ], $Albums);
     }
 }

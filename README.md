@@ -45,8 +45,12 @@ Implementierung der Kodi JSON-RPC API in IP-Symcon.
 ## 1. Funktionsumfang
 
 Ermöglicht das Steuern und das Empfangen von Statusänderungen von der Mediacenter-Software Kodi über das Netzwerk.  
-Direkte Bedienung in der Kachel-Visualisierung (eigene Kacheln für Playlist, Favoriten, Erweiterungen, TV/Radio und Fernbedienung) und im WebFront.  
+Direkte Bedienung in der Kachel-Visualisierung (eigene Kacheln für Playlist, Favoriten, Erweiterungen, TV/Radio, Fernbedienung, Audio-Datenbank, Video-Datenbank und Dateien) und im WebFront.  
 Abbilden fast der gesamten Kodi-API im vollen Funktionsumfang in PHP-Befehlen für eigene Scripte in IPS.
+
+So kann eine Übersicht mit allen Kacheln in der Kachel-Visualisierung aussehen:  
+
+![Übersicht aller Kacheln in der Kachel-Visualisierung](imgs/tile_overview.png)  
 
 ## Vorbemerkungen
 
@@ -122,7 +126,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 ### [Kodi Audio Datenbank:](KodiAudioLibrary/)
 
-- Audio-Datenbank lesen, Künstler/Alben/Songs abfragen, Scannen und Bereinigen.
+- Audio-Datenbank lesen, Künstler/Alben/Songs abfragen, Scannen und Bereinigen, mit eigener Kachel zum Durchsuchen.
 
 ### [Kodi Favoriten:](KodiFavorites/)
 
@@ -130,7 +134,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 ### [Kodi Dateien:](KodiFiles/)
 
-- Medienquellen, Verzeichnisse und Datei-Eigenschaften auslesen.
+- Medienquellen, Verzeichnisse und Datei-Eigenschaften auslesen, mit eigener Kachel zum Durchsuchen.
 
 ### [Kodi Benutzeroberfläche:](KodiGUI/)
 
@@ -162,7 +166,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 ### [Kodi Video Datenbank:](KodiVideoLibrary/)
 
-- Video-Datenbank lesen, Filme/Serien/Musikvideos abfragen, Scannen und Bereinigen.
+- Video-Datenbank lesen, Filme/Serien/Musikvideos abfragen, Scannen und Bereinigen, mit eigener Kachel zum Durchsuchen.
 
 ## 5. Anhang
 
@@ -193,7 +197,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 > [!IMPORTANT]
 > **Vor dem Update beachten:**
-> - Vorhandene Links auf Playlist, Favoriten, Erweiterungen, TV/Radio und Fernbedienung zeigen in der Kachel-Visualisierung die neue Kachel statt der Variablenliste.
+> - Vorhandene Links auf Playlist, Favoriten, Erweiterungen, TV/Radio, Fernbedienung, Audio-Datenbank, Video-Datenbank und Dateien zeigen in der Kachel-Visualisierung die neue Kachel statt der Variablenliste.
 > - Neu angelegte Instanzen haben keine HTML-Boxen mehr. Für das WebFront lassen sie sich in der Konfiguration im Bereich `HTML-Box (WebFront)` einschalten. Bestehende Instanzen behalten ihre HTML-Boxen.
 > - Im Konfigurator ist die Zeile vorhandener Fernbedienungen grau, bis dort die Instanz `Kodi System` ausgewählt ist.
 > - Die in Version 3.10 umbenannten Funktionen (`KODIFAV_*Favourite*`, `KODIADDONS_EnableAddon`) bleiben bis Version 4.0 erhalten statt bis 3.20.
@@ -202,11 +206,14 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 **Neue Funktionen und Aktionen**
 
-- Playlist: Eigene Instanz-Kachel mit Titelliste und Suche, ein Klick springt zum Titel.  
+- Playlist: Eigene Instanz-Kachel mit Titelliste und Suche, ein Klick springt zum Titel. Titel lassen sich einzeln entfernen, die Playlist lässt sich leeren.  
 - Favoriten: Eigene Instanz-Kachel mit Bildern, Filter (Medien, Fenster, Skripte) und Suche, ein Klick startet den Favoriten.  
 - Erweiterungen: Eigene Instanz-Kachel mit Bildern, Filter (Aktiv, Inaktiv), Suche und Schaltern zum Aktivieren und Ausführen.  
 - TV/Radio: Eigene Instanz-Kachel mit Kanälen, laufender und folgender Sendung, Aufnahmen und Suche, ein Klick schaltet um.  
 - Fernbedienung: Eigene Instanz-Kachel mit Steuerkreuz, Lautstärke, Medientasten, Schnellwahl (Filme, Serien, Musik, Favoriten) und Texteingabe. Die Taste für Ein/Aus öffnet das Ausschaltmenü von Kodi und schaltet bei ausgeschaltetem Kodi über die neu auswählbare Instanz `Kodi System` ein.  
+- Audio-Datenbank: Eigene Instanz-Kachel zum Durchsuchen nach Künstler, Album und Titel mit Suche, Wiedergabe und Anhängen an die Playlist.  
+- Video-Datenbank: Eigene Instanz-Kachel zum Durchsuchen von Filmen, Serien und Musikvideos mit Suche, Wiedergabe und Anhängen an die Playlist.  
+- Dateien: Eigene Instanz-Kachel zum Durchsuchen der Medienquellen mit Wiedergabe und Anhängen an die Playlist.  
 - Konfigurator: Gibt der Fernbedienung die Instanz `Kodi System` am gleichen Splitter vor.  
 - Audio-Datenbank: `KODIAUDIOLIB_GetRecentlyPlayedSongsEx` liest die zuletzt gespielten Songs seitenweise.  
 
@@ -232,6 +239,8 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 - TV/Radio: `KODIPVR_GetChannelGroupDetails` endete mit einer Warnung statt die Kanalgruppe zu liefern, `KODIPVR_GetBroadcastDetails` lieferte nur ID und Titel der Sendung.  
 - TV/Radio: Nach dem Start von Kodi blieben die Listen leer und es erschienen Fehler (-32100), weil Kodi TV und Radio erst einige Sekunden später bereitstellt. Das Modul wartet jetzt darauf und meldet erst nach 60 Sekunden einen Fehler.  
 - Playlist: Die Liste war nach dem Verbinden leer, obwohl Kodi eine Playlist abspielte.  
+- Player und Playlist: Beim Stoppen eines Musikvideos erschienen Warnungen im Log, Video-Player und Video-Playlist zeigten es weiter als laufend an.  
+- Player und Playlist: Beim Wechsel zwischen Musik und Video oder beim Stoppen erschienen Fehler (-32100) bei `Player.GetProperties` im Log.  
 - Playlist: Nach dem Entfernen eines Eintrags stimmten die Positionen der folgenden Einträge nicht mehr.  
 - Fernbedienung: „Menü“ der Statusvariable „Steuerung“ und die Auswurftaste der HTML-Box hatten keine Funktion.  
 - System: Die Schaltfläche „Ausschalten“ im Formular schaltete ein.  

@@ -32,6 +32,7 @@ Ermöglicht das Auslesen von Medienquellen, Verzeichnissen und Datei-Eigenschaft
 - Anzeige aller bekannten Medienquellen (`video`, `music`, `pictures`, `files`, `programs`).
 - Navigation durch Verzeichnisstrukturen.
 - Abruf von detaillierten Datei- und Verzeichniseigenschaften.
+- Eigene Instanz-Kachel zum Durchsuchen der Quellen und zum Starten der Wiedergabe für die Kachel-Visualisierung.
 
 ## 2. Voraussetzungen
 
@@ -60,15 +61,31 @@ Keine automatischen Statusvariablen vorhanden.
 
 ## 6. Visualisierung
 
-Dieses Modul bietet keine direkte Darstellung in der Visualisierung.
-
 ### Kachel Visualisierung
 
-Keine Kachel-Visualisierung vorhanden.
+Die Instanz hat eine eigene Kachel zum Durchsuchen der Medienquellen von Kodi, getrennt nach `Video`, `Musik` und `Bilder`. Ein Klick auf eine Quelle oder einen Ordner öffnet den Inhalt, ein Klick auf eine Datei startet die Wiedergabe. Vorher fragt die Kachel nach, weil `Abspielen` die bisherige Playlist in Kodi ersetzt; `Anhängen` setzt den Eintrag stattdessen ans Ende der Playlist. `+` hängt eine Datei oder einen Ordner mit allen Unterordnern an die passende Playlist an.
+
+- Der Pfad oben zeigt die geöffneten Ebenen (z. B. `Video › Filme`). Ein Klick auf einen Teil des Pfads springt dorthin, `←` geht eine Ebene zurück.
+- In der kleinsten Größe (1 × 1) zeigt sie nur die Anzahl der Quellen.
+- Mit genug Platz kommen die Suche und `↻` dazu. Die Suche findet Einträge im geöffneten Ordner, nicht in Unterordnern.
+- Die Kachel zeigt Ordner und Dateien mit den üblichen Endungen des Medientyps. Ordner, deren Name mit einem Punkt beginnt (z. B. `.actors`), sind ausgeblendet.
+- Kodi meldet Änderungen an Dateien nicht, `↻` liest den geöffneten Ordner neu ein.
+- Ganze Quellen und Addons lassen sich nicht an die Playlist anhängen. Enthält ein Ordner keine passenden Dateien, meldet Kodi den Fehler „Invalid params“.
+- Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
+
+> [!NOTE]  
+> Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
+
+![Kachel Dateien 1 × 1](imgs/tile_instance_1x1.png)  
+![Kachel Dateien 3 × 2](imgs/tile_instance_3x2.png)  
+![Kachel Dateien 7 × 4](imgs/tile_instance_7x4.png)  
+![Kachel Dateien maximiert](imgs/tile_instance_max.png)  
 
 ### WebFront Visualisierung
 
-Keine WebFront-Visualisierung vorhanden.
+Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Das Modul legt auch keine Statusvariablen an, im WebFront erscheint daher nichts.
 
 ## 7. PHP-Befehlsreferenz
 

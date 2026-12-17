@@ -82,16 +82,17 @@ class KodiPlaylist extends KodiBase
     protected static $Namespace = ['Playlist', 'Player'];
     protected static $Properties = [];
     protected static $Playertype = [
-        'unknown'   => -1,
-        'song'      => 0,
-        'audio'     => 0,
-        'radio'     => 0,
-        'video'     => 1,
-        'episode'   => 1,
-        'movie'     => 1,
-        'tv'        => 1,
-        'picture'   => 2,
-        'pictures'  => 2
+        'unknown'    => -1,
+        'song'       => 0,
+        'audio'      => 0,
+        'radio'      => 0,
+        'video'      => 1,
+        'episode'    => 1,
+        'movie'      => 1,
+        'musicvideo' => 1,
+        'tv'         => 1,
+        'picture'    => 2,
+        'pictures'   => 2
     ];
     protected static $ItemList = [
         'title',
@@ -737,6 +738,19 @@ class KodiPlaylist extends KodiBase
                 }
                 $this->GoTo($Value);
                 return;
+            case KodiActions::TileRemove:
+                // Zeigt die Kachel eine ältere Liste, steht dort inzwischen ein anderer Titel
+                $Item = is_string($Value) ? json_decode($Value, true) : null;
+                if (!is_array($Item) || !is_int($Item[0] ?? null) || !is_string($Item[1] ?? null) ||
+                    ((string) ($this->Multi_Playlist[$Item[0]]['title'] ?? '') !== $Item[1]) || !array_key_exists($Item[0], $this->Multi_Playlist)) {
+                    trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+                    return;
+                }
+                $this->Remove($Item[0]);
+                return;
+            case KodiActions::TileClear:
+                $this->Clear();
+                return;
             default:
                 trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
                 return;
@@ -814,7 +828,7 @@ class KodiPlaylist extends KodiBase
      */
     protected function GetTileTextKeys(): array
     {
-        return ['Playlist is empty', 'No matches', 'Reload playlist', 'Kodi unreachable', 'Titles', 'Nothing is playing'];
+        return ['Playlist is empty', 'No matches', 'Reload playlist', 'Kodi unreachable', 'Titles', 'Nothing is playing', 'Remove from playlist', 'Clear', 'Clear playlist'];
     }
 
     /**
@@ -838,17 +852,17 @@ class KodiPlaylist extends KodiBase
             }
         } else {
             if (property_exists($KodiPayload, 'type')) {
-                if (self::$Playertype[(string) $KodiPayload->type] != $this->PlaylistId) {
+                if ((self::$Playertype[(string) $KodiPayload->type] ?? -1) != $this->PlaylistId) {
                     return;
                 }
             } else {
                 if (property_exists($KodiPayload, 'item')) {
                     if (property_exists($KodiPayload->item, 'channeltype')) {
-                        if (self::$Playertype[(string) $KodiPayload->item->channeltype] != $this->PlaylistId) {
+                        if ((self::$Playertype[(string) $KodiPayload->item->channeltype] ?? -1) != $this->PlaylistId) {
                             return;
                         }
                     } else {
-                        if (self::$Playertype[(string) $KodiPayload->item->type] != $this->PlaylistId) {
+                        if ((self::$Playertype[(string) $KodiPayload->item->type] ?? -1) != $this->PlaylistId) {
                             return;
                         }
                     }
@@ -886,7 +900,7 @@ class KodiPlaylist extends KodiBase
                             }
                             $KodiData = new Kodi_RPC_Data(self::$Namespace[1]);
                             $KodiData->GetProperties(['playerid' => $this->PlaylistId, 'properties' => ['playlistid', 'position']]);
-                            $ret = $this->SendDirect($KodiData);
+                            $ret = $this->SendDirectToPlayer($this->PlaylistId, $KodiData);
                             if (!is_null($ret)) {
                                 $this->Decode('GetProperties', $ret);
                             }
@@ -904,7 +918,7 @@ class KodiPlaylist extends KodiBase
             case 'OnPlay':
                 $KodiData = new Kodi_RPC_Data(self::$Namespace[1]);
                 $KodiData->GetProperties(['playerid' => $this->PlaylistId, 'properties' => ['playlistid', 'position']]);
-                $ret = $this->SendDirect($KodiData);
+                $ret = $this->SendDirectToPlayer($this->PlaylistId, $KodiData);
                 if (!is_null($ret)) {
                     $this->Decode('GetProperties', $ret);
                 }
@@ -1051,7 +1065,7 @@ class KodiPlaylist extends KodiBase
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace[1]);
         $KodiData->GetProperties(['playerid' => $this->PlaylistId, 'properties' => ['playlistid', 'position']]);
-        $ret = $this->SendDirect($KodiData);
+        $ret = $this->SendDirectToPlayer($this->PlaylistId, $KodiData);
         return is_null($ret) ? false : (int) $ret->position + 1;
     }
 

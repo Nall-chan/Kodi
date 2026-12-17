@@ -2,7 +2,8 @@
    Das Skript des Moduls setzt KODI.render(data, size) und liefert damit das HTML der Kachel; die Kachel wird bei neuen
    Daten und beim Wechsel der Größenstufe neu gezeichnet. Bedient wird über Attribute im HTML:
    data-act="Ident" data-value="JSON"  -> requestAction(Ident, Wert), optional mit data-confirm="Text" (Sicherheitsabfrage)
-   data-on="Name"                      -> KODI.handlers[Name](Element, Ereignis) des Modulskripts
+   data-on="Name"                      -> KODI.handlers[Name](Element, Ereignis) des Modulskripts; zusammen mit data-act erhält
+                                         es als drittes Argument eine Funktion, welche die Aktion ausführt
    select[data-limit="Liste"]          -> Anzahl der angezeigten Einträge der Liste (im Browser gemerkt)
    input[data-search="Liste"]          -> Suche in der Liste; Einträge tragen data-text
    Beides wirkt auf die Kinder von [data-list="Liste"] ohne Neuzeichnen. */
@@ -142,6 +143,8 @@
       '</select></label>';
   };
   KODI.search = list => '<input type="search" data-search="' + KODI.esc(list) + '" placeholder="' + KODI.esc(KODI.T('Search')) + '" value="' + KODI.esc(query[list] || '') + '">';
+  // Suchtext setzen, wenn das Modulskript die Ansicht wechselt (die Suche bleibt sonst beim Neuzeichnen erhalten)
+  KODI.setSearch = (list, text) => { query[list] = text; };
   // Suche geht über alle Einträge, die Anzahl begrenzt die Treffer. Ohne Suche beginnt der Ausschnitt beim laufenden
   // Eintrag (.now), sonst wäre er bei langen Listen nicht zu sehen.
   function applyFilter() {
@@ -167,20 +170,22 @@
     });
   }
 
-  // Sicherheitsabfrage in der Kachel
-  KODI.confirm = (text, onOk) => {
+  // Rückfrage in der Kachel: choices = [[Text, Klasse, Funktion], …], davor steht immer „Abbrechen“
+  KODI.ask = (text, choices) => {
     const d = document.createElement('div');
     d.className = 'dialog';
-    d.innerHTML = '<div><div>' + KODI.esc(text) + '</div><div class="btns"><button class="tool" data-x="0">' + KODI.esc(KODI.T('Cancel')) +
-      '</button><button class="tool danger" data-x="1">' + KODI.esc(KODI.T('OK')) + '</button></div></div>';
+    d.innerHTML = '<div><div class="text">' + KODI.esc(text) + '</div><div class="btns"><button class="tool" data-x="-1">' + KODI.esc(KODI.T('Cancel')) + '</button>' +
+      choices.map((c, i) => '<button class="tool ' + c[1] + '" data-x="' + i + '">' + KODI.esc(c[0]) + '</button>').join('') + '</div></div>';
     d.addEventListener('click', e => {
       const b = e.target.closest('[data-x]');
       if (!b && e.target !== d) return;
       d.remove();
-      if (b && b.dataset.x === '1') onOk();
+      if (b && choices[b.dataset.x]) choices[b.dataset.x][2]();
     });
     app.appendChild(d);
   };
+  // Sicherheitsabfrage in der Kachel
+  KODI.confirm = (text, onOk) => KODI.ask(text, [[KODI.T('OK'), 'danger', onOk]]);
   // Hinweis in der Kachel (fehlende Voraussetzung)
   let noticeTimer = 0;
   KODI.notice = text => {
@@ -248,8 +253,7 @@
   function applyFlash() {
     app.querySelectorAll('[data-act]').forEach(el => el.classList.toggle('busy', flashKey !== null && actKey(el) === flashKey));
   }
-  function flash(el) {
-    const key = actKey(el);
+  function flash(key) {
     flashKey = key;
     applyFlash();
     setTimeout(() => {
@@ -285,11 +289,15 @@
     }
     const a = e.target.closest('[data-act]');
     if (a && !a.disabled) {
+      const key = actKey(a), ident = a.dataset.act, value = a.dataset.value;
       const run = () => {
-        flash(a);
-        KODI.act(a.dataset.act, a.dataset.value === undefined ? true : JSON.parse(a.dataset.value));
+        flash(key);
+        KODI.act(ident, value === undefined ? true : JSON.parse(value));
       };
-      if (a.dataset.confirm) KODI.confirm(a.dataset.confirm, run); else run();
+      // Mit data-on entscheidet das Modulskript, ob und wann die Aktion läuft
+      if (a.dataset.on && KODI.handlers[a.dataset.on]) KODI.handlers[a.dataset.on](a, e, run);
+      else if (a.dataset.confirm) KODI.confirm(a.dataset.confirm, run);
+      else run();
       return;
     }
     const h = e.target.closest('[data-on]');

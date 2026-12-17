@@ -38,6 +38,7 @@ Ermöglicht das Auslesen, Scannen, Bereinigen und Exportieren der Audio-Datenban
 - Auslesen von Künstlern, Alben, Songs und Genres.
 - Ausführen von Scannen und Bereinigen der Datenbank.
 - Exportieren der Datenbank.
+- Eigene Instanz-Kachel zum Durchsuchen mit Suche, Wiedergabe und Anhängen an die Playlist für die Kachel-Visualisierung.
 
 ## 2. Voraussetzungen
 
@@ -89,9 +90,28 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 
 ### Kachel Visualisierung
 
-![Kachel Liste](imgs/tile_list.png)  
+Die Instanz hat eine eigene Kachel zum Durchsuchen der Audio-Datenbank mit den Ansichten `Künstler`, `Alben` und `Zuletzt hinzugefügt`. Ein Klick auf einen Künstler zeigt seine Alben, ein Klick auf ein Album die Titel. Ein Klick auf einen Titel startet die Wiedergabe. Vorher fragt die Kachel nach, weil `Abspielen` die bisherige Playlist in Kodi ersetzt; `Anhängen` setzt den Eintrag stattdessen ans Ende der Playlist. `+` hängt einen Künstler, ein Album oder einen Titel an die Audio-Playlist an.
+
+- Der Pfad oben zeigt die geöffneten Ebenen (z. B. `Künstler › AKB48`). Ein Klick auf einen Teil des Pfads springt dorthin, `←` geht eine Ebene zurück.
+- In der kleinsten Größe (1 × 1) zeigt sie nur die Anzahl der Alben.
+- Mit genug Platz kommen die Suche und `↻` dazu. Die Suche startet kurz nach der letzten Eingabe. Bei den Alben findet sie auch den Interpreten.
+- Lange Listen lädt die Kachel beim Scrollen nach. Bei großen Datenbanken braucht Kodi dafür einige Sekunden.
+- Ändert sich die Datenbank in Kodi, liest die Kachel die offene Ansicht nach 10 Sekunden neu, bei einer Suche nach neuen Inhalten erst nach deren Ende.
+- Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
+
+> [!NOTE]  
+> Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
+
+![Kachel Audio-Datenbank 1 × 1](imgs/tile_instance_1x1.png)  
+![Kachel Audio-Datenbank 3 × 2](imgs/tile_instance_3x2.png)  
+![Kachel Audio-Datenbank 7 × 4](imgs/tile_instance_7x4.png)  
+![Kachel Audio-Datenbank maximiert](imgs/tile_instance_max.png)  
 
 ### WebFront Visualisierung
+
+Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheinen die Statusvariablen.
 
 ![AudioLibrary WebFront](imgs/webfront.png)
 

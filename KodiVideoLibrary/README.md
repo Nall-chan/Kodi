@@ -38,6 +38,7 @@ Ermöglicht das Auslesen, Scannen, Bereinigen und Exportieren der Video-Datenban
 - Auslesen von Filmen, Serien, Episoden, Film-Sets und Musikvideos.
 - Ausführen von Scannen und Bereinigen der Datenbank.
 - Exportieren der Video-Datenbank.
+- Eigene Instanz-Kachel zum Durchsuchen mit Suche, Wiedergabe und Anhängen an die Playlist für die Kachel-Visualisierung.
 
 ## 2. Voraussetzungen
 
@@ -89,9 +90,28 @@ Folgende Statusvariablen werden automatisch angelegt. Je nach Konfiguration der 
 
 ### Kachel Visualisierung
 
-![Kachel Liste](imgs/tile_list.png)  
+Die Instanz hat eine eigene Kachel zum Durchsuchen der Video-Datenbank mit den Ansichten `Filme`, `Serien`, `Musikvideos` und `Zuletzt hinzugefügt`. Ein Klick auf eine Serie zeigt ihre Staffeln, ein Klick auf eine Staffel die Episoden. Ein Klick auf einen Film, eine Episode oder ein Musikvideo startet die Wiedergabe. Vorher fragt die Kachel nach, weil `Abspielen` die bisherige Playlist in Kodi ersetzt; `Anhängen` setzt den Eintrag stattdessen ans Ende der Playlist. `+` hängt den Eintrag an die Video-Playlist an, bei Serien und Staffeln alle Episoden.
+
+- Der Pfad oben zeigt die geöffneten Ebenen (z. B. `Serien › Heidi`). Ein Klick auf einen Teil des Pfads springt dorthin, `←` geht eine Ebene zurück.
+- In der kleinsten Größe (1 × 1) zeigt sie nur die Anzahl der Filme.
+- Mit genug Platz kommen die Suche und `↻` dazu. Die Suche startet kurz nach der letzten Eingabe.
+- Lange Listen lädt die Kachel beim Scrollen nach. Bei großen Datenbanken braucht Kodi dafür einige Sekunden.
+- Ändert sich die Datenbank in Kodi (z. B. nach einer Wiedergabe), liest die Kachel die offene Ansicht nach 10 Sekunden neu, bei einer Suche nach neuen Inhalten erst nach deren Ende.
+- Ist Kodi nicht erreichbar, bleibt die Kachel sichtbar, ist abgeblendet und lässt sich nicht bedienen.
+
+> [!NOTE]  
+> Die maximierte Darstellung der eigenen Kachel gibt es ab Symcon 9.1. Mit Symcon 9.0 erscheint sie nur im Raster.
+
+Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
+
+![Kachel Video-Datenbank 1 × 1](imgs/tile_instance_1x1.png)  
+![Kachel Video-Datenbank 3 × 2](imgs/tile_instance_3x2.png)  
+![Kachel Video-Datenbank 7 × 4](imgs/tile_instance_7x4.png)  
+![Kachel Video-Datenbank maximiert](imgs/tile_instance_max.png)  
 
 ### WebFront Visualisierung
+
+Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheinen die Statusvariablen.
 
 ![VideoLibrary WebFront](imgs/webfront.png)
 

@@ -98,6 +98,7 @@ class KodiTimers
     public const RefreshLists = 'RefreshLists';
     public const RefreshTile = 'RefreshTile';
     public const WaitForPVR = 'WaitForPVR';
+    public const TileChanged = 'TileChanged';
     public const RequestStateAll = 'RequestStateAll';
     public const RequestStateSpeed = 'RequestStateSpeed';
     public const GetItem = 'GetItem';
@@ -119,6 +120,7 @@ class KodiAttributes
 class KodiLocks
 {
     public const ReplyJSONData = 'ReplyJSONData';
+    public const TilePaths = 'TilePaths';
 }
 
 /**
@@ -133,8 +135,12 @@ class KodiActions
     public const TileReload = 'TileReload';
     public const TileRefresh = 'TileRefresh';
     public const TileGoTo = 'TileGoTo';
+    public const TileRemove = 'TileRemove';
+    public const TileClear = 'TileClear';
     public const TileImage = 'TileImage';
     public const TileStart = 'TileStart';
+    public const TileBrowse = 'TileBrowse';
+    public const TileQueue = 'TileQueue';
     public const TileEnable = 'TileEnable';
     public const TileKey = 'TileKey';
     public const TilePower = 'TilePower';
@@ -171,6 +177,10 @@ class KodiTileTypes
     public const ActionDisabled = 1;
     /** Größte Breite und Höhe der Bilder in Pixel */
     public const ImageSize = 240;
+    /** Größte Seite beim Durchsuchen */
+    public const MaxPage = 500;
+    /** Anzahl der gemerkten Pfade beim Durchsuchen (Bilder und Dateien der letzten Ansichten) */
+    public const MaxPaths = 3000;
 }
 
 /**

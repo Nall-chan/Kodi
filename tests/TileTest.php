@@ -80,6 +80,60 @@ class TileTest extends TestCase
     }
 
     /**
+     * Die Kachel sendet Position und Titel: Zeigt sie eine ältere Liste, darf kein anderer Titel entfernt werden.
+     */
+    public function testRemoveChecksTitle(): void
+    {
+        $Playlist = new class(0) extends KodiPlaylist {
+            public array $Calls = [];
+            public array $Multi_Playlist = [['title' => 'Eins'], ['title' => 'Zwei']];
+
+            public function __construct(int $InstanceID)
+            {
+                $this->InstanceID = $InstanceID;
+            }
+
+            public function Remove(int $Position): bool
+            {
+                $this->Calls[] = $Position;
+                return true;
+            }
+
+            public function Clear(): bool
+            {
+                $this->Calls[] = 'Clear';
+                return true;
+            }
+
+            public function Translate(string $Text): string
+            {
+                return $Text;
+            }
+
+            public function Action(string $Ident, mixed $Value): void
+            {
+                $this->ActionHandler($Ident, $Value);
+            }
+        };
+        $Errors = 0;
+        set_error_handler(static function () use (&$Errors): bool
+        {
+            $Errors++;
+            return true;
+        }, E_USER_NOTICE);
+        try {
+            foreach (['[1,"Zwei"]', '[0,"Zwei"]', '[2,""]', '[-1,""]', '["1","Zwei"]', '[1]', 1, 'x'] as $Value) {
+                $Playlist->Action('TileRemove', $Value);
+            }
+            $Playlist->Action('TileClear', true);
+        } finally {
+            restore_error_handler();
+        }
+        $this->assertSame([1, 'Clear'], $Playlist->Calls);
+        $this->assertSame(7, $Errors);
+    }
+
+    /**
      * Bilder laufen über die angemeldete Kachel-Visualisierung, nur Bilder der Instanz sind abrufbar.
      */
     public function testImagesOnlyFromInstance(): void

@@ -1,4 +1,4 @@
-/* Kachel der Playlist: Titelliste, ein Klick auf einen Eintrag startet ihn.
+/* Kachel der Playlist: Titelliste, ein Klick auf einen Eintrag startet ihn, × entfernt ihn.
    Cover und Bedienung zeigt der Player (Mediaplayer-Kachel), hier deshalb nicht noch einmal. Wie dort erscheint die
    Titelliste erst mit genug Platz (maximiert oder große Kachel), sonst nur der laufende Titel mit seiner Position.
    Daten: online, kind (0 Audio, 1 Video, 2 Bilder), position (ab 1, 0 = keiner), action (bedienbar),
@@ -14,15 +14,20 @@
 
   const row = (d, item, i) => {
     const now = i + 1 === d.position;
-    return '<button class="row' + (now ? ' now' : '') + '" data-act="TileGoTo" data-value="' + i + '"' + (d.online && d.action ? '' : ' disabled') +
-      ' data-text="' + esc((item.t + ' ' + item.s).toLowerCase()) + '">' +
+    const off = d.online && d.action ? '' : ' disabled';
+    return '<div class="row item' + (now ? ' now' : '') + '" data-text="' + esc((item.t + ' ' + item.s).toLowerCase()) + '">' +
+      '<button class="open" data-act="TileGoTo" data-value="' + i + '"' + off + '>' +
       '<span class="main"><span class="l1">' + esc(item.t) + '</span>' + (item.s ? '<span class="l2">' + esc(item.s) + '</span>' : '') + '</span>' +
-      (item.d > 0 ? '<span class="side">' + KODI.time(item.d) + '</span>' : '') + '</button>';
+      (item.d > 0 ? '<span class="side">' + KODI.time(item.d) + '</span>' : '') + '</button>' +
+      // Den laufenden Titel entfernt Kodi nicht. Der Titel geht mit, falls die Kachel eine ältere Liste zeigt
+      (d.action ? '<button class="tool" data-act="TileRemove" data-value="' + KODI.val(JSON.stringify([i, item.t])) + '"' + off + (now ? ' style="visibility:hidden"' : '') +
+        ' title="' + esc(T('Remove from playlist')) + '">' + KODI.icon('xmark') + '</button>' : '') + '</div>';
   };
   const list = d => '<div class="list plain' + (d.online ? '' : ' offline') + '" data-list="playlist">' + (d.items.length === 0
     ? '<div class="empty">' + esc(T('Playlist is empty')) + '</div>'
     : d.items.map((item, i) => row(d, item, i)).join('') + '<div class="empty" data-none hidden>' + esc(T('No matches')) + '</div>') + '</div>';
   const reload = d => '<button class="tool" data-act="TileRefresh"' + (d.online ? '' : ' disabled') + ' title="' + esc(T('Reload playlist')) + '">' + KODI.icon('arrows-rotate') + '</button>';
+  const clear = d => d.action && d.items.length > 0 ? '<button class="tool" data-act="TileClear" data-confirm="' + esc(T('Clear playlist') + '?') + '"' + (d.online ? '' : ' disabled') + '>' + esc(T('Clear')) + '</button>' : '';
   const offline = d => d.online ? '' : '<span class="badge error">' + esc(T('Kodi unreachable')) + '</span>';
   // Position des laufenden Titels; ohne laufenden Titel nur die Anzahl
   const count = d => d.position > 0 ? d.position + ' / ' + d.items.length : String(d.items.length);
@@ -40,7 +45,7 @@
         '<div class="sub">' + count(d) + ' ' + esc(T('Titles')) + '</div>' + offline(d) + '</div>';
     }
     const total = d.items.reduce((sum, item) => sum + item.d, 0);
-    return (size === 'narrow' ? '' : '<div class="ghead">' + KODI.limitSelect('playlist', d.items.length) + KODI.search('playlist') + reload(d) + '</div>') + list(d) +
+    return (size === 'narrow' ? '' : '<div class="ghead">' + KODI.limitSelect('playlist', d.items.length) + KODI.search('playlist') + clear(d) + reload(d) + '</div>') + list(d) +
       '<div class="meta"><span>' + count(d) + ' ' + esc(T('Titles')) + '</span>' + offline(d) + '<span>' + (total > 0 ? KODI.time(total) : '') + '</span></div>';
   };
 
