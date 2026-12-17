@@ -64,6 +64,27 @@ class ConfiguratorTest extends TestCase
         }
     }
 
+    public function testSummaryShowsHostOfSplitter(): void
+    {
+        IPS\ModuleLoader::loadSingleModule(__DIR__ . '/fixtures/ClientSocket', '{FFE8F225-A566-42A0-AABB-46CCB12CAB3B}');
+        $IOId = IPS_CreateInstance('{3CFF0FD9-E306-41DB-9B5A-9D06D38576C3}');
+        IPS_ConnectInstance($this->SplitterId, $IOId);
+        IPS_SetProperty($IOId, 'Host', 'kodi.local');
+        IPS_ApplyChanges($IOId);
+        IPS_ApplyChanges($this->Id);
+        $this->assertSame('kodi.local', IPS_GetObject($this->Id)['ObjectSummary']);
+
+        // Der Statuswechsel des Splitters nach einer Änderung des Hosts aktualisiert die Anzeige
+        IPS_SetProperty($IOId, 'Host', 'anderer.local');
+        IPS_ApplyChanges($IOId);
+        IPS\InstanceManager::getInstanceInterface($this->Id)->MessageSink(0, $this->SplitterId, IM_CHANGESTATUS, [IS_ACTIVE]);
+        $this->assertSame('anderer.local', IPS_GetObject($this->Id)['ObjectSummary']);
+
+        IPS_DisconnectInstance($this->Id);
+        IPS_ApplyChanges($this->Id);
+        $this->assertSame('none', IPS_GetObject($this->Id)['ObjectSummary']);
+    }
+
     private function select(int $InputId, int $SystemId): void
     {
         IPS_SetProperty($InputId, 'SystemInstanceID', $SystemId);

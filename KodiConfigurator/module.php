@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+eval('declare(strict_types=1);namespace KodiConfigurator {?>' . file_get_contents(__DIR__ . '/../libs/helper/BufferHelper.php') . '}');
 require_once __DIR__ . '/../libs/KodiConstants.php';  // Konstanten
 
 /**
@@ -16,9 +17,12 @@ require_once __DIR__ . '/../libs/KodiConstants.php';  // Konstanten
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  * @version       3.50
  * @example <b>Ohne</b>
+ * @property int $ParentID Die ID des Splitters, dessen Status beobachtet wird.
  */
 class KodiConfigurator extends IPSModuleStrict
 {
+    use \KodiConfigurator\BufferHelper;
+
     /**
      * Zuordnung der möglichen Kodi-Instanzen zu den GUID
      *
@@ -71,6 +75,7 @@ class KodiConfigurator extends IPSModuleStrict
     public function Create(): void
     {
         parent::Create();
+        $this->ParentID = 0;
     }
 
     /**
@@ -91,7 +96,36 @@ class KodiConfigurator extends IPSModuleStrict
      */
     public function ApplyChanges(): void
     {
+        $this->RegisterMessage(0, IPS_KERNELSTARTED);
+        $this->RegisterMessage($this->InstanceID, FM_CONNECT);
+        $this->RegisterMessage($this->InstanceID, FM_DISCONNECT);
+        $this->ParentID = 0;
+
         parent::ApplyChanges();
+
+        $this->UpdateSummary();
+    }
+
+    /**
+     * Interne Funktion des SDK.
+     * Hält die Zusammenfassung aktuell, wenn sich der Splitter oder dessen Host ändert.
+     *
+     * @access public
+     * @param int $TimeStamp Zeitstempel der Nachricht.
+     * @param int $SenderID Die ID des sendenden Objekts.
+     * @param int $Message Die Nachrichten-ID.
+     * @param array $Data Die Daten der Nachricht.
+     */
+    public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
+    {
+        switch ($Message) {
+            case IPS_KERNELSTARTED:
+            case FM_CONNECT:
+            case FM_DISCONNECT:
+            case IM_CHANGESTATUS:
+                $this->UpdateSummary();
+                break;
+        }
     }
 
     ################## PUBLIC
@@ -210,6 +244,32 @@ class KodiConfigurator extends IPSModuleStrict
     }
 
     ################## PRIVATE
+    /**
+     * Übernimmt den Host des Splitters in die Zusammenfassung und beobachtet dessen Status.
+     *
+     * @access private
+     */
+    private function UpdateSummary(): void
+    {
+        // Fremde Instanzen sind erst nach dem Start des Kernels lesbar
+        if (IPS_GetKernelRunlevel() != KR_READY) {
+            return;
+        }
+        $SplitterID = $this->GetSplitter();
+        $OldSplitterID = $this->ParentID;
+        if ($SplitterID != $OldSplitterID) {
+            if ($OldSplitterID > 0) {
+                $this->UnregisterMessage($OldSplitterID, IM_CHANGESTATUS);
+            }
+            if ($SplitterID > 0) {
+                $this->RegisterMessage($SplitterID, IM_CHANGESTATUS);
+            }
+            $this->ParentID = $SplitterID;
+        }
+        $IOId = ($SplitterID > 0) ? IPS_GetInstance($SplitterID)['ConnectionID'] : 0;
+        $this->SetSummary(($IOId > 0) ? (string) IPS_GetProperty($IOId, KodiProperties::Host) : 'none');
+    }
+
     /**
      * Liefert den aktuell verbundenen Splitter.
      *

@@ -215,6 +215,7 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 - Video-Datenbank: Eigene Instanz-Kachel zum Durchsuchen von Filmen, Serien und Musikvideos mit Suche, Wiedergabe und Anhängen an die Playlist.  
 - Dateien: Eigene Instanz-Kachel zum Durchsuchen der Medienquellen mit Wiedergabe und Anhängen an die Playlist.  
 - Konfigurator: Gibt der Fernbedienung die Instanz `Kodi System` am gleichen Splitter vor.  
+- Konfigurator: Die Zusammenfassung zeigt den Host des verbundenen Splitters.  
 - Audio-Datenbank: `KODIAUDIOLIB_GetRecentlyPlayedSongsEx` liest die zuletzt gespielten Songs seitenweise.  
 
 **Änderungen**
