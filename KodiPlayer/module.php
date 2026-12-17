@@ -1754,7 +1754,8 @@ class KodiPlayer extends KodiBase
 
                 $this->SetValueString(KodiVariables::Plot, '');
                 $this->SetValueInteger(KodiVariables::AudioStream, 0);
-                $this->SetValueInteger(KodiVariables::Subtitle, 0);
+                // -1 = Aus, die Auswahl kennt ohne vorhandene Untertitel nur diesen Wert
+                $this->SetValueInteger(KodiVariables::Subtitle, -1);
                 $this->SetValueInteger(KodiVariables::VideoStream, 0);
                 // Annahme (nicht live geprüft): Kodi startet die nächste Wiedergabe mit Tempo 1,0
                 $this->SetValueFloat(KodiVariables::Tempo, 1.0);

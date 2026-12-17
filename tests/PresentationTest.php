@@ -274,6 +274,17 @@ class PresentationTest extends TestCase
         $this->assertSame([-1, 0], array_column($Intervals, 'IntervalMinValue'));
     }
 
+    public function testSubtitleIsOffAfterStop(): void
+    {
+        $Id = $this->createInstance('KodiPlayer', ['PlayerID' => 1]);
+        $Player = IPS\InstanceManager::getInstanceInterface($Id);
+        $SubtitleId = IPS_GetObjectIDByIdent('subtitle', $Id);
+        (new ReflectionMethod('KodiPlayer', 'Decode'))->invoke($Player, 'GetProperties', (object) ['currentsubtitle' => (object) ['index' => 0]]);
+        $this->assertSame(0, GetValue($SubtitleId));
+        (new ReflectionMethod('KodiPlayer', 'Decode'))->invoke($Player, 'OnStop', (object) ['item' => (object) ['type' => 'movie'], 'end' => false]);
+        $this->assertSame(-1, GetValue($SubtitleId));
+    }
+
     private function assertPresentation(array $Presentation, int $Type, string $Name): void
     {
         $Definition = $this->Definitions[$Presentation['PRESENTATION']] ?? null;

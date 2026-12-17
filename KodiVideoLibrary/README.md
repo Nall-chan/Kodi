@@ -109,6 +109,11 @@ Im Raster mit 1 × 1, 3 × 2 und 7 × 4 Feldern sowie maximiert:
 ![Kachel Video-Datenbank 7 × 4](imgs/tile_instance_7x4.png)  
 ![Kachel Video-Datenbank maximiert](imgs/tile_instance_max.png)  
 
+Die Suche nach „dinner“ und die Rückfrage nach einem Klick auf den Treffer:
+
+![Kachel Video-Datenbank Suche](imgs/tile_instance_search.png)  
+![Kachel Video-Datenbank Rückfrage](imgs/tile_instance_play.png)  
+
 ### WebFront Visualisierung
 
 Das klassische WebFront kennt keine eigenen Kacheln für Instanzen. Dort erscheinen die Statusvariablen, die Symbole der Variablen `Datenbanksuche läuft` und `Bereinigung der Datenbank läuft` zeigt es nicht an.

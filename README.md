@@ -330,6 +330,7 @@ Behobene falsche Werte in Statusvariablen:
 - Player „Dauer“ und Zeiten aus Sekunden hingen von Zeitzone und Sommerzeit ab (jetzt rechnerisch, Stunden ohne führende Null, z.B. `1:30:00`).  
 - Player „Staffel“ und „Episode“ standen nach dem Stoppen auf `0` statt `-1`.  
 - Player „Untertitel“ zeigte nach einem Wechsel nicht den aktiven Untertitel.  
+- Player „Untertitel“ zeigte ohne laufende Wiedergabe und bei Videos ohne Untertitel „0“ statt „Aus“.  
 - System „Batterie schwach“ wurde nie zurückgesetzt (jetzt beim Verbinden und Aufwachen).  
 - Addons: Texte „An“, „Aus“ und „Ausführen“ in der Tabelle waren nicht übersetzt.  
 
