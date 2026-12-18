@@ -67,6 +67,53 @@ class ErrorOutputTest extends TestCase
         $this->assertNull($Module->CallSend());
     }
 
+    /**
+     * Die Fernbedienung meldet einen Fehler einer Taste nur einmal: Hat die Tastenfunktion schon eine Meldung
+     * ausgegeben, folgt keine zweite. Ohne Meldung bleibt der allgemeine Text.
+     */
+    public function testRemoteReportsErrorOnlyOnce(): void
+    {
+        $Module = new class() extends KodiInput {
+            public mixed $Answer = null;
+
+            public function __construct()
+            {
+            }
+
+            public function Translate(string $Text): string
+            {
+                return $Text;
+            }
+
+            public function CallAction(string $Ident, mixed $Value): void
+            {
+                $this->ActionHandler($Ident, $Value);
+            }
+
+            protected function SendDirect(Kodi_RPC_Data $KodiData): mixed
+            {
+                if ($this->Answer === null) {
+                    echo 'Error (-32100) on Input.Left: Failed to execute method.' . PHP_EOL;
+                }
+                return $this->Answer;
+            }
+        };
+        ob_start();
+        $Module->CallAction('navremote', 1);
+        $this->assertSame('Error (-32100) on Input.Left: Failed to execute method.' . PHP_EOL, ob_get_clean());
+
+        $Module->Answer = 'Busy';
+        ob_start();
+        $Module->CallAction('navremote', 1);
+        $this->assertSame('Error on execute action.' . PHP_EOL, ob_get_clean());
+
+        $Module->Answer = 'OK';
+        ob_start();
+        $Module->CallAction('navremote', 1);
+        $Module->CallAction('navremote', 99);
+        $this->assertSame('Invalid Value.' . PHP_EOL, ob_get_clean());
+    }
+
     public function testQuietDiscardsMessages(): void
     {
         IPS\Kernel::reset();

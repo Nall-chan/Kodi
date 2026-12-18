@@ -440,7 +440,9 @@ class KodiPlayer extends KodiBase
         $this->RegisterVariableFloat(KodiVariables::Percentage, $this->Translate('Position'), KodiPresentations::Slider(0.0, 100.0, 0.1, ' %', 1, 'clock', '', KodiPresentations::SliderProgress), 26);
         $this->EnableAction(KodiVariables::Percentage);
 
-        if (($this->PlayerId != self::Picture) && $this->ReadPropertyBoolean(KodiProperties::ShowTempo)) {
+        // Kodi bietet Tempo nur für Video an, und nur mit der Einstellung „Wiedergabe mit Bildschirm synchronisieren“
+        // (videoplayer.usedisplayasclock); bei Audio lehnt es Player.SetTempo immer ab (live geprüft, Kodi 21.3).
+        if (($this->PlayerId == self::Video) && $this->ReadPropertyBoolean(KodiProperties::ShowTempo)) {
             // Kodi bietet die Tempi 0,8 bis 1,5 an (Einstellung im Player-Menü)
             $this->RegisterVariableFloat(KodiVariables::Tempo, $this->Translate('Tempo'), KodiPresentations::Slider(0.8, 1.5, 0.1, ' x', 1, 'gauge-high'), 34);
             $this->EnableAction(KodiVariables::Tempo);
@@ -510,6 +512,9 @@ class KodiPlayer extends KodiBase
             $KodiData->SetSubtitle(['playerid' => $this->PlayerId, 'subtitle' => $Value, 'enable' => true]);
         }
         $ret = $this->Send($KodiData);
+        if (is_null($ret)) {
+            return false;
+        }
         if ($ret === 'OK') {
             $this->SetValueInteger(KodiVariables::Subtitle, $Value);
             return true;
@@ -536,6 +541,9 @@ class KodiPlayer extends KodiBase
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
         $KodiData->SetAudioStream(['playerid' => $this->PlayerId, 'stream' => $Value]);
         $ret = $this->Send($KodiData);
+        if (is_null($ret)) {
+            return false;
+        }
         if ($ret === 'OK') {
             return true;
         }
@@ -559,6 +567,9 @@ class KodiPlayer extends KodiBase
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
         $KodiData->SetVideoStream(['playerid' => $this->PlayerId, 'stream' => $Value]);
         $ret = $this->Send($KodiData);
+        if (is_null($ret)) {
+            return false;
+        }
         if ($ret === 'OK') {
             $this->SetValueInteger(KodiVariables::VideoStream, $Value);
             return true;
@@ -583,6 +594,9 @@ class KodiPlayer extends KodiBase
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
         $KodiData->AddSubtitle(['playerid' => $this->PlayerId, 'subtitle' => $Subtitle]);
         $ret = $this->Send($KodiData);
+        if (is_null($ret)) {
+            return false;
+        }
         if ($ret === 'OK') {
             return true;
         }
@@ -606,6 +620,9 @@ class KodiPlayer extends KodiBase
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
         $KodiData->SetAudioDelay(['playerid' => $this->PlayerId, 'offset' => round($Value / 0.025) * 0.025]);
         $ret = $this->Send($KodiData);
+        if (is_null($ret)) {
+            return false;
+        }
         if (is_object($ret) && property_exists($ret, 'offset')) {
             $this->SetValueFloat(KodiVariables::AudioDelay, (float) $ret->offset);
             return true;
@@ -657,6 +674,9 @@ class KodiPlayer extends KodiBase
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
         $KodiData->SetViewMode(['viewmode' => $Value]);
         $ret = $this->Send($KodiData);
+        if (is_null($ret)) {
+            return false;
+        }
         if ($ret === 'OK') {
             $this->SetValueInteger(KodiVariables::ViewMode, $Index);
             return true;
@@ -707,6 +727,9 @@ class KodiPlayer extends KodiBase
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
         $KodiData->SetTempo(['playerid' => $this->PlayerId, 'tempo' => $Value]);
         $ret = $this->Send($KodiData);
+        if (is_null($ret)) {
+            return false;
+        }
         if (is_object($ret) && property_exists($ret, 'tempo')) {
             // Kodi meldet das tatsächlich gesetzte Tempo zurück, abfragen lässt es sich nicht.
             $this->SetValueFloat(KodiVariables::Tempo, (float) $ret->tempo);
@@ -1408,6 +1431,15 @@ class KodiPlayer extends KodiBase
             case KodiActions::GetItem:
                 $this->GetItemInternal();
                 return;
+            case KodiActions::ShowPlayerTypeHint:
+                // Der Hinweis erscheint, sobald der Player-Typ im Formular geändert wird
+                $this->UpdateFormField('PlayerTypeHint', 'visible', true);
+                return;
+            case KodiActions::ShowVariableHint:
+                // Der Hinweis erscheint beim ersten Aufklappen der zusätzlichen Statusvariablen, danach nicht mehr
+                $this->UpdateFormField('VariableHint', 'visible', true);
+                $this->UpdateFormField('VariablesPanel', 'onClick', '');
+                return;
             case 'Status':
                 switch ((int) $Value) {
                     case 0: //Prev
@@ -1757,7 +1789,7 @@ class KodiPlayer extends KodiBase
                 // -1 = Aus, die Auswahl kennt ohne vorhandene Untertitel nur diesen Wert
                 $this->SetValueInteger(KodiVariables::Subtitle, -1);
                 $this->SetValueInteger(KodiVariables::VideoStream, 0);
-                // Annahme (nicht live geprüft): Kodi startet die nächste Wiedergabe mit Tempo 1,0
+                // Kodi startet die nächste Wiedergabe mit Tempo 1,0 (live geprüft, Kodi 21.3)
                 $this->SetValueFloat(KodiVariables::Tempo, 1.0);
 
                 $this->SetValueInteger(KodiVariables::Repeat, 0);

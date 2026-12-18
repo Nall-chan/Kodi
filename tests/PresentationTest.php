@@ -281,6 +281,15 @@ class PresentationTest extends TestCase
         $this->assertTrue(IPS_VariableProfileExists($Prefix . 'eigenes'));
     }
 
+    /** Kodi bietet das Tempo nur für Video an, der Audio-Player hat die Variable auch mit showTempo nicht. */
+    public function testTempoOnlyForVideoPlayer(): void
+    {
+        $Audio = $this->createInstance('KodiPlayer', ['PlayerID' => 0, 'showTempo' => true]);
+        $Video = $this->createInstance('KodiPlayer', ['PlayerID' => 1, 'showTempo' => true]);
+        $this->assertFalse(@IPS_GetObjectIDByIdent('tempo', $Audio));
+        $this->assertGreaterThan(0, IPS_GetObjectIDByIdent('tempo', $Video));
+    }
+
     public function testSubtitleStartsWithTextForExternal(): void
     {
         $Id = $this->createInstance('KodiPlayer', ['PlayerID' => 1]);

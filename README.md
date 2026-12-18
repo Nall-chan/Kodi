@@ -199,6 +199,12 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 - Alle Module: Fehlermeldungen von Instanz-Funktionen enthalten beim Aufruf aus Skripten, Ereignissen und Timern nur noch den Meldungstext, ohne die zusätzliche Zeile mit Datei und Zeilennummer des Moduls.  
 - Alle Module: Die bis Version 3.12 genutzten Profile werden beim Update auch dann entfernt, wenn sie an einer Variable der eigenen Instanz als eigenes Profil eingetragen sind. Eine solche Variable meldet danach ein fehlendes Profil und braucht eine neue Darstellung.  
+- Player: Die Variable `Tempo` gibt es nur noch beim Video-Player, beim Audio-Player wird sie beim Update entfernt. Kodi bietet das Tempo für Audio nicht an, für Video nur mit der Kodi-Einstellung `Wiedergabe mit Bildschirm synchronisieren`.  
+
+**Fehlerbehebungen**
+
+- Player: Nach einem Fehler von Kodi erschien beim Setzen von Untertitel, Audiospur, Videospur, Audio-Verzögerung, Bildformat und Tempo eine zweite Fehlermeldung.  
+- Fernbedienung: Nach einem Fehler einer Taste erschien zusätzlich die Meldung „Fehler beim ausführen der Aktion“.  
 
 **Version 3.50:**  
 

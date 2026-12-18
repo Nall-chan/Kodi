@@ -8,6 +8,7 @@
             "name": "PlayerID",
             "type": "Select",
             "caption": "Playertype:",
+            "onChange": "IPS_RequestAction($id,'ShowPlayerTypeHint',true);",
             "options": [
                 {
                     "caption": "Audio",
@@ -61,7 +62,9 @@
         },
         {
             "type": "ExpansionPanel",
+            "name": "VariablesPanel",
             "caption": "Additional status variables",
+            "onClick": "IPS_RequestAction($id,'ShowVariableHint',true);",
             "items": [
                 {
                     "name": "showVideoStream",
@@ -81,7 +84,7 @@
                 {
                     "name": "showTempo",
                     "type": "CheckBox",
-                    "caption": "Tempo (audio and video)"
+                    "caption": "Tempo (video only)"
                 }
             ]
         }
@@ -89,12 +92,28 @@
     "actions": [
         {
             "type": "PopupAlert",
+            "name": "PlayerTypeHint",
+            "visible": false,
             "popup": {
                 "closeCaption": "I understand",
                 "items": [
                     {
                         "type": "Label",
                         "caption": "Be careful when configuring the player type.\nChanging it can delete variables!"
+                    }
+                ]
+            }
+        },
+        {
+            "type": "PopupAlert",
+            "name": "VariableHint",
+            "visible": false,
+            "popup": {
+                "closeCaption": "I understand",
+                "items": [
+                    {
+                        "type": "Label",
+                        "caption": "Be careful with these options.\nSwitching off an option deletes its status variable!"
                     }
                 ]
             }

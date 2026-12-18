@@ -72,7 +72,7 @@ Bei der manuellen Einrichtung ist die Instanz im Dialog `Instanz hinzufügen` un
 | Videospur (nur Video)         | showVideoStream | boolean |     true     | Legt die Variable `videostream` an                                                                                                                                                                                                                  |
 | Audio-Verzögerung (nur Video) | showAudioDelay  | boolean |     true     | Legt die Variable `audiodelay` an                                                                                                                                                                                                                   |
 | Bildformat (nur Video)        | showViewMode    | boolean |     true     | Legt die Variable `viewmode` an                                                                                                                                                                                                                     |
-| Tempo (Audio und Video)       | showTempo       | boolean |     true     | Legt die Variable `tempo` an                                                                                                                                                                                                                        |
+| Tempo (nur Video)             | showTempo       | boolean |     true     | Legt die Variable `tempo` an                                                                                                                                                                                                                        |
 
 > [!NOTE]  
 > Bei der Wiedergabe von Bildern legt Kodi keine Playlist an. Eine [Playlist-Instanz](../KodiPlaylist/README.md) vom Typ `Bilder` bleibt dabei leer.
@@ -107,7 +107,7 @@ Folgende Statusvariablen werden automatisch angelegt. Welche Variablen existiere
 | Genre              | genre       |    string    | Audio, Video | Genre                                                                     |
 | Dauer              | duration    |    string    | Audio, Video | Gesamtdauer als Text                                                      |
 | Spielzeit          | time        |    string    | Audio, Video | Aktuelle Spielzeit als Text                                               |
-| Tempo              | tempo       |    float     | Audio, Video | Wiedergabetempo 0,8 bis 1,5 (optional, Eigenschaft `showTempo`)           |
+| Tempo              | tempo       |    float     |    Video     | Wiedergabetempo 0,8 bis 1,5 (optional, Eigenschaft `showTempo`)           |
 | Album              | album       |    string    |    Audio     | Album                                                                     |
 | Track              | track       |   integer    |    Audio     | Titelnummer                                                               |
 | Disc               | disc        |   integer    |    Audio     | Datenträgernummer                                                         |
@@ -307,7 +307,7 @@ Setzt das Wiedergabetempo mit Tonhöhenkorrektur.
 
 Rückgabe: True bei Erfolg, sonst false.
 
-Hinweis: In Kodi 21 liefert `SetTempo` bei Audio- und Video-Player den Fehler -32100 "Failed to execute method" (auch für 1.0), die Funktion liefert `false`.
+Hinweis: Kodi bietet das Tempo nur für Video an, und nur, wenn in Kodi unter `Einstellungen` → `Player` → `Videos` die Option `Wiedergabe mit Bildschirm synchronisieren` eingeschaltet ist. Sonst meldet Kodi den Fehler -32100 "Failed to execute method" (auch für 1.0) und die Funktion liefert `false`. Der Audio-Player meldet diesen Fehler immer. Eine neue Wiedergabe beginnt wieder mit Tempo 1.0.
 
 ---
 

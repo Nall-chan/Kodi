@@ -127,6 +127,8 @@ class KodiLocks
  */
 class KodiActions
 {
+    public const ShowVariableHint = 'ShowVariableHint';
+    public const ShowPlayerTypeHint = 'ShowPlayerTypeHint';
     public const GetItem = 'GetItem';
     public const ReloadForm = 'ReloadForm';
     public const CreateVariable = 'CreateVariable';

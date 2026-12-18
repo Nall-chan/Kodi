@@ -675,6 +675,29 @@ class KodiInput extends KodiBase
      */
     protected function ActionHandler(string $Ident, mixed $Value): void
     {
+        // Meldungen der Tastenfunktionen sammeln, damit ein Fehler nur einmal gemeldet wird
+        ob_start();
+        try {
+            $ret = $this->HandleAction($Ident, $Value);
+        } finally {
+            $Message = (string) ob_get_clean();
+            echo $Message;
+        }
+        if (($ret === false) && ($Message === '')) {
+            echo $this->Translate('Error on execute action.') . PHP_EOL;
+        }
+    }
+
+    /**
+     * Führt die Aktion einer Statusvariable bzw. der Kachel aus.
+     *
+     * @access protected
+     * @param string $Ident Der Ident der Statusvariable.
+     * @param bool|float|int|string $Value Der angeforderte neue Wert.
+     * @return bool|null Ergebnis der Tastenfunktion, null wenn die Aktion kein Ergebnis hat oder schon gemeldet wurde.
+     */
+    protected function HandleAction(string $Ident, mixed $Value): ?bool
+    {
         switch ($Ident) {
             case 'navremote':
                 switch ($Value) {
@@ -701,7 +724,7 @@ class KodiInput extends KodiBase
                         break;
                     default:
                         echo $this->Translate('Invalid Value.') . PHP_EOL;
-                        return;
+                        return null;
                 }
                 break;
             case 'ctrlremote':
@@ -726,7 +749,7 @@ class KodiInput extends KodiBase
                         break;
                     default:
                         echo $this->Translate('Invalid Value.') . PHP_EOL;
-                        return;
+                        return null;
                 }
                 break;
             case 'inputtext':
@@ -734,10 +757,10 @@ class KodiInput extends KodiBase
                 break;
             case KodiProperties::ShowSVGRemote:
                 $this->UpdateFormField(KodiProperties::RemoteId, 'visible', (bool) $Value);
-                return;
+                return null;
             case KodiActions::TileReload:
                 $this->PushTile();
-                return;
+                return null;
             case KodiActions::TileKey:
                 try {
                     $this->PressTileKey($Value);
@@ -745,24 +768,22 @@ class KodiInput extends KodiBase
                     // Bestätigung, erst danach sendet die Kachel beim Halten die nächste Wiederholung
                     $this->PushTileMessage(['type' => 'key']);
                 }
-                return;
+                return null;
             case KodiActions::TileText:
                 if (!is_string($Value)) {
                     echo $this->Translate('Invalid Value.') . PHP_EOL;
-                    return;
+                    return null;
                 }
                 $this->SendText($Value, true);
-                return;
+                return null;
             case KodiActions::TilePower:
                 $this->SwitchPowerOn();
-                return;
+                return null;
             default:
                 echo $this->Translate('Invalid Ident.') . PHP_EOL;
-                return;
+                return null;
         }
-        if (!$ret) {
-            echo $this->Translate('Error on execute action.') . PHP_EOL;
-        }
+        return $ret;
     }
 
     /**
