@@ -25,7 +25,8 @@
   /* Platz für den Maximieren-Pfeil oben rechts (0, wenn die Kachel eine Überschrift hat; tile.js) */
   --corner: 34px;
 }
-html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+/* touch-action: Die Symcon-App zoomt die Kachel sonst mit zwei Fingern und verschiebt dann den Ausschnitt */
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; touch-action: pan-x pan-y; }
 body { box-sizing: border-box; padding-top: var(--title-space, 0px); font: 14px/1.35 Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--text); }
 * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }

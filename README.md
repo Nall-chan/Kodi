@@ -193,6 +193,16 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 ### 2. Changelog
 
+**Version 3.52:**  
+
+**Änderungen**
+
+- Audio-Datenbank, Video-Datenbank, Dateien: Die Kachel merkt sich den geöffneten Pfad, die Suche und die Scrollposition. Beim Maximieren und beim Zurück begann sie bisher wieder auf der obersten Ebene.  
+
+**Fehlerbehebungen**
+
+- Alle Kacheln: In der Symcon-App ließ sich eine Kachel mit zwei Fingern vergrößern und danach verschieben, der Inhalt lag dann unter der Überschrift.  
+
 **Version 3.51:**  
 
 **Änderungen**

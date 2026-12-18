@@ -317,6 +317,28 @@ class TileBrowserTest extends TestCase
         $this->assertSame(0, $Tile->Timers['TileChanged'], 'Suche ohne Änderung');
     }
 
+    /**
+     * Die Visu lädt die Kachel beim Maximieren und beim Zurück neu: Pfad, Suche und Scrollposition stehen in
+     * sessionStorage und jede Änderung des Pfads wird gemerkt.
+     */
+    public function testViewIsKeptInSessionStorage(): void
+    {
+        $Js = file_get_contents(__DIR__ . '/../libs/tile/browser.js');
+        $this->assertStringContainsString('sessionStorage.setItem(stateKey()', $Js);
+        $this->assertStringContainsString('sessionStorage.getItem(stateKey()', $Js);
+        $this->assertStringContainsString("'kodi.' + KODI.cfg.instance + '.browse.state'", $Js);
+        $this->assertStringContainsString('stack = load(tabs) ||', $Js);
+        // Reiter, Öffnen, Zurück, Pfad, Suche und jede Antwort des Moduls merken den Stand
+        foreach (['tab', 'open', 'back', 'level'] as $Handler) {
+            $this->assertMatchesRegularExpression('/KODI\.handlers\.' . $Handler . ' = [^;]*=> \{(?:(?!\n  \};).)*\bsave\(\);/s', $Js, $Handler);
+        }
+        $this->assertSame(6, preg_match_all('/^\s+save\(\);$/m', $Js));
+        $this->assertStringContainsString('saving = setTimeout(save, 300)', $Js);
+        // Die gemerkte Anzahl bestimmt die erste Anfrage, die Position wird erst mit den Einträgen gesetzt
+        $this->assertStringContainsString('Math.max(PAGE, f.rows.length, f.want)', $Js);
+        $this->assertStringContainsString('if (f.restore !== null && el && !f.stale && !f.pending)', $Js);
+    }
+
     #[DataProvider('modules')]
     public function testTextsOfBrowser(string $Module): void
     {

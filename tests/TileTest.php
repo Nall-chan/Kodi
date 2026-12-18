@@ -522,6 +522,28 @@ class TileTest extends TestCase
         $this->assertSame(['select, input'], array_map('trim', $Matches[1]));
     }
 
+    /**
+     * Die Symcon-App (Android) vergrößert eine HTML-Kachel sonst mit zwei Fingern und verschiebt den Ausschnitt.
+     */
+    public function testTileCannotBeZoomedOrMoved(): void
+    {
+        $Dir = __DIR__ . '/../libs/tile/';
+        $Html = file_get_contents($Dir . 'tile.html');
+        foreach (['minimum-scale=1', 'maximum-scale=1', 'user-scalable=no'] as $Part) {
+            $this->assertStringContainsString($Part, $Html);
+        }
+        $Css = file_get_contents($Dir . 'tile.css');
+        $this->assertMatchesRegularExpression('/html, body \{[^}]*touch-action: pan-x pan-y;/', $Css);
+        // Gesten nicht pauschal sperren: Scrollen der Listen muss möglich bleiben
+        $this->assertStringNotContainsString('touch-action: none', $Css);
+        $Js = file_get_contents($Dir . 'tile.js');
+        $this->assertStringContainsString('e.touches.length > 1 && e.cancelable', $Js);
+        $this->assertStringContainsString('{ passive: false, capture: true }', $Js);
+        $this->assertStringContainsString("view.addEventListener('scroll', follow)", $Js);
+        $this->assertStringContainsString("view.addEventListener('resize', follow)", $Js);
+        $this->assertStringContainsString('document.body.style.transform', $Js);
+    }
+
     public static function tileModules(): array
     {
         $Modules = [];

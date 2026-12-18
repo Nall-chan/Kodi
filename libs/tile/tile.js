@@ -347,6 +347,23 @@
     KODI.size = stage(window.innerWidth, window.innerHeight);
     KODI.draw();
   }
+  // Symcon-App: Die Zwei-Finger-Geste vergrößert sonst die Kachel und verschiebt den Ausschnitt.
+  // Nur Gesten mit mehr als einem Finger abfangen, Scrollen und Tippen bleiben unberührt.
+  ['touchstart', 'touchmove'].forEach(n => document.addEventListener(n, e => {
+    if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+  }, { passive: false, capture: true }));
+  ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
+  // Die Symcon-App zeigt teils nur einen Ausschnitt der Kachel (visualViewport kleiner als das Fenster) und lässt ihn
+  // mit dem Finger verschieben; die Überschrift der Visu bleibt dabei stehen. Der Inhalt folgt deshalb dem Ausschnitt.
+  if (window.visualViewport) {
+    const view = window.visualViewport;
+    const follow = () => {
+      const x = Math.round(view.offsetLeft), y = Math.round(view.offsetTop);
+      document.body.style.transform = (x || y) ? 'translate(' + x + 'px,' + y + 'px)' : '';
+    };
+    view.addEventListener('scroll', follow);
+    view.addEventListener('resize', follow);
+  }
   setTimeout(() => {
     if (typeof window.requestAction !== 'function') {
       firstDraw();
