@@ -366,8 +366,8 @@ class KodiInput extends KodiBase
 
         $this->RegisterTile();
         // bis Version 3.12 genutzt
-        $this->UnregisterLegacyProfile(KodiProfiles::Navigation);
-        $this->UnregisterLegacyProfile(KodiProfiles::Control);
+        $this->UnregisterProfile(KodiProfiles::Navigation);
+        $this->UnregisterProfile(KodiProfiles::Control);
         parent::ApplyChanges();
         // Vorhandene Referenzen hat parent::ApplyChanges entfernt
         if ($this->GetSystemInstance() > 0) {
@@ -606,7 +606,7 @@ class KodiInput extends KodiBase
     public function ExecuteAction(string $Action): bool
     {
         if (!in_array($Action, self::$ExecuteAction)) {
-            trigger_error($this->Translate('Unknown action.'), E_USER_NOTICE);
+            echo $this->Translate('Unknown action.') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -631,11 +631,11 @@ class KodiInput extends KodiBase
     public function ButtonEvent(string $Button, string $Keymap, int $HoldTime): bool
     {
         if (!in_array($Keymap, ['KB', 'XG', 'R1', 'R2'])) {
-            trigger_error($this->Translate('Keymap must be "KB", "XG", "R1" or "R2".'), E_USER_NOTICE);
+            echo $this->Translate('Keymap must be "KB", "XG", "R1" or "R2".') . PHP_EOL;
             return false;
         }
         if ($HoldTime < 0) {
-            trigger_error($this->Translate('Hold time must not be negative.'), E_USER_NOTICE);
+            echo $this->Translate('Hold time must not be negative.') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -700,7 +700,7 @@ class KodiInput extends KodiBase
                         $ret = $this->Home();
                         break;
                     default:
-                        trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+                        echo $this->Translate('Invalid Value.') . PHP_EOL;
                         return;
                 }
                 break;
@@ -725,7 +725,7 @@ class KodiInput extends KodiBase
                         $ret = $this->ExecuteAction('fastforward');
                         break;
                     default:
-                        trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+                        echo $this->Translate('Invalid Value.') . PHP_EOL;
                         return;
                 }
                 break;
@@ -748,7 +748,7 @@ class KodiInput extends KodiBase
                 return;
             case KodiActions::TileText:
                 if (!is_string($Value)) {
-                    trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+                    echo $this->Translate('Invalid Value.') . PHP_EOL;
                     return;
                 }
                 $this->SendText($Value, true);
@@ -757,11 +757,11 @@ class KodiInput extends KodiBase
                 $this->SwitchPowerOn();
                 return;
             default:
-                trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
+                echo $this->Translate('Invalid Ident.') . PHP_EOL;
                 return;
         }
         if (!$ret) {
-            trigger_error($this->Translate('Error on execute action.'), E_USER_NOTICE);
+            echo $this->Translate('Error on execute action.') . PHP_EOL;
         }
     }
 
@@ -893,7 +893,7 @@ class KodiInput extends KodiBase
     {
         $InstanceId = $this->GetSystemInstance();
         if ($InstanceId == 0) {
-            trigger_error($this->Translate('No Kodi System instance selected.'), E_USER_NOTICE);
+            echo $this->Translate('No Kodi System instance selected.') . PHP_EOL;
             return;
         }
         KODISYS_Power($InstanceId, true);
@@ -907,11 +907,12 @@ class KodiInput extends KodiBase
      */
     private function RequestHasPVR(): bool
     {
-        set_error_handler(static fn (): bool => true);
+        $ret = null;
+        ob_start();
         try {
             $ret = $this->SendDirect(new Kodi_RPC_Data('XBMC', 'GetInfoBooleans', ['booleans' => ['Pvr.HasTVChannels', 'Pvr.HasRadioChannels']]));
         } finally {
-            restore_error_handler();
+            ob_end_clean();
         }
         return is_object($ret) && in_array(true, get_object_vars($ret), true);
     }
@@ -960,7 +961,7 @@ class KodiInput extends KodiBase
                     return $this->ShowOSD();
             }
         }
-        trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+        echo $this->Translate('Invalid Value.') . PHP_EOL;
         return false;
     }
 }

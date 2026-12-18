@@ -85,16 +85,18 @@ class ListAndPlayerStateTest extends TestCase
     protected function setUp(): void
     {
         $this->Errors = [];
-        set_error_handler(function (int $No, string $Text): bool
+        ob_start(function (string $Buffer): string
         {
-            $this->Errors[] = $Text;
-            return true;
-        }, E_USER_NOTICE);
+            if (trim($Buffer) !== '') {
+                $this->Errors[] = trim($Buffer);
+            }
+            return '';
+        }, 1);
     }
 
     protected function tearDown(): void
     {
-        restore_error_handler();
+        ob_end_clean();
     }
 
     public function testListIsReadInPages(): void
@@ -185,7 +187,7 @@ class ListAndPlayerStateTest extends TestCase
                 if ($Method === 'Player.GetActivePlayers') {
                     return array_map(static fn (int $Id): object => (object) ['playerid' => $Id], $Active);
                 }
-                trigger_error($Error, E_USER_NOTICE);
+                echo $Error . PHP_EOL;
                 return null;
             };
             $Send = new ReflectionMethod(KodiBase::class, 'SendDirectToPlayer');

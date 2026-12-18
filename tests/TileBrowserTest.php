@@ -132,16 +132,18 @@ class TileBrowserTest extends TestCase
 
     protected function setUp(): void
     {
-        set_error_handler(function (int $errno, string $errstr): bool
+        ob_start(function (string $Buffer): string
         {
-            $this->Errors[] = $errstr;
-            return true;
-        }, E_USER_NOTICE);
+            if (trim($Buffer) !== '') {
+                $this->Errors[] = trim($Buffer);
+            }
+            return '';
+        }, 1);
     }
 
     protected function tearDown(): void
     {
-        restore_error_handler();
+        ob_end_clean();
     }
 
     public static function modules(): array

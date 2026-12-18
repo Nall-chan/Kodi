@@ -157,7 +157,7 @@ class KodiGUI extends KodiBase
         if ($ret === $Value) {
             return true;
         }
-        trigger_error($this->Translate('Error set full screen mode.'), E_USER_NOTICE);
+        echo $this->Translate('Error set full screen mode.') . PHP_EOL;
         return false;
     }
 
@@ -294,7 +294,7 @@ class KodiGUI extends KodiBase
                 }
                 return;
             default:
-                trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
+                echo $this->Translate('Invalid Ident.') . PHP_EOL;
                 break;
         }
     }
@@ -358,7 +358,7 @@ class KodiGUI extends KodiBase
     {
         $Items = array_values(array_filter($Items, fn ($Item) => is_string($Item) && (trim($Item) !== '')));
         if (count($Items) == 0) {
-            trigger_error($this->Translate('No entries to query.'), E_USER_NOTICE);
+            echo $this->Translate('No entries to query.') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data('XBMC', $Method, [$Param => $Items]);

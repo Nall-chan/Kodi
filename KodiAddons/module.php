@@ -343,7 +343,7 @@ class KodiAddons extends KodiBase
                 }
                 return;
             default:
-                trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
+                echo $this->Translate('Invalid Ident.') . PHP_EOL;
         }
     }
 
@@ -570,7 +570,7 @@ class KodiAddons extends KodiBase
         if (is_string($AddonId) && in_array($AddonId, array_column($this->Multi_Addons ?: [], 'addonid'), true)) {
             return true;
         }
-        trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+        echo $this->Translate('Invalid Value.') . PHP_EOL;
         return false;
     }
 

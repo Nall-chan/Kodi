@@ -229,7 +229,7 @@ class KodiPlaylist extends KodiBase
     public function Destroy(): void
     {
         if (!IPS_InstanceExists($this->InstanceID)) {
-            $this->UnregisterLegacyProfile(KodiProfiles::Tracklist($this->InstanceID));
+            $this->UnregisterProfile(KodiProfiles::Tracklist($this->InstanceID));
         }
         parent::Destroy();
     }
@@ -252,7 +252,7 @@ class KodiPlaylist extends KodiBase
         }
         $this->RegisterPosition(1);
         $this->EnableAction(KodiVariables::Position);
-        $this->UnregisterLegacyProfile(KodiProfiles::Tracklist($this->InstanceID)); // bis Version 3.12 genutzt
+        $this->UnregisterProfile(KodiProfiles::Tracklist($this->InstanceID)); // bis Version 3.12 genutzt
         $this->RegisterVariableString(KodiVariables::CurrentPlaylist, $this->Translate('Playlist'), '~Playlist', 3);
         $this->EnableAction(KodiVariables::CurrentPlaylist);
         $this->Multi_Playlist = [];
@@ -295,7 +295,7 @@ class KodiPlaylist extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on jump to track.'), E_USER_NOTICE);
+        echo $this->Translate('Error on jump to track.') . PHP_EOL;
         return false;
     }
     ################## PUBLIC
@@ -505,7 +505,7 @@ class KodiPlaylist extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on clear playlist.'), E_USER_NOTICE);
+        echo $this->Translate('Error on clear playlist.') . PHP_EOL;
         return false;
     }
 
@@ -678,7 +678,7 @@ class KodiPlaylist extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on remove item.'), E_USER_NOTICE);
+        echo $this->Translate('Error on remove item.') . PHP_EOL;
         return false;
     }
 
@@ -701,7 +701,7 @@ class KodiPlaylist extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on swap items.'), E_USER_NOTICE);
+        echo $this->Translate('Error on swap items.') . PHP_EOL;
         return false;
     }
     ################## ActionHandler
@@ -733,7 +733,7 @@ class KodiPlaylist extends KodiBase
             case KodiActions::TileGoTo:
                 // Die Kachel kann eine ältere Liste zeigen
                 if (!is_int($Value) || !array_key_exists($Value, $this->Multi_Playlist)) {
-                    trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+                    echo $this->Translate('Invalid Value.') . PHP_EOL;
                     return;
                 }
                 $this->GoTo($Value);
@@ -743,7 +743,7 @@ class KodiPlaylist extends KodiBase
                 $Item = is_string($Value) ? json_decode($Value, true) : null;
                 if (!is_array($Item) || !is_int($Item[0] ?? null) || !is_string($Item[1] ?? null) ||
                     ((string) ($this->Multi_Playlist[$Item[0]]['title'] ?? '') !== $Item[1]) || !array_key_exists($Item[0], $this->Multi_Playlist)) {
-                    trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+                    echo $this->Translate('Invalid Value.') . PHP_EOL;
                     return;
                 }
                 $this->Remove($Item[0]);
@@ -752,7 +752,7 @@ class KodiPlaylist extends KodiBase
                 $this->Clear();
                 return;
             default:
-                trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
+                echo $this->Translate('Invalid Ident.') . PHP_EOL;
                 return;
         }
     }
@@ -1250,7 +1250,7 @@ class KodiPlaylist extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on add ') . $ItemTyp . '.', E_USER_NOTICE);
+        echo $this->Translate('Error on add ') . $ItemTyp . '.' . PHP_EOL;
         return false;
     }
 
@@ -1274,7 +1274,7 @@ class KodiPlaylist extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on insert ') . $ItemTyp . '.', E_USER_NOTICE);
+        echo $this->Translate('Error on insert ') . $ItemTyp . '.' . PHP_EOL;
         return false;
     }
 }

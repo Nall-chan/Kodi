@@ -237,7 +237,7 @@ class KodiVideoLibrary extends KodiBase
             $this->UnregisterVariable(KodiVariables::Clean);
         }
 
-        $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
+        $this->UnregisterProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
         $this->RegisterTile();
         parent::ApplyChanges();
     }
@@ -260,7 +260,7 @@ class KodiVideoLibrary extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error start cleaning'), E_USER_NOTICE);
+        echo $this->Translate('Error start cleaning') . PHP_EOL;
         return false;
     }
 
@@ -607,7 +607,7 @@ class KodiVideoLibrary extends KodiBase
     public function GetTags(string $Type): false|array
     {
         if (!in_array($Type, ['movie', 'tvshow', 'musicvideo'], true)) {
-            trigger_error(sprintf($this->Translate('Invalid type: %s'), $Type), E_USER_NOTICE);
+            echo sprintf($this->Translate('Invalid type: %s'), $Type) . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -681,7 +681,7 @@ class KodiVideoLibrary extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error start scanning'), E_USER_NOTICE);
+        echo $this->Translate('Error start scanning') . PHP_EOL;
         return false;
     }
 
@@ -706,7 +706,7 @@ class KodiVideoLibrary extends KodiBase
                 $this->Scan();
                 return;
             default:
-                trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
+                echo $this->Translate('Invalid Ident.') . PHP_EOL;
         }
     }
 

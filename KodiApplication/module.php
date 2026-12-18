@@ -77,7 +77,7 @@ class KodiApplication extends KodiBase
         $this->RegisterVariableInteger(KodiVariables::Volume, $this->Translate('Volume'), KodiPresentations::Slider(0, 100, 1, ' %', 0, 'volume-high', '', KodiPresentations::SliderVolume), 4);
         $this->EnableAction(KodiVariables::Volume);
 
-        $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
+        $this->UnregisterProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
         parent::ApplyChanges();
     }
 
@@ -101,7 +101,7 @@ class KodiApplication extends KodiBase
         if ($ret === $Value) {
             return true;
         }
-        trigger_error($this->Translate('Error on set mute.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set mute.') . PHP_EOL;
         return false;
     }
 
@@ -124,7 +124,7 @@ class KodiApplication extends KodiBase
         if ($ret === $Value) {
             return true;
         }
-        trigger_error($this->Translate('Error on set volume.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set volume.') . PHP_EOL;
         return false;
     }
 
@@ -167,7 +167,7 @@ class KodiApplication extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on quit Kodi.'), E_USER_NOTICE);
+        echo $this->Translate('Error on quit Kodi.') . PHP_EOL;
         return false;
     }
 
@@ -241,7 +241,7 @@ class KodiApplication extends KodiBase
                 $this->Quit();
                 return;
             default:
-                trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
+                echo $this->Translate('Invalid Ident.') . PHP_EOL;
         }
     }
 

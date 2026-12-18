@@ -181,17 +181,17 @@ class KodiFavorites extends KodiBase
     {
         $Type = strtolower($Type);
         if (!in_array($Type, ['media', 'window', 'script', 'androidapp'], true)) {
-            trigger_error($this->Translate('Type must be "media", "window", "script" or "androidapp".'), E_USER_NOTICE);
+            echo $this->Translate('Type must be "media", "window", "script" or "androidapp".') . PHP_EOL;
             return false;
         }
         if (trim($Title) === '') {
-            trigger_error($this->Translate('Title must not be empty.'), E_USER_NOTICE);
+            echo $this->Translate('Title must not be empty.') . PHP_EOL;
             return false;
         }
         $Params = ['title' => $Title, 'type' => $Type];
         if ($Type == 'window') {
             if ($Window === '') {
-                trigger_error($this->Translate('Window must not be empty.'), E_USER_NOTICE);
+                echo $this->Translate('Window must not be empty.') . PHP_EOL;
                 return false;
             }
             $Params['window'] = $Window;
@@ -200,7 +200,7 @@ class KodiFavorites extends KodiBase
             }
         } else {
             if ($Path === '') {
-                trigger_error($this->Translate('Path must not be empty.'), E_USER_NOTICE);
+                echo $this->Translate('Path must not be empty.') . PHP_EOL;
                 return false;
             }
             $Params['path'] = $Path;
@@ -215,7 +215,7 @@ class KodiFavorites extends KodiBase
             return false;
         }
         if ($ret !== 'OK') {
-            trigger_error($this->Translate('Error on add favorite.'), E_USER_NOTICE);
+            echo $this->Translate('Error on add favorite.') . PHP_EOL;
             return false;
         }
         $this->RefreshFavoriteList();
@@ -234,7 +234,7 @@ class KodiFavorites extends KodiBase
     {
         $Type = strtolower($Type);
         if (!in_array($Type, ['all', 'media', 'window', 'script', 'unknown'])) {
-            trigger_error($this->Translate('Type must be "all", "media", "window", "script" or "unknown".'), E_USER_NOTICE);
+            echo $this->Translate('Type must be "all", "media", "window", "script" or "unknown".') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -417,7 +417,7 @@ class KodiFavorites extends KodiBase
                 $this->StartTileFavorite($Value);
                 return;
             default:
-                trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
+                echo $this->Translate('Invalid Ident.') . PHP_EOL;
                 return;
         }
     }
@@ -610,7 +610,7 @@ class KodiFavorites extends KodiBase
                     return;
             }
         }
-        trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+        echo $this->Translate('Invalid Value.') . PHP_EOL;
     }
 
     /**

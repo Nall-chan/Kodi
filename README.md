@@ -193,6 +193,13 @@ In den Kodi-Systemen müssen vorab folgende Einstellungen vorgenommen werden:
 
 ### 2. Changelog
 
+**Version 3.51:**  
+
+**Änderungen**
+
+- Alle Module: Fehlermeldungen von Instanz-Funktionen enthalten beim Aufruf aus Skripten, Ereignissen und Timern nur noch den Meldungstext, ohne die zusätzliche Zeile mit Datei und Zeilennummer des Moduls.  
+- Alle Module: Die bis Version 3.12 genutzten Profile werden beim Update auch dann entfernt, wenn sie an einer Variable der eigenen Instanz als eigenes Profil eingetragen sind. Eine solche Variable meldet danach ein fehlendes Profil und braucht eine neue Darstellung.  
+
 **Version 3.50:**  
 
 > [!IMPORTANT]

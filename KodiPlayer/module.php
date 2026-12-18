@@ -477,7 +477,7 @@ class KodiPlayer extends KodiBase
     public function GetItem(): false|array
     {
         if (!$this->isActive) {
-            trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+            echo $this->Translate('Player not active') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -500,7 +500,7 @@ class KodiPlayer extends KodiBase
     public function SetSubtitle(int $Value): bool
     {
         if (!$this->isActive) {
-            trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+            echo $this->Translate('Player not active') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -514,7 +514,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueInteger(KodiVariables::Subtitle, $Value);
             return true;
         }
-        trigger_error($this->Translate('Error on set subtitle.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set subtitle.') . PHP_EOL;
         return false;
     }
 
@@ -529,7 +529,7 @@ class KodiPlayer extends KodiBase
     public function SetAudioStream(int $Value): bool
     {
         if (!$this->isActive) {
-            trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+            echo $this->Translate('Player not active') . PHP_EOL;
             return false;
         }
 
@@ -539,7 +539,7 @@ class KodiPlayer extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on set audiostream.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set audiostream.') . PHP_EOL;
         return false;
     }
 
@@ -563,7 +563,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueInteger(KodiVariables::VideoStream, $Value);
             return true;
         }
-        trigger_error($this->Translate('Error on set videostream.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set videostream.') . PHP_EOL;
         return false;
     }
 
@@ -586,7 +586,7 @@ class KodiPlayer extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on add subtitle.'), E_USER_NOTICE);
+        echo $this->Translate('Error on add subtitle.') . PHP_EOL;
         return false;
     }
 
@@ -610,7 +610,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueFloat(KodiVariables::AudioDelay, (float) $ret->offset);
             return true;
         }
-        trigger_error($this->Translate('Error on set audio delay.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set audio delay.') . PHP_EOL;
         return false;
     }
 
@@ -648,7 +648,7 @@ class KodiPlayer extends KodiBase
     {
         $Index = array_search($Value, self::ViewModes, true);
         if ($Index === false) {
-            trigger_error(sprintf($this->Translate('Unknown view mode. Valid values: %s'), implode(', ', self::ViewModes)), E_USER_NOTICE);
+            echo sprintf($this->Translate('Unknown view mode. Valid values: %s'), implode(', ', self::ViewModes)) . PHP_EOL;
             return false;
         }
         if (!$this->CheckVideoPlayer()) {
@@ -661,7 +661,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueInteger(KodiVariables::ViewMode, $Index);
             return true;
         }
-        trigger_error($this->Translate('Error on set view mode.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set view mode.') . PHP_EOL;
         return false;
     }
 
@@ -701,7 +701,7 @@ class KodiPlayer extends KodiBase
     public function SetTempo(float $Value): bool
     {
         if (!$this->isActive) {
-            trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+            echo $this->Translate('Player not active') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -712,7 +712,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueFloat(KodiVariables::Tempo, (float) $ret->tempo);
             return true;
         }
-        trigger_error($this->Translate('Error on set tempo.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set tempo.') . PHP_EOL;
         return false;
     }
 
@@ -732,7 +732,7 @@ class KodiPlayer extends KodiBase
                 return false;
             }
             if ($Size == 0) {
-                trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+                echo $this->Translate('Player not active') . PHP_EOL;
                 return false;
             }
             return $this->LoadPlaylist();
@@ -748,7 +748,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueInteger(KodiVariables::Status, 2);
             return true;
         }
-        trigger_error($this->Translate('Error on send play.'), E_USER_NOTICE);
+        echo $this->Translate('Error on send play.') . PHP_EOL;
         return false;
     }
 
@@ -762,7 +762,7 @@ class KodiPlayer extends KodiBase
     public function Pause(): bool
     {
         if (!$this->isActive) {
-            trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+            echo $this->Translate('Player not active') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -775,7 +775,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueInteger(KodiVariables::Status, 3);
             return true;
         }
-        trigger_error($this->Translate('Error on send pause.'), E_USER_NOTICE);
+        echo $this->Translate('Error on send pause.') . PHP_EOL;
         return false;
     }
 
@@ -789,7 +789,7 @@ class KodiPlayer extends KodiBase
     public function Stop(): bool
     {
         if (!$this->isActive) {
-            trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+            echo $this->Translate('Player not active') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -802,7 +802,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueInteger(KodiVariables::Status, 1);
             return true;
         }
-        trigger_error($this->Translate('Error on send stop.'), E_USER_NOTICE);
+        echo $this->Translate('Error on send stop.') . PHP_EOL;
         return false;
     }
 
@@ -841,7 +841,7 @@ class KodiPlayer extends KodiBase
     public function GoToTrack(int $Value): bool
     {
         if ($Value < 1) {
-            trigger_error($this->Translate('Track number must be 1 or higher.'), E_USER_NOTICE);
+            echo $this->Translate('Track number must be 1 or higher.') . PHP_EOL;
             return false;
         }
         // Player.GoTo zählt ab 0
@@ -868,7 +868,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueBoolean(KodiVariables::Shuffled, $Value);
             return true;
         }
-        trigger_error($this->Translate('Error on set shuffle.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set shuffle.') . PHP_EOL;
         return false;
     }
 
@@ -884,7 +884,7 @@ class KodiPlayer extends KodiBase
     public function SetRepeat(int $Value): bool
     {
         if (($Value < 0) || ($Value > 2)) {
-            trigger_error(sprintf($this->Translate('%s must be between %d and %d.'), 'Value', 0, 2), E_USER_NOTICE);
+            echo sprintf($this->Translate('%s must be between %d and %d.'), 'Value', 0, 2) . PHP_EOL;
             return false;
         }
 
@@ -904,7 +904,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueInteger(KodiVariables::Repeat, $Value);
             return true;
         }
-        trigger_error($this->Translate('Error on set repeat.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set repeat.') . PHP_EOL;
         return false;
     }
 
@@ -919,7 +919,7 @@ class KodiPlayer extends KodiBase
     public function Zoom(int $Level): bool
     {
         if (($Level < 1) || ($Level > 10)) {
-            trigger_error(sprintf($this->Translate('%s must be between %d and %d.'), 'Level', 1, 10), E_USER_NOTICE);
+            echo sprintf($this->Translate('%s must be between %d and %d.'), 'Level', 1, 10) . PHP_EOL;
             return false;
         }
         return $this->SendPictureCommand('Zoom', ['zoom' => $Level]);
@@ -974,7 +974,7 @@ class KodiPlayer extends KodiBase
     {
         $Direction = strtolower($Direction);
         if (!in_array($Direction, ['left', 'right', 'up', 'down'], true)) {
-            trigger_error(sprintf($this->Translate('Invalid direction: %s'), $Direction), E_USER_NOTICE);
+            echo sprintf($this->Translate('Invalid direction: %s'), $Direction) . PHP_EOL;
             return false;
         }
         return $this->SendPictureCommand('Move', ['direction' => $Direction]);
@@ -1000,7 +1000,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueBoolean(KodiVariables::PartyMode, $Value);
             return true;
         }
-        trigger_error($this->Translate('Error on set partymode.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set partymode.') . PHP_EOL;
         return false;
     }
 
@@ -1024,12 +1024,12 @@ class KodiPlayer extends KodiBase
         }
 
         if (!$this->isActive) {
-            trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+            echo $this->Translate('Player not active') . PHP_EOL;
             return false;
         }
 
         if (!in_array($Value, [-32, -16, -8, -4, -2, -1, 0, 1, 2, 4, 8, 16, 32])) {
-            trigger_error($this->Translate('Invalid Value for speed.'), E_USER_NOTICE);
+            echo $this->Translate('Invalid Value for speed.') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -1042,7 +1042,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueInteger(KodiVariables::Speed, $Value);
             return true;
         }
-        trigger_error($this->Translate('Error on set speed.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set speed.') . PHP_EOL;
         return false;
     }
 
@@ -1057,17 +1057,17 @@ class KodiPlayer extends KodiBase
     public function SetPosition(int $Value): bool
     {
         if (($Value < 0) || ($Value > 100)) {
-            trigger_error(sprintf($this->Translate('%s must be between %d and %d.'), 'Value', 0, 100), E_USER_NOTICE);
+            echo sprintf($this->Translate('%s must be between %d and %d.'), 'Value', 0, 100) . PHP_EOL;
             return false;
         }
 
         if (!$this->isActive) {
-            trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+            echo $this->Translate('Player not active') . PHP_EOL;
             return false;
         }
 
         if (!$this->CanSeek) {
-            trigger_error($this->Translate('The current playback does not support seeking.'), E_USER_NOTICE);
+            echo $this->Translate('The current playback does not support seeking.') . PHP_EOL;
             return false;
         }
 
@@ -1081,7 +1081,7 @@ class KodiPlayer extends KodiBase
             $this->SetValueFloat(KodiVariables::Percentage, $Value);
             return true;
         }
-        trigger_error($this->Translate('Error on set Position.'), E_USER_NOTICE);
+        echo $this->Translate('Error on set Position.') . PHP_EOL;
         return false;
     }
 
@@ -1096,7 +1096,7 @@ class KodiPlayer extends KodiBase
     public function GetPlayers(string $Media): false|array
     {
         if (!in_array($Media, ['all', 'video', 'audio'], true)) {
-            trigger_error(sprintf($this->Translate('Invalid type: %s'), $Media), E_USER_NOTICE);
+            echo sprintf($this->Translate('Invalid type: %s'), $Media) . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -1290,15 +1290,15 @@ class KodiPlayer extends KodiBase
     public function LoadEx(string $Type, string $Value, int $Shuffle, int $Repeat, bool $Resume): bool
     {
         if (!array_key_exists($Type, self::LoadTypes)) {
-            trigger_error(sprintf($this->Translate('Invalid media type: %s'), $Type), E_USER_NOTICE);
+            echo sprintf($this->Translate('Invalid media type: %s'), $Type) . PHP_EOL;
             return false;
         }
         if (($Shuffle < -1) || ($Shuffle > 1)) {
-            trigger_error(sprintf($this->Translate('%s must be between %d and %d.'), 'Shuffle', -1, 1), E_USER_NOTICE);
+            echo sprintf($this->Translate('%s must be between %d and %d.'), 'Shuffle', -1, 1) . PHP_EOL;
             return false;
         }
         if (($Repeat < -1) || ($Repeat > 2)) {
-            trigger_error(sprintf($this->Translate('%s must be between %d and %d.'), 'Repeat', -1, 2), E_USER_NOTICE);
+            echo sprintf($this->Translate('%s must be between %d and %d.'), 'Repeat', -1, 2) . PHP_EOL;
             return false;
         }
         [$Field, $IsId, $Ext] = self::LoadTypes[$Type];
@@ -1307,20 +1307,20 @@ class KodiPlayer extends KodiBase
             $ItemValue = $this->PlayerId;
             if ($Value !== '') {
                 if (!ctype_digit($Value) || ((int) $Value < 1)) {
-                    trigger_error($this->Translate('Track number must be 1 or higher.'), E_USER_NOTICE);
+                    echo $this->Translate('Track number must be 1 or higher.') . PHP_EOL;
                     return false;
                 }
                 $Ext['position'] = (int) $Value - 1;
             }
         } elseif ($IsId) {
             if (!ctype_digit($Value)) {
-                trigger_error($this->Translate('Value must be a numeric ID.'), E_USER_NOTICE);
+                echo $this->Translate('Value must be a numeric ID.') . PHP_EOL;
                 return false;
             }
             $ItemValue = (int) $Value;
         } else {
             if ($Value === '') {
-                trigger_error($this->Translate('Path must not be empty.'), E_USER_NOTICE);
+                echo $this->Translate('Path must not be empty.') . PHP_EOL;
                 return false;
             }
             $ItemValue = $Value;
@@ -1358,8 +1358,8 @@ class KodiPlayer extends KodiBase
                 $Missing[] = $LinkIdent;
                 continue;
             }
-            $LinkId = @$this->GetIDForIdent($LinkIdent);
-            if ($LinkId === false) {
+            $LinkId = $this->FindIDForIdent($LinkIdent);
+            if ($LinkId === 0) {
                 $LinkId = IPS_CreateLink();
                 IPS_SetParent($LinkId, $this->InstanceID);
                 IPS_SetIdent($LinkId, $LinkIdent);
@@ -1386,8 +1386,8 @@ class KodiPlayer extends KodiBase
     public function RemoveTileLinks(): string
     {
         foreach (array_keys(self::TileLinks) as $LinkIdent) {
-            $LinkId = @$this->GetIDForIdent($LinkIdent);
-            if (($LinkId !== false) && IPS_LinkExists($LinkId)) {
+            $LinkId = $this->FindIDForIdent($LinkIdent);
+            if (($LinkId > 0) && IPS_LinkExists($LinkId)) {
                 IPS_DeleteLink($LinkId);
             }
         }
@@ -1426,7 +1426,7 @@ class KodiPlayer extends KodiBase
                         $this->GoToNext();
                         return;
                 }
-                trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+                echo $this->Translate('Invalid Value.') . PHP_EOL;
                 return;
             case 'shuffled':
                 $this->SetShuffle((bool) $Value);
@@ -1462,7 +1462,7 @@ class KodiPlayer extends KodiBase
                 return;
             case 'viewmode':
                 if (!isset(self::ViewModes[(int) $Value])) {
-                    trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+                    echo $this->Translate('Invalid Value.') . PHP_EOL;
                     return;
                 }
                 $this->SetViewMode(self::ViewModes[(int) $Value]);
@@ -1471,7 +1471,7 @@ class KodiPlayer extends KodiBase
                 $this->SetTempo((float) $Value);
                 return;
             default:
-                trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
+                echo $this->Translate('Invalid Ident.') . PHP_EOL;
                 return;
         }
     }
@@ -1633,7 +1633,7 @@ class KodiPlayer extends KodiBase
                             if ($this->PlayerId != self::Video) {
                                 break;
                             }
-                            if (@$this->GetIDForIdent(KodiVariables::VideoStream) === false) {
+                            if ($this->FindIDForIdent(KodiVariables::VideoStream) === 0) {
                                 break;
                             }
                             $this->RegisterSelection(KodiVariables::VideoStream, $this->GetVideoStreamOptions($value), count($value) > 1);
@@ -2179,12 +2179,12 @@ class KodiPlayer extends KodiBase
     private function MigrateLegacyVariables(): void
     {
         foreach (self::LegacyVariablesRename as $OldIdent => $New) {
-            $OldId = @$this->GetIDForIdent($OldIdent);
-            if ($OldId === false) {
+            $OldId = $this->FindIDForIdent($OldIdent);
+            if ($OldId === 0) {
                 continue;
             }
-            $NewId = @$this->GetIDForIdent($New['Ident']);
-            if (($NewId === false) && (IPS_GetVariable($OldId)['VariableType'] == $New['Type'])) {
+            $NewId = $this->FindIDForIdent($New['Ident']);
+            if (($NewId === 0) && (IPS_GetVariable($OldId)['VariableType'] == $New['Type'])) {
                 IPS_SetIdent($OldId, $New['Ident']);
                 $this->SendDebug('Migrate', $OldIdent . ' => ' . $New['Ident'], 0);
                 continue;
@@ -2193,7 +2193,7 @@ class KodiPlayer extends KodiBase
             $this->SendDebug('Migrate', 'delete ' . $OldIdent, 0);
         }
         foreach (self::LegacyVariablesObsolete as $OldIdent) {
-            if (@$this->GetIDForIdent($OldIdent) === false) {
+            if ($this->FindIDForIdent($OldIdent) === 0) {
                 continue;
             }
             $this->UnregisterVariable($OldIdent);
@@ -2237,7 +2237,7 @@ class KodiPlayer extends KodiBase
     {
         $KodiData = new Kodi_RPC_Data(static::$Namespace);
         $KodiData->GetActivePlayers();
-        $ret = @$this->SendDirect($KodiData);
+        $ret = $this->Quiet(fn () => $this->SendDirect($KodiData));
 
         // Es können mehrere Player gleichzeitig aktiv sein, z.B. Diashow und Musik
         $this->isActive = is_array($ret) && in_array($this->PlayerId, array_map('intval', array_column($ret, 'playerid')), true);
@@ -2322,7 +2322,7 @@ class KodiPlayer extends KodiBase
     private function GoToValue(int|string $Value): bool
     {
         if (!$this->isActive) {
-            trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+            echo $this->Translate('Player not active') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace);
@@ -2334,7 +2334,7 @@ class KodiPlayer extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on send ') . $Value . '.', E_USER_NOTICE);
+        echo $this->Translate('Error on send ') . $Value . '.' . PHP_EOL;
         return false;
     }
 
@@ -2363,7 +2363,7 @@ class KodiPlayer extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on load ') . $ItemTyp . '.', E_USER_NOTICE);
+        echo $this->Translate('Error on load ') . $ItemTyp . '.' . PHP_EOL;
         return false;
     }
 
@@ -2385,8 +2385,8 @@ class KodiPlayer extends KodiBase
             KodiVariables::Subtitle    => ['Active subtitle', '', 41]
         };
         if ($Switchable === null) {
-            $VariableId = @$this->GetIDForIdent($Ident);
-            $Switchable = ($VariableId !== false) && (IPS_GetVariable($VariableId)['VariableAction'] > 0);
+            $VariableId = $this->FindIDForIdent($Ident);
+            $Switchable = ($VariableId > 0) && (IPS_GetVariable($VariableId)['VariableAction'] > 0);
         }
         $this->RegisterVariableInteger($Ident, $this->Translate($Name), KodiPresentations::Selection($Options, $Icon, $Switchable), $Position);
         if ($Switchable) {
@@ -2446,7 +2446,7 @@ class KodiPlayer extends KodiBase
     }
 
     /**
-     * Entfernt die bis Version 3.12 genutzten Profile, sofern sie keine andere Variable verwendet.
+     * Entfernt die bis Version 3.12 genutzten Profile, sofern sie keine Variable außerhalb dieser Instanz verwendet.
      *
      * @access private
      */
@@ -2464,7 +2464,7 @@ class KodiPlayer extends KodiBase
             KodiProfiles::VideoStream($this->InstanceID),
             KodiProfiles::Subtitels($this->InstanceID)
         ] as $Profile) {
-            $this->UnregisterLegacyProfile($Profile);
+            $this->UnregisterProfile($Profile);
         }
     }
 
@@ -2522,13 +2522,13 @@ class KodiPlayer extends KodiBase
         if ($this->PlayerId != self::Video) {
             return;
         }
-        if (@$this->GetIDForIdent(KodiVariables::AudioDelay) !== false) {
-            if (@$this->GetAudioDelay() === false) {
+        if ($this->FindIDForIdent(KodiVariables::AudioDelay) > 0) {
+            if ($this->Quiet(fn () => $this->GetAudioDelay()) === false) {
                 $this->SendDebug('RequestVideoSettings', 'GetAudioDelay failed', 0);
             }
         }
-        if (@$this->GetIDForIdent(KodiVariables::ViewMode) !== false) {
-            if (@$this->GetViewMode() === false) {
+        if ($this->FindIDForIdent(KodiVariables::ViewMode) > 0) {
+            if ($this->Quiet(fn () => $this->GetViewMode()) === false) {
                 $this->SendDebug('RequestVideoSettings', 'GetViewMode failed', 0);
             }
         }
@@ -2551,11 +2551,11 @@ class KodiPlayer extends KodiBase
     private function SendPictureCommand(string $Method, array $Params): bool
     {
         if ($this->PlayerId != self::Picture) {
-            trigger_error($this->Translate('Only available for the picture player.'), E_USER_NOTICE);
+            echo $this->Translate('Only available for the picture player.') . PHP_EOL;
             return false;
         }
         if (!$this->isActive) {
-            trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+            echo $this->Translate('Player not active') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(self::$Namespace, $Method, array_merge(['playerid' => $this->PlayerId], $Params));
@@ -2566,7 +2566,7 @@ class KodiPlayer extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on send ') . $Method . '.', E_USER_NOTICE);
+        echo $this->Translate('Error on send ') . $Method . '.' . PHP_EOL;
         return false;
     }
 
@@ -2579,11 +2579,11 @@ class KodiPlayer extends KodiBase
     private function CheckVideoPlayer(): bool
     {
         if ($this->PlayerId != self::Video) {
-            trigger_error($this->Translate('Only available for the video player.'), E_USER_NOTICE);
+            echo $this->Translate('Only available for the video player.') . PHP_EOL;
             return false;
         }
         if (!$this->isActive) {
-            trigger_error($this->Translate('Player not active'), E_USER_NOTICE);
+            echo $this->Translate('Player not active') . PHP_EOL;
             return false;
         }
         return true;

@@ -320,7 +320,7 @@ class KodiPVR extends KodiBase
         }
 
         $this->RegisterTile();
-        $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
+        $this->UnregisterProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
         parent::ApplyChanges();
         // Die Ereignisse des Players melden den laufenden Sender
         $this->SetReceiveDataFilter('.*"Namespace":"(' . self::$Namespace . '|Player)".*');
@@ -362,7 +362,7 @@ class KodiPVR extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error start scan.'), E_USER_NOTICE);
+        echo $this->Translate('Error start scan.') . PHP_EOL;
         return false;
     }
 
@@ -386,7 +386,7 @@ class KodiPVR extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error start recording.'), E_USER_NOTICE);
+        echo $this->Translate('Error start recording.') . PHP_EOL;
         return false;
     }
 
@@ -400,7 +400,7 @@ class KodiPVR extends KodiBase
     public function GetChannels(string $ChannelTyp): false|array
     {
         if (!in_array($ChannelTyp, ['radio', 'tv'])) {
-            trigger_error($this->Translate('ChannelTyp must be "tv" or "radio".'), E_USER_NOTICE);
+            echo $this->Translate('ChannelTyp must be "tv" or "radio".') . PHP_EOL;
             return false;
         }
 
@@ -444,7 +444,7 @@ class KodiPVR extends KodiBase
     public function GetChannelGroups(string $ChannelTyp): false|array
     {
         if (!in_array($ChannelTyp, ['radio', 'tv'])) {
-            trigger_error($this->Translate('ChannelTyp must be "tv" or "radio".'), E_USER_NOTICE);
+            echo $this->Translate('ChannelTyp must be "tv" or "radio".') . PHP_EOL;
             return false;
         }
 
@@ -652,7 +652,7 @@ class KodiPVR extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on add timer.'), E_USER_NOTICE);
+        echo $this->Translate('Error on add timer.') . PHP_EOL;
         return false;
     }
 
@@ -674,7 +674,7 @@ class KodiPVR extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on delete timer.'), E_USER_NOTICE);
+        echo $this->Translate('Error on delete timer.') . PHP_EOL;
         return false;
     }
 
@@ -697,7 +697,7 @@ class KodiPVR extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on toggle timer.'), E_USER_NOTICE);
+        echo $this->Translate('Error on toggle timer.') . PHP_EOL;
         return false;
     }
 
@@ -803,7 +803,7 @@ class KodiPVR extends KodiBase
                 }
                 return;
             default:
-                trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
+                echo $this->Translate('Invalid Ident.') . PHP_EOL;
         }
     }
 
@@ -981,15 +981,12 @@ class KodiPVR extends KodiBase
         }
         $Error = '';
         $this->PVRProperties = [];
-        set_error_handler(static function (int $errno, string $errstr) use (&$Error): bool
-        {
-            $Error = $errstr;
-            return true;
-        }, E_USER_NOTICE | E_USER_WARNING);
+        // Solange gewartet wird, ist eine Meldung der Abfrage kein Fehler
+        ob_start();
         try {
             $this->RequestProperties(['properties' => static::$Properties]);
         } finally {
-            restore_error_handler();
+            $Error = trim((string) ob_get_clean());
         }
         // Während der Abfrage kann die Verbindung abgebrochen sein
         if ($this->PVRState != self::StateWaiting) {
@@ -1009,7 +1006,7 @@ class KodiPVR extends KodiBase
         $this->SetTimerInterval(KodiTimers::WaitForPVR, 0);
         $this->PVRState = self::StateFailed;
         $this->PushTile();
-        trigger_error(trim(sprintf($this->Translate('TV and radio in Kodi were not ready after %d seconds.'), self::WaitTimeout) . ' ' . $Error), E_USER_NOTICE);
+        echo trim(sprintf($this->Translate('TV and radio in Kodi were not ready after %d seconds.'), self::WaitTimeout) . ' ' . $Error) . PHP_EOL;
     }
 
     /**
@@ -1038,11 +1035,11 @@ class KodiPVR extends KodiBase
     private function LoadFeatures(): void
     {
         $Clients = false;
-        set_error_handler(static fn (): bool => true);
+        ob_start();
         try {
             $Clients = $this->GetClients();
         } finally {
-            restore_error_handler();
+            ob_end_clean();
         }
         $Features = ['record' => true, 'scan' => true];
         if ($Clients !== false) {
@@ -1137,7 +1134,7 @@ class KodiPVR extends KodiBase
             default     => []
         };
         if (!in_array($Id, array_column($Items, 'id'), true)) {
-            trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+            echo $this->Translate('Invalid Value.') . PHP_EOL;
             return;
         }
         $this->Open($Kind . 'id', $Id);

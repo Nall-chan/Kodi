@@ -156,7 +156,7 @@ abstract class KodiBase extends IPSModuleStrict
 
     /**
      * Actionhandler der Statusvariablen und Formularaktionen. Interne SDK-Funktion.
-     * Fehler (trigger_error) der Module werden hier per ModulErrorHandler an den Aufrufer ausgegeben.
+     * Fehler geben die Module per echo aus, Symcon meldet sie dem Aufrufer.
      *
      * @access public
      * @param string $Ident Der Ident der Statusvariable bzw. Aktion.
@@ -167,12 +167,7 @@ abstract class KodiBase extends IPSModuleStrict
         if ($this->IORequestAction($Ident, $Value)) {
             return;
         }
-        set_error_handler([$this, 'ModulErrorHandler'], E_USER_NOTICE | E_USER_WARNING);
-        try {
-            $this->ActionHandler($Ident, $Value);
-        } finally {
-            restore_error_handler();
-        }
+        $this->ActionHandler($Ident, $Value);
     }
 
     ################## PUBLIC
@@ -192,7 +187,7 @@ abstract class KodiBase extends IPSModuleStrict
             return $this->RequestProperties(['properties' => static::$PartialProperties]);
         }
         if (!in_array($Ident, static::$Properties)) {
-            trigger_error($this->Translate('Property not found.'), E_USER_NOTICE);
+            echo $this->Translate('Property not found.') . PHP_EOL;
             return false;
         }
         return $this->RequestProperties(['properties' => [$Ident]]);
@@ -222,20 +217,6 @@ abstract class KodiBase extends IPSModuleStrict
     }
 
     /**
-     * Gibt Fehlermeldungen an den Aufrufer aus.
-     *
-     * @access protected
-     * @param int $errno Die Fehlernummer.
-     * @param string $errstr Der Fehlertext.
-     * @return bool true, die Behandlung ist abgeschlossen.
-     */
-    protected function ModulErrorHandler(int $errno, string $errstr): bool
-    {
-        echo $errstr . PHP_EOL;
-        return true;
-    }
-
-    /**
      * Verarbeitet die Aktionen des Moduls. Wird von den Modulen überschrieben.
      *
      * @access protected
@@ -244,7 +225,7 @@ abstract class KodiBase extends IPSModuleStrict
      */
     protected function ActionHandler(string $Ident, mixed $Value): void
     {
-        trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
+        echo $this->Translate('Invalid Ident.') . PHP_EOL;
     }
 
     /**
@@ -337,7 +318,7 @@ abstract class KodiBase extends IPSModuleStrict
     protected function GetListPage(string $Method, array $Fields, string $ResultKey, int $Start, int $Count): false|array
     {
         if (($Start < 0) || ($Count < 1)) {
-            trigger_error($this->Translate('Start must be 0 or higher and count must be 1 or higher.'), E_USER_NOTICE);
+            echo $this->Translate('Start must be 0 or higher and count must be 1 or higher.') . PHP_EOL;
             return false;
         }
         $KodiData = new Kodi_RPC_Data(static::$Namespace, $Method, ['properties' => $Fields, 'limits' => ['start' => $Start, 'end' => $Start + $Count]]);
@@ -350,7 +331,7 @@ abstract class KodiBase extends IPSModuleStrict
             'items' => property_exists($ret, $ResultKey) ? $KodiData->ToArray($ret->{$ResultKey}) : []
         ];
         if (strlen((string) json_encode($Page)) > self::MaxResultSize) {
-            trigger_error($this->Translate('The page is too large. Please reduce the number of entries.'), E_USER_NOTICE);
+            echo $this->Translate('The page is too large. Please reduce the number of entries.') . PHP_EOL;
             return false;
         }
         return $Page;
@@ -385,7 +366,7 @@ abstract class KodiBase extends IPSModuleStrict
             // Bei sehr langen Listen steht schon nach der ersten Seite fest, dass das Ergebnis nicht passt (Hochrechnung mit Reserve)
             $Expected = (count($Page) > 0) ? $Size / ($Start + count($Page)) * $Total : 0;
             if (($Size > self::MaxResultSize) || ($Expected > 2 * self::MaxResultSize)) {
-                trigger_error(sprintf($this->Translate('The list with %d entries is too large. Please use %s to read it page by page.'), $Total, $PageFunction), E_USER_NOTICE);
+                echo sprintf($this->Translate('The list with %d entries is too large. Please use %s to read it page by page.'), $Total, $PageFunction) . PHP_EOL;
                 return false;
             }
             array_push($Items, ...array_values($Page));
@@ -425,7 +406,7 @@ abstract class KodiBase extends IPSModuleStrict
      */
     protected function DeprecatedFunction(string $OldFunction, string $NewFunction): void
     {
-        // Kein trigger_error: Symcon verwirft dann den Rückgabewert der Instanz-Funktion (Aufrufer erhält false)
+        // Keine Ausgabe per echo: Symcon verwirft dann den Rückgabewert der Instanz-Funktion (Aufrufer erhält false)
         $this->LogMessage(sprintf($this->Translate('%s is deprecated and will be removed in version 4.0. Use %s instead.'), $OldFunction, $NewFunction), KL_WARNING);
     }
 
@@ -518,6 +499,36 @@ abstract class KodiBase extends IPSModuleStrict
     }
 
     /**
+     * Liefert die Objekt-ID zu einem Ident, ohne Warnung, wenn es das Objekt nicht gibt.
+     *
+     * @access protected
+     * @param string $Ident Der Ident des Objekts unterhalb der Instanz.
+     * @return int Die Objekt-ID, 0 wenn es kein Objekt mit dem Ident gibt.
+     */
+    protected function FindIDForIdent(string $Ident): int
+    {
+        return (int) @$this->GetIDForIdent($Ident);
+    }
+
+    /**
+     * Führt einen internen Aufruf aus und verwirft dessen Fehlermeldungen.
+     * Ein @ vor dem Aufruf reicht nicht: Es unterdrückt keine Ausgabe per echo.
+     *
+     * @access protected
+     * @param callable $Call Der Aufruf.
+     * @return mixed Das Ergebnis des Aufrufs.
+     */
+    protected function Quiet(callable $Call): mixed
+    {
+        ob_start();
+        try {
+            return $Call();
+        } finally {
+            ob_end_clean();
+        }
+    }
+
+    /**
      * Konvertiert $Data zu einem JSONString und versendet diese an den Splitter.
      *
      * @access protected
@@ -541,7 +552,7 @@ abstract class KodiBase extends IPSModuleStrict
             $this->SendDebug('Receive', $result, 0);
             return $result;
         } catch (Exception $exc) {
-            trigger_error($exc->getMessage(), E_USER_NOTICE);
+            echo $exc->getMessage() . PHP_EOL;
             return null;
         }
     }
@@ -559,7 +570,7 @@ abstract class KodiBase extends IPSModuleStrict
         if (!$this->HasActiveParent()) {
             $Message = $this->Translate('Instance has no active parent.');
             $this->SendDebug('Send Direct', $Message, 0);
-            trigger_error($Message, E_USER_NOTICE);
+            echo $Message . PHP_EOL;
             return null;
         }
         try {
@@ -618,10 +629,10 @@ abstract class KodiBase extends IPSModuleStrict
             return $ret;
         } catch (KodiRPCException $ex) {
             $this->SendDebug('Receive Direct', $ex, 0);
-            trigger_error(sprintf($this->Translate('Error (%d) on %s: %s'), $ex->getCode(), $KodiData->GetCalledMethod(), $ex->getMessage()), E_USER_NOTICE);
+            echo sprintf($this->Translate('Error (%d) on %s: %s'), $ex->getCode(), $KodiData->GetCalledMethod(), $ex->getMessage()) . PHP_EOL;
         } catch (Exception $ex) {
             $this->SendDebug('Receive Direct', $ex->getMessage() . "\r\n" . $ex->getTraceAsString(), 0);
-            trigger_error($ex->getMessage(), E_USER_NOTICE);
+            echo $ex->getMessage() . PHP_EOL;
         }
         return null;
     }
@@ -638,27 +649,30 @@ abstract class KodiBase extends IPSModuleStrict
      */
     protected function SendDirectToPlayer(int $PlayerId, Kodi_RPC_Data $KodiData): mixed
     {
-        $Error = '';
-        set_error_handler(static function (int $errno, string $errstr) use (&$Error): bool
-        {
-            $Error = $errstr;
-            return true;
-        }, E_USER_NOTICE);
+        // Die Meldung der Abfrage zurückhalten, bis feststeht, ob der Player noch läuft
+        ob_start();
         try {
             $ret = $this->SendDirect($KodiData);
-            if ($Error === '') {
-                return $ret;
-            }
-            $Message = $Error;
-            $Players = str_contains($Error, '(-32100)') ? $this->SendDirect(new Kodi_RPC_Data('Player', 'GetActivePlayers')) : null;
         } finally {
-            restore_error_handler();
+            $Message = trim((string) ob_get_clean());
+        }
+        if ($Message === '') {
+            return $ret;
+        }
+        $Players = null;
+        if (str_contains($Message, '(-32100)')) {
+            ob_start();
+            try {
+                $Players = $this->SendDirect(new Kodi_RPC_Data('Player', 'GetActivePlayers'));
+            } finally {
+                ob_end_clean();
+            }
         }
         if (is_array($Players) && !in_array($PlayerId, array_map('intval', array_column($Players, 'playerid')), true)) {
             $this->SendDebug('Player not active', $Message, 0);
             return null;
         }
-        trigger_error($Message, E_USER_NOTICE);
+        echo $Message . PHP_EOL;
         return null;
     }
 
@@ -672,8 +686,8 @@ abstract class KodiBase extends IPSModuleStrict
      */
     protected function SetValueBoolean(string $Ident, bool $value): bool
     {
-        $id = @$this->GetIDForIdent($Ident);
-        if ($id === false) {
+        $id = $this->FindIDForIdent($Ident);
+        if ($id === 0) {
             return false;
         }
         if (GetValueBoolean($id) != $value) {
@@ -693,8 +707,8 @@ abstract class KodiBase extends IPSModuleStrict
      */
     protected function SetValueFloat(string $Ident, float $value): bool
     {
-        $id = @$this->GetIDForIdent($Ident);
-        if ($id === false) {
+        $id = $this->FindIDForIdent($Ident);
+        if ($id === 0) {
             return false;
         }
         if (GetValueFloat($id) != $value) {
@@ -714,8 +728,8 @@ abstract class KodiBase extends IPSModuleStrict
      */
     protected function SetValueInteger(string $Ident, int $value): bool
     {
-        $id = @$this->GetIDForIdent($Ident);
-        if ($id === false) {
+        $id = $this->FindIDForIdent($Ident);
+        if ($id === 0) {
             return false;
         }
         if (GetValueInteger($id) != $value) {
@@ -735,8 +749,8 @@ abstract class KodiBase extends IPSModuleStrict
      */
     protected function SetValueString(string $Ident, string $value): bool
     {
-        $id = @$this->GetIDForIdent($Ident);
-        if ($id === false) {
+        $id = $this->FindIDForIdent($Ident);
+        if ($id === 0) {
             return false;
         }
         if (GetValueString($id) != $value) {
@@ -747,24 +761,6 @@ abstract class KodiBase extends IPSModuleStrict
     }
 
     /**
-     * Entfernt ein bis Version 3.12 genutztes Profil, sofern es keine Variable mehr verwendet.
-     * UnregisterProfile prüft die Variablen der eigenen Instanz nicht, der Nutzer kann das Profil
-     * dort aber als eigenes Profil eingetragen haben.
-     *
-     * @access protected
-     * @param string $Name Der Name des Profils.
-     */
-    protected function UnregisterLegacyProfile(string $Name): void
-    {
-        foreach (IPS_GetVariableList() as $VariableId) {
-            if (IPS_GetVariable($VariableId)['VariableCustomProfile'] == $Name) {
-                return;
-            }
-        }
-        $this->UnregisterProfile($Name);
-    }
-
-    /**
      * Löscht ein nicht mehr benötigtes Script.
      *
      * @access protected
@@ -772,8 +768,8 @@ abstract class KodiBase extends IPSModuleStrict
      */
     protected function UnregisterScript(string $Ident): void
     {
-        $sid = @$this->GetIDForIdent($Ident);
-        if ($sid === false) {
+        $sid = $this->FindIDForIdent($Ident);
+        if ($sid === 0) {
             return;
         }
         if (!IPS_ScriptExists($sid)) {

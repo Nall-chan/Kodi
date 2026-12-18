@@ -92,7 +92,7 @@ class KodiSystem extends KodiBase
         $this->RegisterButton(KodiVariables::Shutdown, true);
         $this->RegisterButton(KodiVariables::EjectOpticalDrive, true);
         $this->RegisterVariableBoolean(KodiVariables::LowBatteryEvent, $this->Translate('Low battery event'), KodiPresentations::State($this->Translate('Off'), $this->Translate('On'), 'battery-low', 0xFF0000), 6);
-        $this->UnregisterLegacyProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
+        $this->UnregisterProfile(KodiProfiles::Action); // bis Version 3.12 genutzt
         parent::ApplyChanges();
     }
 
@@ -158,12 +158,12 @@ class KodiSystem extends KodiBase
                 $action = json_decode($this->ReadPropertyString(KodiProperties::WOLAction), true);
                 $this->SendDebug('Run WOLAction', $action, 0);
                 if ($action == null) {
-                    trigger_error($this->Translate('No power-on action selected.'), E_USER_NOTICE);
+                    echo $this->Translate('No power-on action selected.') . PHP_EOL;
                     return false;
                 }
                 $Result = IPS_RunActionWait($action['actionID'], $action['parameters']);
                 if ($Result != '') {
-                    trigger_error($Result, E_USER_NOTICE);
+                    echo $Result . PHP_EOL;
                     return false;
                 }
                 return true;
@@ -189,7 +189,7 @@ class KodiSystem extends KodiBase
             $this->SetValueBoolean(KodiVariables::Power, false);
             return true;
         }
-        trigger_error($this->Translate('Error on send shutdown'), E_USER_NOTICE);
+        echo $this->Translate('Error on send shutdown') . PHP_EOL;
         return false;
     }
 
@@ -211,7 +211,7 @@ class KodiSystem extends KodiBase
             $this->SetValueBoolean(KodiVariables::Power, false);
             return true;
         }
-        trigger_error($this->Translate('Error on send hibernate'), E_USER_NOTICE);
+        echo $this->Translate('Error on send hibernate') . PHP_EOL;
         return false;
     }
 
@@ -233,7 +233,7 @@ class KodiSystem extends KodiBase
             $this->SetValueBoolean(KodiVariables::Power, false);
             return true;
         }
-        trigger_error($this->Translate('Error on send suspend'), E_USER_NOTICE);
+        echo $this->Translate('Error on send suspend') . PHP_EOL;
         return false;
     }
 
@@ -255,7 +255,7 @@ class KodiSystem extends KodiBase
             $this->SetValueBoolean(KodiVariables::Power, false);
             return true;
         }
-        trigger_error($this->Translate('Error on send reboot'), E_USER_NOTICE);
+        echo $this->Translate('Error on send reboot') . PHP_EOL;
         return false;
     }
 
@@ -276,7 +276,7 @@ class KodiSystem extends KodiBase
         if ($ret === 'OK') {
             return true;
         }
-        trigger_error($this->Translate('Error on eject optical drive'), E_USER_NOTICE);
+        echo $this->Translate('Error on eject optical drive') . PHP_EOL;
         return false;
     }
 
@@ -317,7 +317,7 @@ class KodiSystem extends KodiBase
                 $this->{ucfirst($Ident)}();
                 return;
             default:
-                trigger_error($this->Translate('Invalid Ident.'), E_USER_NOTICE);
+                echo $this->Translate('Invalid Ident.') . PHP_EOL;
                 break;
         }
     }

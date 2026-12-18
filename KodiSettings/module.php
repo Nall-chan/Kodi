@@ -75,7 +75,7 @@ class KodiSettings extends KodiBase
             return null;
         }
         $Ident = str_replace('.', '_', $Setting);
-        if (@$this->GetIDForIdent($Ident) > 0) {
+        if ($this->FindIDForIdent($Ident) > 0) {
             $this->SetValue($Ident, $ret->value);
         }
         return $ret->value;
@@ -150,7 +150,7 @@ class KodiSettings extends KodiBase
         $Settings = $KodiData->ToArray($ret->settings);
         foreach ($Settings as $Setting) {
             $Ident = str_replace('.', '_', $Setting['id']);
-            if (@$this->GetIDForIdent($Ident) > 0) {
+            if ($this->FindIDForIdent($Ident) > 0) {
                 $this->SetValue($Ident, $Setting['value']);
             }
         }
@@ -290,12 +290,12 @@ class KodiSettings extends KodiBase
             $this->GetSettings();
             return;
         }
-        if (@$this->GetIDForIdent($Ident) > 0) {
+        if ($this->FindIDForIdent($Ident) > 0) {
             $this->SetSettingValue(str_replace('_', '.', $Ident), $Value);
             return;
         }
 
-        trigger_error($this->Translate('Invalid ident.'), E_USER_NOTICE);
+        echo $this->Translate('Invalid ident.') . PHP_EOL;
     }
 
     /**
@@ -351,11 +351,11 @@ class KodiSettings extends KodiBase
         }
         if ($ret === true) {
             $Ident = str_replace('.', '_', $Setting);
-            if (@$this->GetIDForIdent($Ident) > 0) {
+            if ($this->FindIDForIdent($Ident) > 0) {
                 $this->SetValue($Ident, $Value);
             }
         } else {
-            trigger_error($this->Translate('Error on set setting.'), E_USER_NOTICE);
+            echo $this->Translate('Error on set setting.') . PHP_EOL;
         }
         return $ret;
     }
@@ -381,7 +381,7 @@ class KodiSettings extends KodiBase
      */
     private function GetControllableSettings(): array
     {
-        $Settings = @$this->GetSettings();
+        $Settings = $this->Quiet(fn () => $this->GetSettings());
         if ($Settings === false) {
             return [];
         }
@@ -573,7 +573,7 @@ class KodiSettings extends KodiBase
         $NewSetting['Delete'] = '';
         $NewSetting['icons'] = [];
         if ($Creatable) {
-            $VariableId = @$this->GetIDForIdent($Data['Ident']);
+            $VariableId = $this->FindIDForIdent($Data['Ident']);
             if ($VariableId > 0) {
                 $Color = '#FFFFFF';
                 $NewSetting['Delete'] = ' ';
@@ -614,8 +614,8 @@ class KodiSettings extends KodiBase
      */
     private function DeleteSettingsVariable(string $Ident): void
     {
-        if (@$this->GetIDForIdent($Ident) === false) {
-            trigger_error($this->Translate('Invalid ident.'), E_USER_NOTICE);
+        if ($this->FindIDForIdent($Ident) === 0) {
+            echo $this->Translate('Invalid ident.') . PHP_EOL;
             return;
         }
         $this->UnregisterVariable($Ident);
@@ -625,6 +625,7 @@ class KodiSettings extends KodiBase
 
     /**
      * Entfernt die bis Version 3.12 je Einstellung angelegten Profile dieser Instanz, die keine Variable mehr nutzt.
+     * Wie bei UnregisterProfile zählt ein eigenes Profil nur bei Variablen außerhalb dieser Instanz.
      *
      * @access private
      */
@@ -639,7 +640,9 @@ class KodiSettings extends KodiBase
         foreach (IPS_GetVariableList() as $VariableId) {
             $Variable = IPS_GetVariable($VariableId);
             $Used[$Variable['VariableProfile']] = true;
-            $Used[$Variable['VariableCustomProfile']] = true;
+            if (IPS_GetParent($VariableId) != $this->InstanceID) {
+                $Used[$Variable['VariableCustomProfile']] = true;
+            }
         }
         foreach ($Profiles as $Name) {
             if (!isset($Used[$Name])) {

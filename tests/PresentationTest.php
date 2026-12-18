@@ -25,6 +25,13 @@ class PresentationTest extends TestCase
         foreach (json_decode(file_get_contents(__DIR__ . '/fixtures/presentations.json'), true) as $Definition) {
             $this->Definitions[$Definition['id']] = $Definition;
         }
+        // Die Instanzen haben keinen Splitter, ihre Meldungen dazu gehören nicht in die Testausgabe
+        ob_start();
+    }
+
+    protected function tearDown(): void
+    {
+        ob_end_clean();
     }
 
     public static function modules(): array
@@ -195,15 +202,17 @@ class PresentationTest extends TestCase
         $this->assertGreaterThan(0, IPS_GetVariable(IPS_GetObjectIDByIdent('percentage', $Id))['VariableAction']);
         (new ReflectionMethod('KodiPlayer', '__set'))->invoke($Player, 'isActive', true);
         $Messages = [];
-        set_error_handler(static function (int $Level, string $Message) use (&$Messages): bool
+        ob_start(static function (string $Buffer) use (&$Messages): string
         {
-            $Messages[] = $Message;
-            return true;
-        });
+            if (trim($Buffer) !== '') {
+                $Messages[] = trim($Buffer);
+            }
+            return '';
+        }, 1);
         try {
             $this->assertFalse($Player->SetPosition(50));
         } finally {
-            restore_error_handler();
+            ob_end_clean();
         }
         $this->assertCount(1, $Messages);
         $this->assertMatchesRegularExpression('/seeking|Springen/', $Messages[0]);
@@ -231,18 +240,20 @@ class PresentationTest extends TestCase
     }
 
     /**
-     * Ein altes Profil bleibt erhalten, wenn der Nutzer es als eigenes Profil einer Variable eingetragen hat.
+     * Ein altes Profil gehört zum Modul: Es wird auch entfernt, wenn es an einer Variable der eigenen Instanz als
+     * eigenes Profil eingetragen ist. Nutzt es eine Variable außerhalb der Instanz, bleibt es erhalten.
      */
-    public function testLegacyProfileInUseIsKept(): void
+    public function testLegacyProfileIsRemovedUnlessUsedElsewhere(): void
     {
         $Id = $this->createInstance('KodiInput', ['showNavigationButtons' => true, 'showControlButtons' => true]);
         foreach (['Navigation.Kodi', 'Control.Kodi'] as $Profile) {
             IPS_CreateVariableProfile($Profile, VARIABLETYPE_INTEGER);
         }
         IPS_SetVariableCustomProfile(IPS_GetObjectIDByIdent('navremote', $Id), 'Navigation.Kodi');
+        IPS_SetVariableCustomProfile(IPS_CreateVariable(VARIABLETYPE_INTEGER), 'Control.Kodi');
         IPS_ApplyChanges($Id);
-        $this->assertTrue(IPS_VariableProfileExists('Navigation.Kodi'));
-        $this->assertFalse(IPS_VariableProfileExists('Control.Kodi'));
+        $this->assertFalse(IPS_VariableProfileExists('Navigation.Kodi'));
+        $this->assertTrue(IPS_VariableProfileExists('Control.Kodi'));
     }
 
     /** Einstellungen: Alte Profile der Instanz verschwinden erst, wenn keine Variable sie mehr nutzt. */
@@ -250,14 +261,17 @@ class PresentationTest extends TestCase
     {
         $Id = $this->createInstance('KodiSettings', []);
         $Prefix = 'Kodi.' . $Id . '.';
-        foreach ([$Prefix . 'frei', $Prefix . 'standard', $Prefix . 'eigenes', 'Kodi.1' . $Id . '.fremd'] as $Profile) {
+        foreach ([$Prefix . 'frei', $Prefix . 'standard', $Prefix . 'eigenes', $Prefix . 'intern', 'Kodi.1' . $Id . '.fremd'] as $Profile) {
             IPS_CreateVariableProfile($Profile, VARIABLETYPE_INTEGER);
         }
         (new ReflectionMethod('KodiSettings', 'MaintainVariable'))->invoke(IPS\InstanceManager::getInstanceInterface($Id), 'standard', 'Standard', VARIABLETYPE_INTEGER, $Prefix . 'standard', 0, true);
         $Custom = IPS_CreateVariable(VARIABLETYPE_INTEGER);
         IPS_SetVariableCustomProfile($Custom, $Prefix . 'eigenes');
+        // Ein eigenes Profil an einer Variable der Instanz selbst schützt das Profil nicht
+        IPS_SetVariableCustomProfile(IPS_GetObjectIDByIdent('standard', $Id), $Prefix . 'intern');
         IPS_ApplyChanges($Id);
         $this->assertFalse(IPS_VariableProfileExists($Prefix . 'frei'));
+        $this->assertFalse(IPS_VariableProfileExists($Prefix . 'intern'));
         $this->assertTrue(IPS_VariableProfileExists($Prefix . 'standard'));
         $this->assertTrue(IPS_VariableProfileExists($Prefix . 'eigenes'));
         $this->assertTrue(IPS_VariableProfileExists('Kodi.1' . $Id . '.fremd'));

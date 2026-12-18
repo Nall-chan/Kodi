@@ -322,7 +322,7 @@ class KodiSplitter extends IPSModuleStrict
         $CoverRAW = $this->DoWebserverRequest('/image/' . rawurlencode($path));
 
         if ($CoverRAW === false) {
-            trigger_error($this->Translate('Error on load image from Kodi.'), E_USER_NOTICE);
+            echo $this->Translate('Error on load image from Kodi.') . PHP_EOL;
         }
         return $CoverRAW;
     }
@@ -358,10 +358,10 @@ class KodiSplitter extends IPSModuleStrict
         $ret = null;
         for ($Try = 0; ($Try < 2) && ($ret !== 'pong'); $Try++) {
             $KodiData = new Kodi_RPC_Data('JSONRPC', 'Ping');
-            $ret = @$this->Send($KodiData, 15000);
+            $ret = $this->Quiet(fn () => $this->Send($KodiData, 15000));
         }
         if ($ret !== 'pong') {
-            trigger_error($this->Translate('Connection to Kodi lost.'), E_USER_NOTICE);
+            echo $this->Translate('Connection to Kodi lost.') . PHP_EOL;
             $this->SetStatus(IS_EBASE + 3);
             return false;
         }
@@ -457,7 +457,7 @@ class KodiSplitter extends IPSModuleStrict
                 } catch (Exception $exc) {
                     $buffer = $this->BufferIN;
                     $this->BufferIN = $JSON . $buffer;
-                    trigger_error($exc->getMessage(), E_USER_NOTICE);
+                    echo $exc->getMessage() . PHP_EOL;
                     continue;
                 }
             } elseif ($KodiData->Typ == Kodi_RPC_Data::$EventTyp) { // Event
@@ -558,7 +558,7 @@ class KodiSplitter extends IPSModuleStrict
                 // Keine Verbindung erzwingen wenn Host offline ist
                 $NewState = IS_ACTIVE;
                 $KodiData = new Kodi_RPC_Data('JSONRPC', 'Ping');
-                $ret = @$this->Send($KodiData);
+                $ret = $this->Quiet(fn () => $this->Send($KodiData));
                 if ($ret == 'pong') {
                     if (!$this->CheckWebserver()) {
                         $NewState = IS_EBASE + 4;
@@ -583,6 +583,24 @@ class KodiSplitter extends IPSModuleStrict
         }
         $this->SendDebug('IOChangeState', 'StatusIsChanging now unlocked', 0);
         $this->StatusIsChanging = false;
+    }
+
+    /**
+     * Führt einen internen Aufruf aus und verwirft dessen Fehlermeldungen.
+     * Ein @ vor dem Aufruf reicht nicht: Es unterdrückt keine Ausgabe per echo.
+     *
+     * @access protected
+     * @param callable $Call Der Aufruf.
+     * @return mixed Das Ergebnis des Aufrufs.
+     */
+    protected function Quiet(callable $Call): mixed
+    {
+        ob_start();
+        try {
+            return $Call();
+        } finally {
+            ob_end_clean();
+        }
     }
 
     /**
@@ -621,10 +639,10 @@ class KodiSplitter extends IPSModuleStrict
             return $ret;
         } catch (KodiRPCException $ex) {
             $this->SendDebug('Receive', $ex, 0);
-            trigger_error(sprintf($this->Translate('Error (%d) on %s: %s'), $ex->getCode(), $KodiData->GetCalledMethod(), $ex->getMessage()), E_USER_NOTICE);
+            echo sprintf($this->Translate('Error (%d) on %s: %s'), $ex->getCode(), $KodiData->GetCalledMethod(), $ex->getMessage()) . PHP_EOL;
         } catch (Exception $ex) {
             $this->SendDebug('Receive', $ex->getMessage(), 0);
-            trigger_error($ex->getMessage(), E_USER_NOTICE);
+            echo $ex->getMessage() . PHP_EOL;
         }
         return null;
     }
@@ -638,7 +656,7 @@ class KodiSplitter extends IPSModuleStrict
     private function ReadJSONRPCVersion()
     {
         $KodiData = new Kodi_RPC_Data('JSONRPC', 'Version');
-        $ret = @$this->Send($KodiData);
+        $ret = $this->Quiet(fn () => $this->Send($KodiData));
         if ($ret !== null) {
             $this->LogMessage('Kodi RPC-Version: ' . $ret->version->major . '.' . $ret->version->minor . '.' . $ret->version->patch, KL_NOTIFY);
         }
@@ -677,7 +695,7 @@ class KodiSplitter extends IPSModuleStrict
         $ret = $KodiResult->GetResult();
 
         if (is_a($ret, 'KodiRPCException')) {
-            trigger_error(sprintf($this->Translate('Error (%d): %s'), $ret->getCode(), $ret->getMessage()), E_USER_NOTICE);
+            echo sprintf($this->Translate('Error (%d): %s'), $ret->getCode(), $ret->getMessage()) . PHP_EOL;
         }
 
         $Result = false;
@@ -705,7 +723,7 @@ class KodiSplitter extends IPSModuleStrict
             $KodiResult->CreateFromJSONString($Result);
             $ret = $KodiResult->GetResult();
             if (is_a($ret, 'KodiRPCException')) {
-                trigger_error(sprintf($this->Translate('Error (%d): %s'), $ret->getCode(), $ret->getMessage()), E_USER_NOTICE);
+                echo sprintf($this->Translate('Error (%d): %s'), $ret->getCode(), $ret->getMessage()) . PHP_EOL;
             }
             if ($KodiResult->GetResult() == 'pong') {
                 return true;

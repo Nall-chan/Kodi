@@ -141,7 +141,7 @@ trait Tile
      */
     protected function IsTileVariableSwitchable(string $Ident): bool
     {
-        $VariableId = @$this->GetIDForIdent($Ident);
+        $VariableId = $this->FindIDForIdent($Ident);
         if (!$VariableId) {
             return false;
         }
@@ -214,7 +214,7 @@ trait Tile
      */
     private function GetTileImageData(string $Path): string
     {
-        // Ein fehlendes Bild ist kein Fehler: Der Fehler-Handler aus RequestAction würde sonst trotz @ eine Meldung ausgeben
+        // Ein fehlendes Bild ist kein Fehler: Warnungen beim Laden und Umwandeln werden verworfen
         set_error_handler(static fn (): bool => true);
         try {
             $Data = $this->GetThumbnail($Path, \KodiTileTypes::ImageSize, \KodiTileTypes::ImageSize);

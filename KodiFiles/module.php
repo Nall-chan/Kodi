@@ -167,7 +167,7 @@ class KodiFiles extends KodiBase
     {
         $Media = strtolower($Media);
         if (!in_array($Media, ['video', 'music', 'pictures', 'files', 'programs'])) {
-            trigger_error($this->Translate('Media must be "video", "music", "pictures", "files" or "programs".'), E_USER_NOTICE);
+            echo $this->Translate('Media must be "video", "music", "pictures", "files" or "programs".') . PHP_EOL;
             return false;
         }
 
@@ -196,7 +196,7 @@ class KodiFiles extends KodiBase
     {
         $Media = strtolower($Media);
         if (!in_array($Media, ['video', 'music', 'pictures', 'files', 'programs'])) {
-            trigger_error($this->Translate('Media must be "video", "music", "pictures", "files" or "programs".'), E_USER_NOTICE);
+            echo $this->Translate('Media must be "video", "music", "pictures", "files" or "programs".') . PHP_EOL;
             return false;
         }
 
@@ -244,7 +244,7 @@ class KodiFiles extends KodiBase
     {
         $Media = strtolower($Media);
         if (!in_array($Media, ['video', 'music', 'pictures', 'files', 'programs'])) {
-            trigger_error($this->Translate('Media must be "video", "music", "pictures", "files" or "programs".'), E_USER_NOTICE);
+            echo $this->Translate('Media must be "video", "music", "pictures", "files" or "programs".') . PHP_EOL;
             return false;
         }
 

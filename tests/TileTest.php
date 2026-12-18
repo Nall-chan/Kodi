@@ -116,18 +116,20 @@ class TileTest extends TestCase
             }
         };
         $Errors = 0;
-        set_error_handler(static function () use (&$Errors): bool
+        ob_start(static function (string $Buffer) use (&$Errors): string
         {
-            $Errors++;
-            return true;
-        }, E_USER_NOTICE);
+            if (trim($Buffer) !== '') {
+                $Errors++;
+            }
+            return '';
+        }, 1);
         try {
             foreach (['[1,"Zwei"]', '[0,"Zwei"]', '[2,""]', '[-1,""]', '["1","Zwei"]', '[1]', 1, 'x'] as $Value) {
                 $Playlist->Action('TileRemove', $Value);
             }
             $Playlist->Action('TileClear', true);
         } finally {
-            restore_error_handler();
+            ob_end_clean();
         }
         $this->assertSame([1, 'Clear'], $Playlist->Calls);
         $this->assertSame(7, $Errors);
@@ -356,7 +358,7 @@ class TileTest extends TestCase
                     $this->PVRProperties = ['available' => true];
                     return true;
                 }
-                trigger_error('Error (-32100)', E_USER_NOTICE);
+                echo 'Error (-32100)' . PHP_EOL;
                 return false;
             }
 
@@ -371,11 +373,13 @@ class TileTest extends TestCase
             }
         };
         $Errors = [];
-        set_error_handler(static function (int $errno, string $errstr) use (&$Errors): bool
+        ob_start(static function (string $Buffer) use (&$Errors): string
         {
-            $Errors[] = $errstr;
-            return true;
-        });
+            if (trim($Buffer) !== '') {
+                $Errors[] = trim($Buffer);
+            }
+            return '';
+        }, 1);
         try {
             $Module->PVRState = 'waiting';
             $Module->PVRWaitUntil = time() + 60;
@@ -393,7 +397,7 @@ class TileTest extends TestCase
             $Module->Wait();
             $Module->Wait();
         } finally {
-            restore_error_handler();
+            ob_end_clean();
         }
         $this->assertSame(['TV and radio in Kodi were not ready after 60 seconds. Error (-32100)'], $Errors, 'Genau ein Fehler');
         $this->assertSame(0, $Module->Timers['WaitForPVR']);

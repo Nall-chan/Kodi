@@ -346,7 +346,7 @@ trait TileBrowser
         $Request = is_string($Value) ? json_decode($Value, true) : null;
         if (!is_array($Request) || !is_string($Request['v'] ?? null) || !is_string($Request['id'] ?? null) || !is_string($Request['q'] ?? null) ||
             !is_int($Request['s'] ?? null) || !is_int($Request['n'] ?? null)) {
-            trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+            echo $this->Translate('Invalid Value.') . PHP_EOL;
             return;
         }
         $Start = max(0, $Request['s']);
@@ -411,7 +411,7 @@ trait TileBrowser
         $Request = is_string($Value) ? json_decode($Value, true) : null;
         $Item = is_array($Request) && is_string($Request[0] ?? null) && is_string($Request[1] ?? null) ? $this->GetTileItem($Request[0], $Request[1], $Queue) : false;
         if ($Item === false) {
-            trigger_error($this->Translate('Invalid Value.'), E_USER_NOTICE);
+            echo $this->Translate('Invalid Value.') . PHP_EOL;
             return null;
         }
         return $Item;
