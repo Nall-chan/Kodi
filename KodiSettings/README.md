@@ -248,6 +248,13 @@ Setzt eine Text-Einstellung des aktiven Skins.
 
 Rückgabe: True bei Erfolg, false bei Fehler.
 
+Beispiel:
+
+```php
+KODISETTINGS_SetSkinSettingValueString(12345, 'MovieGenreFanart.path', 'special://profile/genres/'); // true
+// KODISETTINGS_GetSkinSettingValue(12345, 'MovieGenreFanart.path') liefert danach 'special://profile/genres/'
+```
+
 ## 8. Aktionen
 
 **Grundsätzlich können alle bedienbaren Statusvariablen als Ziel einer [`Aktion`](https://www.symcon.de/service/dokumentation/konzepte/automationen/ablaufplaene/aktionen/) mit `Auf Wert schalten` angesteuert werden, so dass hier keine speziellen Aktionen benutzt werden müssen.**
