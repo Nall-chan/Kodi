@@ -542,9 +542,26 @@ abstract class KodiBase extends IPSModuleStrict
             if (!$this->HasActiveParent()) {
                 throw new Exception($this->Translate('Instance has no active parent.'), E_USER_NOTICE);
             }
-            $answer = $this->SendDataToParent($JSONData);
+            // Eine Meldung des Splitters kommt hier als PHP-Warnung an. Sie wird als reiner Text weitergegeben,
+            // sonst stünden Datei und Zeile dieses Moduls in der Meldung an den Aufrufer.
+            $Error = '';
+            set_error_handler(static function (int $Level, string $Text) use (&$Error): bool
+            {
+                $Error .= $Text;
+                return true;
+            }, E_WARNING | E_NOTICE | E_USER_WARNING | E_USER_NOTICE);
+            try {
+                $answer = $this->SendDataToParent($JSONData);
+            } finally {
+                restore_error_handler();
+            }
             $this->SendDebug('Send', $JSONData, 0);
-            if ($answer === false) {
+            if (trim($Error) !== '') {
+                $this->SendDebug('Receive', trim($Error), 0);
+                echo trim($Error) . PHP_EOL;
+                return null;
+            }
+            if (($answer === false) || ($answer === '')) {
                 $this->SendDebug('Receive', 'No valid answer', 0);
                 return null;
             }

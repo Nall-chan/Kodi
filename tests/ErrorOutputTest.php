@@ -27,6 +27,46 @@ class ErrorOutputTest extends TestCase
         }
     }
 
+    /**
+     * Eine Meldung des Splitters trifft beim Kind als PHP-Warnung ein und geht als reiner Text an den Aufrufer.
+     */
+    public function testSplitterMessageIsPlainOutput(): void
+    {
+        $Module = new class() extends KodiApplication {
+            public function __construct()
+            {
+            }
+
+            public function Translate(string $Text): string
+            {
+                return $Text;
+            }
+
+            public function CallSend(): mixed
+            {
+                return $this->Send(new Kodi_RPC_Data('Application', 'SetVolume', ['volume' => 500]));
+            }
+
+            protected function HasActiveParent(): bool
+            {
+                return true;
+            }
+
+            protected function SendDataToParent(string $Data): string
+            {
+                trigger_error('Error (-32602) on Application.SetVolume: Invalid params.' . PHP_EOL, E_USER_WARNING);
+                return '';
+            }
+
+            protected function SendDebug(string $Message, mixed $Data, int $Format): bool
+            {
+                return true;
+            }
+        };
+        $this->expectOutputString('Error (-32602) on Application.SetVolume: Invalid params.' . PHP_EOL);
+        $this->assertNull($Module->CallSend());
+    }
+
     public function testQuietDiscardsMessages(): void
     {
         IPS\Kernel::reset();
